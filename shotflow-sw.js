@@ -1,4 +1,4 @@
-const CACHE = 'shotflow-v11-0-prompt-editor';
+const CACHE = 'shotflow-v11-1';
 const ASSETS = [
   './shotflow.html',
   './shotflow-manifest.json',

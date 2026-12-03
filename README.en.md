@@ -8,6 +8,8 @@ Stillmark is an AI-friendly photography planning and shoot-day workbench for ind
 
 **Minimize planning overhead, maximize confidence on set, and preserve creative freedom.** Stillmark does not require exposure settings in advance, replace aesthetic judgment, or attempt to be a RAW manager, lighting simulator, editing suite or full production management system.
 
+- **v11.1.0** (current) | Workspace UI refinement: distinct metric cards, consistent card hierarchy and responsive layout; SW cache bumped so updates take effect immediately.
+- **v11.0.1** | External Agent integration: machine-readable `capabilities.json`, `packId`/`targetHint`, read-only pack validation, import receipts and default redaction.
 - **v11.0.0** (first formal release) | Review, edit, copy and reset Agent prompts; custom prompts stay in this browser.
 - Local storage, offline use and PWA installation. Project data and user-uploaded images are not automatically uploaded.
 - [Build and test status](https://github.com/NopantsNobra/shotflow-planner/actions) · MIT License
