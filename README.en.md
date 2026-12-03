@@ -1,6 +1,6 @@
 # Stillmark · Photography Planning Workbench
 
-[简体中文](README.md) · [Technical overview](overview.en.md) · [Changelog](CHANGELOG.md) · [Product principles (Chinese)](PRODUCT.md) · [Development roadmap (Chinese)](docs/portable-agent-roadmap.md)
+[简体中文](README.md) · [Technical overview](overview.en.md) · [Changelog](CHANGELOG.md) · [Product principles (Chinese)](PRODUCT.md) · [Agent portability roadmap (Chinese)](docs/portable-agent-roadmap.md) · [UI improvement roadmap (Chinese)](docs/ui-improvement-roadmap.md)
 
 > Freeze the moment. Leave a mark.
 
@@ -18,7 +18,7 @@ Stillmark is an AI-friendly photography planning and shoot-day workbench for ind
 
 - Local-first: users control projects and personal images; the core workflow requires no account, network or model service.
 - Portable by design: transfer user-selected assets between devices without cloud synchronization. `main` includes strict script CSP and multi-project/arbitrary-shot ZIP export and import. Shot packages can create a project or append to an explicitly selected project; legacy JSON import remains available.
-- Agent-ready: external agents can use the [operation guide](docs/agent-guide.md), [shoot-plan task prompt](docs/agent-tasks/generate-shoot-plan-v3.md), schemas and ZIP examples to prepare assets for the normal import, preview and confirmation flow. The Settings page exposes the complete prompt for review and editing; it never calls a model or reads project data automatically. See the [copyable independent test instructions](docs/agent-blind-test-prompt.md). ZIP packages pass three-engine CI and desktop browser checks; independent-agent blind testing and real mobile/PWA handoff remain post-release validation items.
+- Agent-ready: external agents can use the [operation guide](docs/agent-guide.md), [shoot-plan task prompt](docs/agent-tasks/generate-shoot-plan-v3.md), schemas and ZIP examples to prepare assets for the normal import, preview and confirmation flow. The Settings page exposes the complete prompt for review and editing; it never calls a model or reads project data automatically. See the [copyable independent test instructions](docs/agent-blind-test-prompt.md). ZIP packages pass three-engine CI, desktop browser checks, and real Chrome/Safari imports of the external test packages; independent-agent blind testing and real mobile/PWA handoff remain pending.
 
 The goal is low-friction planning, handoff and execution for humans and agents, not a larger management suite. See the [development roadmap](docs/portable-agent-roadmap.md).
 
@@ -96,7 +96,7 @@ src/js/06-settings.js       Settings and feedback
 shotflow.html               Self-contained build output
 shotflow-app/               Static deployment copy
 tests/                      Logic, browser and performance tests
-docs/                       Architecture, backlog, asset-pack spec and Agent guide
+docs/                       Architecture, backlog, asset-pack spec, Agent guide and UI roadmap
 ```
 
 ```bash

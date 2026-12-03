@@ -113,8 +113,8 @@ svg{display:inline-block;vertical-align:middle}
 .masthead .sp{flex:1}
 .mast-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:22px}
-.metric{background:var(--surface);padding:16px 18px;display:flex;align-items:center;gap:12px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:22px}
+.metric{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:16px 18px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow-sm)}
 .metric .mi{width:34px;height:34px;border-radius:10px;background:var(--surface-2);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .metric .mv{font-family:var(--serif);font-size:22px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
 .metric .ml{font-size:10.5px;color:var(--ink3);letter-spacing:.13em;margin-top:3px}
@@ -397,6 +397,11 @@ svg{display:inline-block;vertical-align:middle}
   .brand h1{font-size:23px}
   .masthead{gap:14px;padding-bottom:16px;margin-bottom:18px}
   .mast-actions .btn-sm{min-height:34px}
+  .metrics{gap:8px;margin-bottom:18px}
+  .metric{padding:12px 10px;gap:9px;border-radius:11px}
+  .metric .mi{width:30px;height:30px}
+  .metric .mv{font-size:19px}
+  .metric .ml{font-size:10px;letter-spacing:.08em}
   .board{display:block;overflow:visible;padding-bottom:0}
   .bcol{max-width:none;min-width:0;flex:none;margin-bottom:20px}
   .pcard:hover{transform:none}
@@ -441,8 +446,6 @@ svg{display:inline-block;vertical-align:middle}
   .brand h1{font-size:clamp(23px,3vw,32px);letter-spacing:.035em}
   .card h2{font-size:16px;letter-spacing:.035em}
   .masthead,.phead{border-bottom-color:var(--line2)}
-  .metrics{gap:8px;background:transparent;border:0;overflow:visible}
-  .metric{border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-sm)}
   .board{gap:12px;scrollbar-color:var(--line2) transparent}
   .bcol{background:rgba(255,253,249,.38);border-radius:12px;padding:9px}
   .bcol-head{padding:4px 3px 10px}
@@ -477,7 +480,7 @@ svg{display:inline-block;vertical-align:middle}
   .sd-shot.done{opacity:.7}
   .sd-chk{color:#b3a48d}
 }
-@media(max-width:700px){.wrap{padding-left:12px;padding-right:12px}.card{padding:16px 13px}.metric{padding:12px 10px}.metrics{gap:6px}.bcol{padding:5px}.rowbtn{min-height:38px}.phead h1{font-size:23px}.workspace-control{gap:8px}.workspace-control>.muted{flex:1 0 100%}.batch-bar select{max-width:100%;flex:1}.sd-inner{padding-inline:12px}}
+@media(max-width:700px){.wrap{padding-left:12px;padding-right:12px}.card{padding:16px 13px}.bcol{padding:5px}.rowbtn{min-height:38px}.phead h1{font-size:23px}.workspace-control{gap:8px}.workspace-control>.muted{flex:1 0 100%}.batch-bar select{max-width:100%;flex:1}.sd-inner{padding-inline:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
 /* Keyboard focus stays visible on nonstandard controls; reference actions are independent buttons. */
@@ -488,6 +491,47 @@ svg{display:inline-block;vertical-align:middle}
 .ref-thumb:focus-within{overflow:visible}
 .ref-thumb img{border-radius:inherit}
 @media (pointer:coarse){.ref-thumb .ref-del{width:26px;height:26px}.ref-opt{width:64px;height:64px}}
+
+/* 跨工作流收尾：让信息层级和卡片状态保持一致。 */
+@media screen{
+  .bcol-head h3{font-size:12px;letter-spacing:.045em}
+  .bcol-head .count{min-width:24px;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
+  .pcard{padding:15px 15px 13px}
+  .phead-row{align-items:center}
+  .metacard{background:linear-gradient(135deg,var(--surface),var(--surface-2));}
+  .fld label{letter-spacing:.08em;font-weight:600}
+  .ptabs{gap:3px}
+  .tab-seg{padding-right:12px;margin-right:12px}
+  .tab-group{font-size:9px;letter-spacing:.14em}
+  .mood-grid{gap:12px}
+  .mood-item{box-shadow:var(--shadow-sm)}
+  .mood-item .del{opacity:.9;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  .mood-item .mfoot{min-height:42px;padding:8px 10px}
+  .day-head{font-weight:600;letter-spacing:.025em}
+  .shot{gap:10px;padding:14px;border-radius:13px}
+  .shot.done{border-color:var(--line);}
+  .shot .muted{line-height:1.55}
+  .tl-item{padding:13px 10px;border-radius:9px;transition:background .15s}
+  .tl-item:hover{background:var(--surface-2)}
+  .sun-pill{background:var(--surface);box-shadow:var(--shadow-sm)}
+  .stat-card{background:var(--surface);box-shadow:var(--shadow-sm)}
+  .settings-body .card{border-radius:13px}
+  .settings-kv dd{line-height:1.55}
+}
+@media(max-width:700px){
+  .toolbar{align-items:stretch}
+  .searchbox{flex:1 0 100%;min-width:0}
+  .toolbar .seg{align-self:flex-start}
+  .mood-grid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:9px}
+  .mood-item .mtext{padding:11px;min-height:68px}
+  .shot{gap:8px;padding:11px}
+  .shot .refs{order:3}
+  .shot>.grow{flex-basis:calc(100% - 42px);order:4}
+  .shot .rowbtn,.shot .iconbtn{order:5}
+  .tl-item{gap:8px;padding:11px 6px}
+  .tl-time{width:64px}
+  .metacard{padding:15px 13px}
+}
 </style>
 </head>
 <body>
