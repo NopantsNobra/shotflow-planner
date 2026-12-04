@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+HqL6iRxODiQ3D3dREO5Vpt76sLB4aSRmZoQqF2WOnM='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NUHF9cZB7u3CWmwCovORPDKvO3Q9MHtkNcyu4jviqRM='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -386,6 +386,11 @@ svg{display:inline-block;vertical-align:middle}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:#28241e;color:#f5f1e8;padding:12px 20px;border-radius:12px;font-size:14px;z-index:400;opacity:0;pointer-events:none;transition:.25s;max-width:86vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast button{color:#d8a45c;margin-left:10px;font-weight:600}
+/* 右上角轻量提示：非阻断反馈（如重复参考图），不与底部 toast 冲突 */
+.corner-tip{position:fixed;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:401;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12px;box-shadow:var(--shadow-sm);pointer-events:none;opacity:0;transform:translateY(-6px);transition:.2s;max-width:min(320px,80vw)}
+.corner-tip.show{opacity:1;transform:translateY(0)}
+/* 多日文档：每日一段，打印/存 PDF 时从新页开始 */
+.doc-page-break{height:0;page-break-after:always;break-after:page}
 
 @media (max-width:980px){
   .metrics{grid-template-columns:repeat(2,1fr)}
@@ -3249,7 +3254,7 @@ function applyBatchShots(){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast('请选择有效的新拍摄日');return;}
   }
   if(!date&&!duration&&!scene){toast('请选择要修改的字段');return;}
-  const ids=new Set(view.batchShots),added=date==='__new';
+  const ids=new Set(view.batchShots);
   updateCur(pp=>{
     // 新日期随本次应用一起加入项目，避免"先去别处建日期再回来选"的两步操作。
     if(date&&!shootDatesOf(pp).includes(date))addShootDate(pp,date);
@@ -3494,12 +3499,14 @@ function toggleRef(id){
   if(view.editingShotId){
     /* 更换模式：点一张即替换该下标并退出；添加模式：可连续点选最多 3 张，直到点「完成」 */
     const replacing=view.replaceIdx>=0;
-    let full=false, changed=false;
+    let full=false, changed=false, duplicateRef=false;
     updateCur(p=>{
       const s=p.shots.find(x=>x.id===view.editingShotId); if(!s){ view.editingShotId=null; view.replaceIdx=-1; return; }
       s.refIds=s.refIds||[];
       if(replacing){
-        if(s.refIds[view.replaceIdx]===id){ view.editingShotId=null; view.replaceIdx=-1; return; }
+        /* 重复参考图不是错误：不拒绝、不自动调换位置，只保留原值并由右上角轻量提示告知。
+           不按场景区分、多分镜复用同一张动作参考图是允许的用法。 */
+        duplicateRef=(s.refIds[view.replaceIdx]===id);
         s.refIds[view.replaceIdx]=id; view.editingShotId=null; view.replaceIdx=-1; changed=true;
         return;
       }
@@ -3509,7 +3516,11 @@ function toggleRef(id){
       else { s.refIds.push(id); changed=true; }
     });
     if(full) toast('每条分镜最多挂 3 张参考图');
-    else if(changed) toast(replacing?'已更换该参考图':'已添加，可继续点选，完成后点「完成」');
+    else if(changed){
+      if(duplicateRef) cornerTip('这张参考图原本就在该位置，已保留');
+      else if(replacing) toast('已更换该参考图');
+      else toast('已添加，可继续点选，完成后点「完成」');
+    }
     renderShots(cur());
     return;
   }
@@ -5110,9 +5121,14 @@ async function applyArchiveImport(opened,controller,targetId='',file=null){
   }
 }
 /* ================= 文档输出 ================= */
+/* 多日项目：文档每天都要出，不接受"只出首日"。无日期时仍出一份占位文档，保持旧行为。 */
+function docDays(p){
+  const days=shootDatesOf(p);
+  return days.length?days:[''];
+}
 /* 现场一页纸：时间线 + 地点 + 器材 + 沟通要点，天气与联系电话留白现场填写 */
-function callSheetHtml(p){
-  const date=p.shootDate||todayStr();
+function callSheetHtml(p,date){
+  date=date||p.shootDate||todayStr();
   const items=dayItems(p,date);
   const sun=sunTimes(date,p.lat,p.lng,projectTimeZone(p));
   /* v10：机位 / 光线列仅在有值时才出现（避免空列占版面） */
@@ -5153,15 +5169,21 @@ async function openDoc(kind){
   const exBtn=document.getElementById('docExportBtn');
   if(exBtn) exBtn.style.display=(kind==='proposal')?'':'none';
   if(kind==='callsheet'){
-    document.getElementById('docBody').innerHTML=callSheetHtml(p);
+    /* 每天一张通告单；各日之间分页，打印/存 PDF 时自然分成多页。 */
+    document.getElementById('docBody').innerHTML=docDays(p)
+      .map(d=>'<section class="doc-day">'+callSheetHtml(p,d)+'</section>').join('<div class="doc-page-break"></div>');
     document.getElementById('docModal').classList.add('show');
     return;
   }
   const c=p.concept;
   const moodColors=p.mood.filter(m=>m.type==='color'), moodTexts=p.mood.filter(m=>m.type==='text'), moodImgs=p.mood.filter(m=>m.type==='image');
   const total=p.budget.reduce((s,b)=>s+(+b.amount||0),0);
-  const sun=sunTimes(p.shootDate,p.lat,p.lng,projectTimeZone(p));
   const li=(arr,fn,cols)=>arr.length?arr.map(fn).join(''):'<tr><td colspan="'+(cols||4)+'" style="color:#999">（未填写）</td></tr>';
+  /* 提案 / 手册：每个拍摄日各生成一份（不保留"只出首日"）。公共概念、情绪板、报价不变，
+     按日变化的是拍摄日期、当日日照，以及手册里该日的分镜与流程。 */
+  const days=docDays(p);
+  const buildOne=(day)=>{
+  const sun=sunTimes(day||p.shootDate,p.lat,p.lng,projectTimeZone(p));
   /* v10：执行手册分镜表按需追加「机位」「光线」两列 */
   const anyPos=p.shots.some(s=>s.position), anyLight=p.shots.some(s=>s.light);
   let h=(kind==='proposal'
@@ -5176,7 +5198,7 @@ async function openDoc(kind){
     +(moodImgs.length?'<p>'+moodImgs.map(m=>'<img src="'+esc(imgCache[m.content]||'')+'">').join('')+'</p>':'')
     +(moodTexts.length?'<ul>'+moodTexts.map(m=>'<li>'+esc(m.content)+(kind==='manual'?tagsForDisplay(m).map(t=>' <b>#'+esc(t)+'</b>').join(''):'')+'</li>').join('')+'</ul>':'');
   if(kind==='proposal'){
-    h+='<h2>三、拍摄安排</h2><dl class="kv"><dt>拍摄日期</dt><dd>'+esc(p.shootDate||'待定')+'</dd>'
+    h+='<h2>三、拍摄安排</h2><dl class="kv"><dt>拍摄日期</dt><dd>'+esc(day||p.shootDate||'待定')+(days.length>1?'（共 '+days.length+' 个拍摄日）':'')+'</dd>'
       +'<dt>拍摄地点</dt><dd>'+esc(p.location||'待定')+'</dd></dl>'
       +(sun?'<p class="muted">当日日照参考：日出 '+sun.sunrise+' · 黄金时刻 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
       +'<h2>四、报价</h2><table><tr><th>项目</th><th>金额</th></tr>'
@@ -5195,7 +5217,7 @@ async function openDoc(kind){
     const anyRefs=p.shots.some(s=>shotRefs(s).length);
     h+='<h2>三、分镜头清单</h2><table><tr><th>时间</th><th>分镜</th>'+(anyRefs?'<th>参考图</th>':'')+'<th>场景</th><th>时长</th>'
       +(anyPos?'<th>机位</th>':'')+(anyLight?'<th>光线</th>':'')+'<th>备注</th></tr>'
-      +li([...p.shots].sort((a,b)=>shotSortKey(a)<shotSortKey(b)?-1:1),
+      +li([...p.shots].filter(s=>!day||s.date===day).sort((a,b)=>shotSortKey(a)<shotSortKey(b)?-1:1),
         s=>{const sc=p.scenes.find(x=>x.id===s.sceneId);return '<tr><td class="nw">'+esc(s.date||'')+' '+esc(s.slot||'')+'</td><td>'+esc(s.name)+'</td>'
           +(anyRefs?'<td class="ref-cell">'+refCell(s)+'</td>':'')
           +'<td>'+esc(sc?sc.name:'—')+'</td><td class="nw">'+(+s.duration||0)+' 分钟</td>'
@@ -5204,7 +5226,7 @@ async function openDoc(kind){
           +'<td>'+esc(s.note||'—')+'</td></tr>';},6+(anyRefs?1:0)+(anyPos?1:0)+(anyLight?1:0))
       +(anyRefs?'<p class="muted" style="margin:6px 0 14px">分镜参考图随手册打印 / 存为 PDF 一并输出；「图库未同步」的姿势参考需回应用端同步姿势图库后重新打开。</p>':'')+'</table>'
       +'<h2>四、拍摄日流程</h2><table><tr><th>时间</th><th>环节</th><th>内容</th><th>备注</th></tr>'
-      +li([...p.schedule].sort((a,b)=>(a.start||'99')<(b.start||'99')?-1:1),
+      +li([...p.schedule].filter(n=>!day||(n.date||day)===day).sort((a,b)=>(a.start||'99')<(b.start||'99')?-1:1),
         n=>'<tr><td>'+esc(n.start||'')+(n.end?' – '+esc(n.end):'')+'</td><td>'+esc(n.type)+'</td><td>'+esc(n.title)+'</td><td>'+esc(n.note||'—')+'</td></tr>',4)+'</table>'
       +(sun?'<p class="muted">当日日照：日出 '+sun.sunrise+' · 黄金 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
       +'<h2>五、场景选址</h2><table><tr><th>地点</th><th>备注</th></tr>'
@@ -5218,7 +5240,10 @@ async function openDoc(kind){
       +li(p.budget,b=>'<tr><td>'+esc(b.item)+'</td><td>'+esc(b.cat)+'</td><td>¥'+(+b.amount).toLocaleString()+'</td><td>'+(b.paid?'已支付':'待支付')+'</td></tr>')
       +'</table><p style="text-align:right;margin-top:8px"><b>总预算：¥'+total.toLocaleString()+'</b></p>';
   }
-  document.getElementById('docBody').innerHTML=h;
+  return h;
+  };
+  document.getElementById('docBody').innerHTML=days
+    .map(d=>'<section class="doc-day">'+buildOne(d)+'</section>').join('<div class="doc-page-break"></div>');
   document.getElementById('docModal').classList.add('show');
   fitCovers();
 }
@@ -5237,7 +5262,15 @@ async function writeProposalFile(p){
   const c=p.concept;
   const moodImgs=p.mood.filter(m=>m.type==='image'), moodTexts=p.mood.filter(m=>m.type==='text'), moodColors=p.mood.filter(m=>m.type==='color');
   const total=p.budget.reduce((s,b)=>s+(+b.amount||0),0);
-  const sun=sunTimes(p.shootDate,p.lat,p.lng,projectTimeZone(p));
+  /* 每个拍摄日各出一段拍摄安排（含当日日照）；项目级封面/概念/报价只出一次。 */
+  const days=docDays(p);
+  const scheduleHtml=days.map(d=>{
+    const sun=sunTimes(d||p.shootDate,p.lat,p.lng,projectTimeZone(p));
+    return '<h2>拍摄安排 · '+esc(d||'待定')+'</h2><dl class="kv">'
+      +'<dt>拍摄日期</dt><dd>'+esc(d||p.shootDate||'待定')+'</dd>'
+      +'<dt>拍摄地点</dt><dd>'+esc(p.location||'待定')+'</dd></dl>'
+      +(sun?'<p class="muted">日照参考：日出 '+sun.sunrise+' · 黄金时刻 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'');
+  }).join('');
   const html='<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">'
     +'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'sha256-'+PROPOSAL_SCRIPT_HASH+'\'; script-src-attr \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; object-src \'none\'; base-uri \'none\'; form-action \'none\'">'
     +'<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -5253,10 +5286,7 @@ async function writeProposalFile(p){
     +(moodImgs.length?'<div class="imgs">'+moodImgs.map(m=>'<img src="'+esc(imgCache[m.content]||'')+'">').join('')+'</div>':'')
     +(moodColors.length?'<div>'+moodColors.map(m=>'<span class="sw" style="background:'+esc(safeColor(m.content))+'"></span>').join('')+'</div>':'')
     +(moodTexts.length?'<ul>'+moodTexts.map(m=>'<li>'+esc(m.content)+'</li>').join('')+'</ul>':'')
-    +'<h2>拍摄安排</h2><dl class="kv">'
-    +'<dt>拍摄日期</dt><dd>'+esc(p.shootDate||'待定')+'</dd>'
-    +'<dt>拍摄地点</dt><dd>'+esc(p.location||'待定')+'</dd></dl>'
-    +(sun?'<p class="muted">日照参考：日出 '+sun.sunrise+' · 黄金时刻 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
+    +scheduleHtml
     +'<h2>服务报价</h2><table><tr><th>项目</th><th>金额</th></tr>'
     +'<tr><td>拍摄服务套餐（'+esc(p.name)+'）</td><td>¥'+total.toLocaleString()+'</td></tr></table>'
     +'<p class="muted">* 报价基于成本核算，最终价格以双方确认合同为准。</p>'
@@ -5815,6 +5845,16 @@ async function ensureShiseiRefs(p){
 
 /* ================= Toast ================= */
 let toastTimer=null;
+/* 右上角轻量提示：不阻塞操作、不抢焦点、与底部 toast 独立。
+   用于"重复参考图"这类无需打断、只需一瞥的非阻断反馈。 */
+function cornerTip(msg){
+  let t=document.getElementById('cornerTip');
+  if(!t){ t=document.createElement('div');t.id='cornerTip';t.className='corner-tip';t.setAttribute('role','status');t.setAttribute('aria-live','polite');document.body.appendChild(t); }
+  t.textContent=msg;
+  requestAnimationFrame(()=>t.classList.add('show'));
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),2200);
+}
 function toast(msg,ms,action){
   let t=document.getElementById('toast');
   if(!t){ t=document.createElement('div'); t.id='toast'; t.className='toast'; document.body.appendChild(t); }

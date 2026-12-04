@@ -1574,3 +1574,45 @@ test('批量模式可直接新建拍摄日并一步完成排期',async({page})=>
   expect(after.slot).toMatch(/^\d{2}:\d{2}$/);
   expect(after.slot).not.toBe('24:00');
 });
+
+test('多日项目的通告单/提案/执行手册均按每个拍摄日生成',async({page})=>{
+  await setupV108Project(page);
+  const day2='2026-11-25';
+  await page.evaluate((d)=>updateCur(p=>{
+    addShootDate(p,d);
+    p.shots.push({id:'shot-day2',name:'第二日分镜',date:d,duration:10,slot:'',sceneId:'',refIds:[],note:'',done:false,ord:1,fav:false});
+    p.schedule.push({id:'ev-day2',title:'第二日集合',type:'集合',date:d,start:'09:30',end:'10:00',note:'',done:false,fav:false,timeLocked:false,auto:'call'});
+  }),day2);
+  // 等防抖写链落盘再刷新（写 IDB 有 200ms 防抖）
+  await expect.poll(async()=>page.evaluate(async()=>{
+    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{
+      const g=r.result.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>res(g.result);};});
+    return (arr||[]).some(p=>p.id==='v108-test'&&(p.shootDates||[]).includes('2026-11-25'));
+  })).toBe(true);
+  await page.reload();
+  await page.locator('.pcard',{hasText:'V108 测试案'}).click();
+  await expect(page.locator('#tabBody')).toBeVisible();
+  for(const name of ['拍摄通告单','客户提案','执行手册']){
+    await page.getByRole('button',{name}).click();
+    const body=await page.locator('#docBody').innerText();
+    expect(body).toContain('2026-11-24',name);
+    expect(body).toContain(day2,name);
+    expect(await page.locator('#docBody .doc-day').count()).toBe(2);
+    await page.getByRole('button',{name:'关闭'}).click();
+  }
+});
+
+test('更换参考图遇到重复图不拒绝、不换位，右上角轻量提示',async({page})=>{
+  await setupV108Project(page);
+  await page.evaluate(()=>updateCur(p=>{p.shots[0].refIds=['ref-a'];}));
+  // 用委托入口进入替换态并点同一张图；ref-a 不在图库也无妨，toggleRef 只改 refIds
+  const state=await page.evaluate(()=>{
+    replaceDelegatedShotRef('shot-a',0);
+    const inReplace=view.replaceIdx===0;
+    toggleRef('ref-a');
+    return {inReplace,refs:cur().shots[0].refIds.slice(),tip:document.getElementById('cornerTip')?.textContent||''};
+  });
+  expect(state.inReplace).toBe(true);
+  expect(state.refs).toEqual(['ref-a']);
+  expect(state.tip).toContain('原本就在该位置');
+});

@@ -184,7 +184,7 @@ function applyBatchShots(){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast('请选择有效的新拍摄日');return;}
   }
   if(!date&&!duration&&!scene){toast('请选择要修改的字段');return;}
-  const ids=new Set(view.batchShots),added=date==='__new';
+  const ids=new Set(view.batchShots);
   updateCur(pp=>{
     // 新日期随本次应用一起加入项目，避免"先去别处建日期再回来选"的两步操作。
     if(date&&!shootDatesOf(pp).includes(date))addShootDate(pp,date);
@@ -429,12 +429,14 @@ function toggleRef(id){
   if(view.editingShotId){
     /* 更换模式：点一张即替换该下标并退出；添加模式：可连续点选最多 3 张，直到点「完成」 */
     const replacing=view.replaceIdx>=0;
-    let full=false, changed=false;
+    let full=false, changed=false, duplicateRef=false;
     updateCur(p=>{
       const s=p.shots.find(x=>x.id===view.editingShotId); if(!s){ view.editingShotId=null; view.replaceIdx=-1; return; }
       s.refIds=s.refIds||[];
       if(replacing){
-        if(s.refIds[view.replaceIdx]===id){ view.editingShotId=null; view.replaceIdx=-1; return; }
+        /* 重复参考图不是错误：不拒绝、不自动调换位置，只保留原值并由右上角轻量提示告知。
+           不按场景区分、多分镜复用同一张动作参考图是允许的用法。 */
+        duplicateRef=(s.refIds[view.replaceIdx]===id);
         s.refIds[view.replaceIdx]=id; view.editingShotId=null; view.replaceIdx=-1; changed=true;
         return;
       }
@@ -444,7 +446,11 @@ function toggleRef(id){
       else { s.refIds.push(id); changed=true; }
     });
     if(full) toast('每条分镜最多挂 3 张参考图');
-    else if(changed) toast(replacing?'已更换该参考图':'已添加，可继续点选，完成后点「完成」');
+    else if(changed){
+      if(duplicateRef) cornerTip('这张参考图原本就在该位置，已保留');
+      else if(replacing) toast('已更换该参考图');
+      else toast('已添加，可继续点选，完成后点「完成」');
+    }
     renderShots(cur());
     return;
   }
