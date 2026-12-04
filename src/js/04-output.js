@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 12347)
-Total output lines: 804
-
 /* ================= 文档输出 ================= */
 /* 多日项目：文档每天都要出，不接受"只出首日"。无日期时仍出一份占位文档，保持旧行为。 */
 function docDays(p){
@@ -288,7 +285,156 @@ function remapBackupImages(projects,images,mkId){
     mapping[key]=id; payload[id]=source[key];
   }
   const remap=k=>Object.prototype.hasOwnProperty.call(mapping,k)?mapping[k]:k;
-  projects.forEac…2347 tokens truncated…]);
+  projects.forEach(p=>{
+    (p.mood||[]).filter(m=>m.type==='image').forEach(m=>{m.content=remap(m.content);});
+    (p.refs||[]).forEach(r=>{r.key=remap(r.key);});
+    (p.shots||[]).forEach(s=>{s.refIds=(s.refIds||[]).map(remap);});
+  });
+  return payload;
+}
+let pendingImport=null;
+async function importJSON(e){
+  const f=e.target.files[0]; e.target.value=''; if(!f)return;
+  if(archiveOperation||persistClearing){toast('已有资产操作正在进行');return;}
+  if(/\.zip$/i.test(f.name)){await previewArchiveImport(f);return;}
+  // A ZIP signature is authoritative even if the file has been renamed.
+  try{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===80&&h[1]===75){await previewArchiveImport(f);return;}}catch{toast('文件读取失败');return;}
+  if(archiveOperation||persistClearing)return;
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    let d;
+    try{ d=JSON.parse(ev.target.result); }catch{ toast('文件格式不正确，导入失败'); e.target.value=''; return; }
+    let mode,list,summary;
+    try{({mode,list}=classifyTransferPackage(d));if(mode==='append')summary=validatePortablePack(d);}catch(err){toast(String(err.message||err));return;}
+    pendingImport=d;
+    const names=list.slice(0,3).map(p=>p.name||'未命名').join('、')+(list.length>3?' 等':'');
+    if(mode==='assets'){
+      askConfirm('导入素材包？','将新增 '+list.length+' 组收藏素材，保留原有项目与收藏。',applyImport);
+    } else if(mode==='append'){
+      askConfirm('导入项目包？','将新增 '+summary.projects+' 个策划案：'+names+'；'+summary.shots+' 条分镜、'+summary.images+' 张图片。保留现有数据与收藏。',applyImport);
+    } else if(mode==='single'){
+      askConfirm('导入为新的策划案？','将新增 1 个策划案「'+(list[0].name||'未命名')+'」，不会覆盖现有数据。',applyImport);
+    } else {
+      askConfirm('导入将覆盖全部数据？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
+    }
+  };
+  rd.readAsText(f); e.target.value='';
+}
+async function applyImport(){
+  const d=pendingImport; pendingImport=null; if(!d) return;
+  if(persistConflict||persistClearing||!idb.ready()){ toast('当前无法安全导入，请先备份并刷新'); return; }
+  let locked=false;
+  const app=document.getElementById('app');
+  try{
+    const {mode,list:raw}=classifyTransferPackage(d);
+    const assets=mode==='assets',single=mode==='single',append=mode==='append';
+    if(append)validatePortablePack(d);
+    const imported=raw.map(p=>sanitizeProject(p));
+    if(imported.some(p=>!p)) throw new Error('文件中有非法项目');
+    imported.forEach(p=>{migrate(p);p.v3=1;if(assets){p.assetPack=true;p.demo=false;}});
+    if(single) imported[0].name+='（导入）';
+    if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
+    const images=remapBackupImages(imported,d.images,uid);
+    if(app) app.inert=true;
+    if(persistTimer||pendingPersist) await flushPersist(); else await persistChain;
+    if(persistConflict||persistFailed) throw new Error('现有数据尚未保存');
+    persistClearing=true; locked=true;
+    const generation=persistGeneration;
+    const arr=mode!=='restore'?JSON.parse(JSON.stringify(loadP())).concat(imported):imported;
+    const ok=await idb.importProjects(arr,persistExpected,images);
+    if(!ok){markPersistConflict();return;}
+    persistExpected=JSON.stringify(arr);
+    Object.keys(images).forEach(k=>{imgCache[k]=images[k];});
+    if(generation!==persistGeneration){markPersistConflict();return;}
+    projectsCache=arr; pendingPersist=false; persistFailed=false; notifyProjectChange();
+    if(assets){view=freshView({mode:'favorites'});renderFavorites();toast('已导入 '+imported.length+' 组素材');}
+    else {view=freshView();renderBoard();toast('导入成功，共 '+arr.filter(p=>!p.assetPack).length+' 个策划案');}
+  }catch(err){ toast('导入失败：'+String(err.message||err)+'，原项目未被覆盖',6000); }
+  finally{ if(locked) persistClearing=false; if(app) app.inert=false; }
+}
+let confirmCb=null,confirmCancelCb=null;
+function askConfirm(t,d,cb,onCancel){
+  const previous=confirmCancelCb;confirmCancelCb=null;if(previous)previous();
+  const row=document.getElementById('archiveImportTargetRow'),picker=document.getElementById('archiveImportTarget');
+  row.hidden=true;picker.onchange=null;picker.replaceChildren(new Option('创建新的策划案',''));
+  document.getElementById('confirmTitle').textContent=t; document.getElementById('confirmDesc').textContent=d; confirmCb=cb;confirmCancelCb=onCancel||null;document.getElementById('confirmModal').classList.add('show');
+}
+function closeConfirm(cancel=true){
+  const cb=confirmCancelCb;confirmCancelCb=null;confirmCb=null;document.getElementById('confirmModal').classList.remove('show');if(cancel&&cb)cb();
+}
+document.getElementById('confirmOk').onclick=()=>{ const cb=confirmCb; closeConfirm(false); if(cb) cb(); };
+function clearAll(){
+  askConfirm('清空全部数据？','不可恢复！将删除所有策划案与图片，建议先导出备份。姿势图库缓存不受影响，可在情绪板 → 素材来源中单独清除。',async()=>{
+    if(persistConflict||persistClearing||!idb.ready()){ toast('当前无法安全清空，请先导出备份并刷新'); return; }
+    if(persistTimer||pendingPersist) await flushPersist();
+    else await persistChain;
+    if(persistConflict||persistFailed){ toast('仍有未保存数据，请先导出备份'); return; }
+    const generation=persistGeneration;
+    persistClearing=true;
+    try{
+      if(!await idb.clearProjects(persistExpected)){ markPersistConflict(); return; }
+      persistExpected=JSON.stringify(null);
+      if(generation!==persistGeneration){ markPersistConflict(); return; }
+      try{ localStorage.removeItem(LS_PROJ); localStorage.removeItem(LS_DEMO_V9); localStorage.removeItem(LS_SEED); }catch{}
+      Object.keys(imgCache).forEach(k=>delete imgCache[k]);
+      projectsCache=[]; pendingPersist=false; notifyProjectChange();
+      view=freshView(); renderBoard(); toast('已清空');
+    }catch{ toast('清空失败，原数据未被确认删除，请导出备份'); }
+    finally{ persistClearing=false; }
+  });
+}
+
+/* ===== AI 契约层 v1：默认停用，无内置网络适配器、无隐式写入 ===== */
+function aiTaskRegistry(){
+  const text=n=>({type:'string',maxLength:n});
+  const arr=(items,maxItems)=>({type:'array',items,maxItems});
+  const obj=properties=>({type:'object',properties,additionalProperties:false,required:Object.keys(properties)});
+  const short=text(200),long=text(2000);
+  const shot=obj({name:short,note:long,sceneId:short});
+  const tasks={
+    analyzeReference:{cap:'vision',fields:[],schema:obj({observations:arr(short,12),uncertainties:arr(short,8)})},
+    suggestTags:{cap:'text',fields:['text','tags'],schema:obj({tags:arr(text(60),20)})},
+    generateShots:{cap:'text',fields:['concept','scenes'],schema:obj({shots:arr(shot,30)})},
+    generateProject:{cap:'text',fields:['concept','scenes'],schema:obj({theme:short,style:short,shots:arr(shot,30)})},
+    suggestEquipment:{cap:'text',fields:['shots','items'],schema:obj({suggestions:arr(short,20),missing:arr(short,20)})},
+    reviewPlan:{cap:'text',fields:['concept','shots','schedule','items'],schema:obj({issues:arr(obj({message:long,referenceId:short}),30)})},
+    generateProposal:{cap:'text',fields:['concept','shots'],schema:obj({draft:text(6000)})},
+    compareImages:{cap:'vision',fields:[],schema:obj({differences:arr(short,12),suggestions:arr(short,12)})},
+    searchAssets:{cap:'embedding',fields:['assets'],schema:obj({matches:arr(obj({id:short,reason:short}),30)})},
+    generateImage:{cap:'imageGeneration',fields:[],schema:obj({images:arr(text(8000000),4)})}
+  };
+  for(const task of Object.values(tasks))task.promptVersion=1;
+  return tasks;
+}
+function aiTask(taskId){
+  const tasks=aiTaskRegistry();
+  if(!Object.prototype.hasOwnProperty.call(tasks,taskId))throw Error('AI_TASK_UNKNOWN');
+  return tasks[taskId];
+}
+function aiValidate(schema,value){
+  if(schema.type==='string'){
+    if(typeof value!=='string'||value.length>schema.maxLength)throw Error('AI_SCHEMA_INVALID');
+    return value;
+  }
+  if(schema.type==='array'){
+    if(!Array.isArray(value)||value.length>schema.maxItems)throw Error('AI_SCHEMA_INVALID');
+    return value.map(v=>aiValidate(schema.items,v));
+  }
+  if(schema.type==='object'){
+    if(!value||typeof value!=='object'||Array.isArray(value))throw Error('AI_SCHEMA_INVALID');
+    const keys=Object.keys(schema.properties);
+    if(Object.keys(value).some(k=>!keys.includes(k))||keys.some(k=>!Object.prototype.hasOwnProperty.call(value,k)))throw Error('AI_SCHEMA_INVALID');
+    return Object.fromEntries(keys.map(k=>[k,aiValidate(schema.properties[k],value[k])]));
+  }
+  throw Error('AI_SCHEMA_UNKNOWN');
+}
+function aiContext(taskId,input){
+  const task=aiTask(taskId),src=input||{},p=src.project||{},ctx={};
+  const str=(v,max=1000)=>typeof v==='string'?v.slice(0,max):'';
+  const pick=(v,keys)=>Object.fromEntries(keys.map(k=>[k,str((v||{})[k])]));
+  const rows=(v,keys)=>(Array.isArray(v)?v:[]).slice(0,200).map(x=>pick(x,keys));
+  for(const field of task.fields){
+    if(field==='concept')ctx.concept=pick(p.concept,['theme','style','usage']);
     if(field==='scenes')ctx.scenes=rows(p.scenes,['id','name','note']);
     if(field==='shots')ctx.shots=rows(p.shots,['id','name','sceneId','date','slot','note']);
     if(field==='schedule')ctx.schedule=rows(p.schedule,['id','title','date','start','end']);
