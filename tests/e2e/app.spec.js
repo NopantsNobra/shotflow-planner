@@ -1531,3 +1531,27 @@ test('CSP 委托拒绝无效枚举、未知实体、超长参数和输入法组�
   await page.locator('#s_name').press('Enter');
   await expect(page.locator('.shot').filter({hasText:'正常提交'})).toBeVisible();
 });
+
+test('外部资产包词表外机位/光线原样保留且编辑可见，导入预览给出提示',async({page})=>{
+  await setupV108Project(page);
+  // 模拟外部包导入后的词表外值：数据层原样保留
+  const stored=await page.evaluate(async()=>{
+    updateCur(p=>{p.shots[0].position='中景·纱帐外';p.shots[0].light='灯A40%+灯C30%';});
+    await new Promise(r=>setTimeout(r,350));
+    const notice=archiveVocabNotice([{shots:[{position:'中景·纱帐外',light:'灯A40%',},{position:'',light:''}]}]);
+    return {position:cur().shots[0].position,light:cur().shots[0].light,notice};
+  });
+  expect(stored.position).toBe('中景·纱帐外');
+  expect(stored.light).toBe('灯A40%+灯C30%');
+  expect(stored.notice).toContain('机位 1 种非词表值');
+  expect(stored.notice).toContain('光线 1 种非词表值');
+  // 编辑面板必须显示自定义值（旧实现 <select> 无匹配 option → 空白）
+  await page.locator('.shot [data-do="begin-inline-edit"]').first().click();
+  await expect(page.locator('#esh_pos')).toHaveValue('中景·纱帐外');
+  await expect(page.locator('#esh_light')).toHaveValue('灯A40%+灯C30%');
+  await expect(page.locator('#esh_pos option:checked')).toContainText('自定义');
+  // 保存后值不丢
+  await page.locator('#esh_name').fill('自定义机位保留');
+  await page.locator('[data-do="save-shot-edit"]').click();
+  await expect.poll(()=>page.evaluate(()=>cur().shots[0].position)).toBe('中景·纱帐外');
+});

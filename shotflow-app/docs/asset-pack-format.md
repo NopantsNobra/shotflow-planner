@@ -33,6 +33,8 @@ ZIP 根目录只允许 `manifest.json`、`data.json` 和清单所声明的图片
 
 `data.json` 的结构见 [数据 Schema](../schemas/asset-archive-data-v1.schema.json)，顶层字段为 `dataVersion`、`kind`、`entries`。`projects` 中每项是完整策划案；`shots` 中每项是承载所选分镜及依赖的项目对象。图片由 `refs[].key`、情绪板图片引用或分镜 `refIds` 使用逻辑 key 关联，不引用 ZIP 路径或运行时 IndexedDB key。
 
+字段的业务取值约定（如 `position`/`light` 的受控词表、`workspaceMode` 默认值、`items[].kind` 白名单、`duration` 下限）见 [Agent 操作指南](agent-guide.md) 的"机位、光线与工作区字段的取值约定"。Schema 只约束结构与长度，不表达这些业务约定；生成包时应同时遵守两者。
+
 图片路径使用原始字节 SHA-256：`images/<sha256>.<ext>`。相同字节可以让多个逻辑 key 映射到同一 ZIP 条目，但清单需保留各自的 key。不同内容不得因尺寸或画面相似而合并。支持 MIME 为 JPEG、PNG、WebP、GIF 和 AVIF；禁止任意 SVG、HTML、远程 URL 和 Base64 图片字段。
 
 ## 3. 选择、导入与依赖语义

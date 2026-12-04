@@ -34,6 +34,13 @@ session.stillmark.zip
 - `shootDates` is the source of truth and `shootDate` equals its first element. Use IANA time-zone names in `timeZone`, not UTC offsets.
 - `sceneId` must reference a scene in the package or be empty; `refIds` images must be declared in the manifest.
 
+## Position, light and workspace fields
+
+- `position` and `light` accept any string (≤20 chars) in the data layer, but the editor presents preset vocabularies: position `平视`/`俯拍`/`仰拍`/`过肩`/`低机位`/`鸟瞰`/`侧背`/`正面`; light `顺光`/`侧光`/`侧逆光`/`逆光`/`顶光`/`窗光`/`黄金时刻`/`剪影`/`蓝调`. Prefer a vocabulary value. Out-of-vocabulary values are preserved as-is and marked "custom" when edited; the import preview lists them for confirmation. Put framing, composition and power details in `name` or `note`.
+- `workspaceMode` may be omitted; the app then defaults to `professional` (includes the moodboard). If you write `custom`, include `mood` in `workspaceCustom` or the moodboard stays hidden.
+- `items[].kind` currently recognises only `器材` and `服装道具`; other values are folded into `服装道具`. Note the real category in the item's `note`.
+- Keep each `shots[].note` ≤120 chars with `\n`-separated `动作：` / `画面：` / `提醒：` lines; move longer rationale to project-level `notes`.
+
 ## Privacy and limits
 
 Agents may use only data authorised for the current task. Do not read IndexedDB, upload user photos, deploy remotely or write to the app database. A projects pack may contain client names, locations, schedules, budgets and notes; confirm scope before generating it. Import is transactional and user-confirmed. Current ceilings (ZIP 128 MiB, single image 16 MiB, 20,000 logical image references, 10,000 ZIP entries, 16,384 px / 40 MP per image) are mirrored in `capabilities.json`; browser capacity may be lower. Encrypted/signed packages, automatic overwrite, remote URL images and full-database restore are not supported.

@@ -1,5 +1,18 @@
 /* UI adapter for the binary archive. Existing JSON backup/restore remains readable. */
 let archiveOperation=null;
+/* 导入预览：汇总受控词表（机位/光线）之外的取值。数据原样保留，但提示用户编辑框会标为「自定义」。 */
+function archiveVocabNotice(entries){
+  const pos=new Set(),light=new Set();
+  for(const e of (Array.isArray(entries)?entries:[]))for(const s of (Array.isArray(e.shots)?e.shots:[])){
+    const p=String(s&&s.position||''),l=String(s&&s.light||'');
+    if(p&&POSITION_OPTS.indexOf(p)<0)pos.add(p);
+    if(l&&LIGHT_OPTS.indexOf(l)<0)light.add(l);
+  }
+  const parts=[];
+  if(pos.size)parts.push('机位 '+pos.size+' 种非词表值（如「'+esc([...pos].slice(0,3).join('、'))+'」）');
+  if(light.size)parts.push('光线 '+light.size+' 种非词表值（如「'+esc([...light].slice(0,3).join('、'))+'」）');
+  return parts.length?'\n⚠ '+parts.join('；')+'——数据会原样保留，编辑时标为「自定义」。':'';
+}
 function archiveCodec(){
   const codec=globalThis.zip;
   if(!codec||!globalThis.crypto?.subtle)throw Error('当前浏览器无法使用 ZIP 资产包，请使用安全上下文或本地文件');
@@ -177,7 +190,8 @@ async function previewArchiveImport(file){
       ?'完整项目可能包含客户、拍摄地点、日程、预算、备注和执行状态；确认前请核对是否为授权内容。'
       :'分镜包只包含所选分镜及依赖；追加到现有项目时，不会覆盖其他项目资料或日程。';
     const duplicate=seen?'⚠ 该资产包 ID 已于 '+seen.at+' 导入过；如确需重复写入，请在下方确认。':'';
-    const baseDesc='将新增 '+s.projects+' 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'');
+    const vocab=archiveVocabNotice(session.data.entries);
+    const baseDesc='将新增 '+s.projects+' 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'')+vocab;
     const cancel=()=>{controller.abort();session.close().catch(()=>{});};
     askConfirm('导入 ZIP 资产包？',baseDesc,()=>{
       const target=document.getElementById('archiveImportTarget').value;
@@ -193,7 +207,7 @@ async function previewArchiveImport(file){
       row.hidden=false;
       picker.onchange=()=>{
         const target=targets.find(p=>p.id===picker.value);
-        document.getElementById('confirmDesc').textContent=target?'包建议目标：'+archiveTargetLabel(target)+'。向「'+archiveTargetLabel(target)+'」追加 '+summary+' 保留原项目资料、日程及既有分镜。'+privacy+(duplicate?'\n'+duplicate:''):'将新增 1 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'');
+        document.getElementById('confirmDesc').textContent=(target?'包建议目标：'+archiveTargetLabel(target)+'。向「'+archiveTargetLabel(target)+'」追加 '+summary+' 保留原项目资料、日程及既有分镜。':'将新增 1 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。')+privacy+(duplicate?'\n'+duplicate:'')+vocab;
       };
       if(suggested)picker.onchange();
     }

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lKVaPWgRsAaqOON02VTYkqtCaiODJ1k8jqaMuQGLC5A='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QMz0BFwX6qj98fZS66r6fpSxqDhvMCitOfGm01/cIW8='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -3049,6 +3049,14 @@ function selectRefToMood(refId){
 
 /* ---- 分镜（中枢） ---- */
 let selRefs=[],shotRenderSeq=0;
+/* 受控词表字段（机位/光线）：词表外值来自外部资产包，原样保留数据。
+   编辑控件追加一个自定义 option，避免 select 因无匹配项而显示为空（数据没丢但看不见）。 */
+function vocabOptions(value,opts,emptyLabel){
+  let h='<option value="">'+esc(emptyLabel)+'</option>';
+  for(const o of opts)h+='<option value="'+esc(o)+'" '+(value===o?'selected':'')+'>'+esc(o)+'</option>';
+  if(value&&!opts.includes(value))h+='<option value="'+esc(value)+'" selected>'+esc(value)+'（自定义）</option>';
+  return h;
+}
 function shotSortKey(s){ return (s.date||'9999')+'|'+(s.ord!=null?'o'+String(s.ord).padStart(6,'0'):'s'+(s.slot||'99:99')); }
 async function renderShots(p){
   if(!p) return;
@@ -3117,8 +3125,8 @@ async function renderShots(p){
       +'<option value="">'+(p.scenes.length?'— 场景 —':'还没有场景，点「＋ 新建场景」添加')+'</option>'
       +p.scenes.map(s=>'<option value="'+esc(s.id)+'" '+(D.scene===s.id?'selected':'')+'>'+esc(s.name)+'</option>').join('')
       +'<option value="__new" '+(D.scene==='__new'?'selected':'')+'>＋ 新建场景…</option></select>'
-    +'<select id="s_pos" style="max-width:108px" data-change="shot-draft" data-field="position"><option value="">— 机位 —</option>'+POSITION_OPTS.map(o=>'<option value="'+o+'" '+(D.position===o?'selected':'')+'>'+o+'</option>').join('')+'</select>'
-    +'<select id="s_light" style="max-width:108px" data-change="shot-draft" data-field="light"><option value="">— 光线 —</option>'+LIGHT_OPTS.map(o=>'<option value="'+o+'" '+(D.light===o?'selected':'')+'>'+o+'</option>').join('')+'</select>'
+    +'<select id="s_pos" style="max-width:108px" data-change="shot-draft" data-field="position">'+vocabOptions(D.position,POSITION_OPTS,'— 机位 —')+'</select>'
+    +'<select id="s_light" style="max-width:108px" data-change="shot-draft" data-field="light">'+vocabOptions(D.light,LIGHT_OPTS,'— 光线 —')+'</select>'
     +'<input id="s_note" class="grow" placeholder="补充描述（姿势 / 构图 / 道具…）" value="'+esc(D.note||'')+'" data-input="shot-draft" data-field="note">'
     +favPickerBtn()
     +'<button class="btn btn-primary" '+doAttrs('add-shot')+'>添加分镜</button></div>'
@@ -3407,10 +3415,8 @@ function shotEditPanel(s,p){
     +'<div class="se-fld"><label>时长</label><select id="esh_dur">'+dur+'</select></div>'
     +'<div class="se-fld"><label>场景</label><select id="esh_scene"><option value="">— 未指定 —</option>'
       +(p.scenes||[]).map(x=>'<option value="'+x.id+'" '+(s.sceneId===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div>'
-    +'<div class="se-fld"><label>机位</label><select id="esh_pos"><option value="">— 未指定 —</option>'
-      +POSITION_OPTS.map(o=>'<option value="'+o+'" '+(s.position===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div>'
-    +'<div class="se-fld"><label>光线</label><select id="esh_light"><option value="">— 未指定 —</option>'
-      +LIGHT_OPTS.map(o=>'<option value="'+o+'" '+(s.light===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div>'
+    +'<div class="se-fld"><label>机位</label><select id="esh_pos">'+vocabOptions(s.position,POSITION_OPTS,'— 未指定 —')+'</select></div>'
+    +'<div class="se-fld"><label>光线</label><select id="esh_light">'+vocabOptions(s.light,LIGHT_OPTS,'— 未指定 —')+'</select></div>'
     +'</div>'
     +'<div class="se-fld"><label>备注</label><input id="esh_note" value="'+esc(s.note||'')+'" placeholder="姿势 / 构图 / 道具 / 注意事项…"></div>'
     +'<div class="se-actions">'
@@ -4744,6 +4750,19 @@ async function openAssetArchive(blob,codec,options={}){
 }
 /* UI adapter for the binary archive. Existing JSON backup/restore remains readable. */
 let archiveOperation=null;
+/* 导入预览：汇总受控词表（机位/光线）之外的取值。数据原样保留，但提示用户编辑框会标为「自定义」。 */
+function archiveVocabNotice(entries){
+  const pos=new Set(),light=new Set();
+  for(const e of (Array.isArray(entries)?entries:[]))for(const s of (Array.isArray(e.shots)?e.shots:[])){
+    const p=String(s&&s.position||''),l=String(s&&s.light||'');
+    if(p&&POSITION_OPTS.indexOf(p)<0)pos.add(p);
+    if(l&&LIGHT_OPTS.indexOf(l)<0)light.add(l);
+  }
+  const parts=[];
+  if(pos.size)parts.push('机位 '+pos.size+' 种非词表值（如「'+esc([...pos].slice(0,3).join('、'))+'」）');
+  if(light.size)parts.push('光线 '+light.size+' 种非词表值（如「'+esc([...light].slice(0,3).join('、'))+'」）');
+  return parts.length?'\n⚠ '+parts.join('；')+'——数据会原样保留，编辑时标为「自定义」。':'';
+}
 function archiveCodec(){
   const codec=globalThis.zip;
   if(!codec||!globalThis.crypto?.subtle)throw Error('当前浏览器无法使用 ZIP 资产包，请使用安全上下文或本地文件');
@@ -4921,7 +4940,8 @@ async function previewArchiveImport(file){
       ?'完整项目可能包含客户、拍摄地点、日程、预算、备注和执行状态；确认前请核对是否为授权内容。'
       :'分镜包只包含所选分镜及依赖；追加到现有项目时，不会覆盖其他项目资料或日程。';
     const duplicate=seen?'⚠ 该资产包 ID 已于 '+seen.at+' 导入过；如确需重复写入，请在下方确认。':'';
-    const baseDesc='将新增 '+s.projects+' 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'');
+    const vocab=archiveVocabNotice(session.data.entries);
+    const baseDesc='将新增 '+s.projects+' 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'')+vocab;
     const cancel=()=>{controller.abort();session.close().catch(()=>{});};
     askConfirm('导入 ZIP 资产包？',baseDesc,()=>{
       const target=document.getElementById('archiveImportTarget').value;
@@ -4937,7 +4957,7 @@ async function previewArchiveImport(file){
       row.hidden=false;
       picker.onchange=()=>{
         const target=targets.find(p=>p.id===picker.value);
-        document.getElementById('confirmDesc').textContent=target?'包建议目标：'+archiveTargetLabel(target)+'。向「'+archiveTargetLabel(target)+'」追加 '+summary+' 保留原项目资料、日程及既有分镜。'+privacy+(duplicate?'\n'+duplicate:''):'将新增 1 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'');
+        document.getElementById('confirmDesc').textContent=(target?'包建议目标：'+archiveTargetLabel(target)+'。向「'+archiveTargetLabel(target)+'」追加 '+summary+' 保留原项目资料、日程及既有分镜。':'将新增 1 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。')+privacy+(duplicate?'\n'+duplicate:'')+vocab;
       };
       if(suggested)picker.onchange();
     }

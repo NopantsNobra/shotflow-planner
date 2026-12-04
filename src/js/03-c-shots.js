@@ -1,5 +1,13 @@
 /* ---- 分镜（中枢） ---- */
 let selRefs=[],shotRenderSeq=0;
+/* 受控词表字段（机位/光线）：词表外值来自外部资产包，原样保留数据。
+   编辑控件追加一个自定义 option，避免 select 因无匹配项而显示为空（数据没丢但看不见）。 */
+function vocabOptions(value,opts,emptyLabel){
+  let h='<option value="">'+esc(emptyLabel)+'</option>';
+  for(const o of opts)h+='<option value="'+esc(o)+'" '+(value===o?'selected':'')+'>'+esc(o)+'</option>';
+  if(value&&!opts.includes(value))h+='<option value="'+esc(value)+'" selected>'+esc(value)+'（自定义）</option>';
+  return h;
+}
 function shotSortKey(s){ return (s.date||'9999')+'|'+(s.ord!=null?'o'+String(s.ord).padStart(6,'0'):'s'+(s.slot||'99:99')); }
 async function renderShots(p){
   if(!p) return;
@@ -68,8 +76,8 @@ async function renderShots(p){
       +'<option value="">'+(p.scenes.length?'— 场景 —':'还没有场景，点「＋ 新建场景」添加')+'</option>'
       +p.scenes.map(s=>'<option value="'+esc(s.id)+'" '+(D.scene===s.id?'selected':'')+'>'+esc(s.name)+'</option>').join('')
       +'<option value="__new" '+(D.scene==='__new'?'selected':'')+'>＋ 新建场景…</option></select>'
-    +'<select id="s_pos" style="max-width:108px" data-change="shot-draft" data-field="position"><option value="">— 机位 —</option>'+POSITION_OPTS.map(o=>'<option value="'+o+'" '+(D.position===o?'selected':'')+'>'+o+'</option>').join('')+'</select>'
-    +'<select id="s_light" style="max-width:108px" data-change="shot-draft" data-field="light"><option value="">— 光线 —</option>'+LIGHT_OPTS.map(o=>'<option value="'+o+'" '+(D.light===o?'selected':'')+'>'+o+'</option>').join('')+'</select>'
+    +'<select id="s_pos" style="max-width:108px" data-change="shot-draft" data-field="position">'+vocabOptions(D.position,POSITION_OPTS,'— 机位 —')+'</select>'
+    +'<select id="s_light" style="max-width:108px" data-change="shot-draft" data-field="light">'+vocabOptions(D.light,LIGHT_OPTS,'— 光线 —')+'</select>'
     +'<input id="s_note" class="grow" placeholder="补充描述（姿势 / 构图 / 道具…）" value="'+esc(D.note||'')+'" data-input="shot-draft" data-field="note">'
     +favPickerBtn()
     +'<button class="btn btn-primary" '+doAttrs('add-shot')+'>添加分镜</button></div>'
@@ -358,10 +366,8 @@ function shotEditPanel(s,p){
     +'<div class="se-fld"><label>时长</label><select id="esh_dur">'+dur+'</select></div>'
     +'<div class="se-fld"><label>场景</label><select id="esh_scene"><option value="">— 未指定 —</option>'
       +(p.scenes||[]).map(x=>'<option value="'+x.id+'" '+(s.sceneId===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div>'
-    +'<div class="se-fld"><label>机位</label><select id="esh_pos"><option value="">— 未指定 —</option>'
-      +POSITION_OPTS.map(o=>'<option value="'+o+'" '+(s.position===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div>'
-    +'<div class="se-fld"><label>光线</label><select id="esh_light"><option value="">— 未指定 —</option>'
-      +LIGHT_OPTS.map(o=>'<option value="'+o+'" '+(s.light===o?'selected':'')+'>'+o+'</option>').join('')+'</select></div>'
+    +'<div class="se-fld"><label>机位</label><select id="esh_pos">'+vocabOptions(s.position,POSITION_OPTS,'— 未指定 —')+'</select></div>'
+    +'<div class="se-fld"><label>光线</label><select id="esh_light">'+vocabOptions(s.light,LIGHT_OPTS,'— 未指定 —')+'</select></div>'
     +'</div>'
     +'<div class="se-fld"><label>备注</label><input id="esh_note" value="'+esc(s.note||'')+'" placeholder="姿势 / 构图 / 道具 / 注意事项…"></div>'
     +'<div class="se-actions">'
