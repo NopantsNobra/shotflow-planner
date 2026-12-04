@@ -341,5 +341,6 @@ document.addEventListener('change',e=>{
   else if(action==='shot-date'&&el.id==='s_date')pickShotDate(el.value);
   else if(action==='shot-scene'&&el.id==='s_scene')pickShotScene(el.value);
   else if(action==='shot-draft'&&({duration:'s_dur',position:'s_pos',light:'s_light'})[el.dataset.field]===el.id)saveShotDraft(el.dataset.field,el.value);
+  else if(action==='batch-date'&&el.id==='batchDate')pickBatchDate(el.value);
   else if(action==='batch-shot'&&el.type==='checkbox'&&cur()?.shots.some(s=>s.id===el.dataset.shotId))toggleBatchShot(el.dataset.shotId,el.checked);
 });

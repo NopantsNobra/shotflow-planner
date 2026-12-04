@@ -1555,3 +1555,22 @@ test('外部资产包词表外机位/光线原样保留且编辑可见，导入�
   await page.locator('[data-do="save-shot-edit"]').click();
   await expect.poll(()=>page.evaluate(()=>cur().shots[0].position)).toBe('中景·纱帐外');
 });
+
+test('批量模式可直接新建拍摄日并一步完成排期',async({page})=>{
+  await setupV108Project(page);
+  const before=await page.evaluate(()=>({dates:cur().shootDates.slice(),slot:cur().shots[0].slot}));
+  const day='2026-12-20';
+  await page.getByRole('button',{name:'批量编辑'}).click();
+  await page.locator('.batch-check').check();
+  await page.locator('#batchDate').selectOption('__new');
+  await expect(page.locator('#batchNewDateRow')).toBeVisible();
+  await page.locator('#batchNewDate').fill(day);
+  await page.getByRole('button',{name:'应用',exact:true}).click();
+  const after=await page.evaluate(()=>({dates:cur().shootDates.slice(),date:cur().shots[0].date,slot:cur().shots[0].slot}));
+  expect(after.dates).toContain(day);
+  expect(after.dates).not.toEqual(before.dates);
+  expect(after.date).toBe(day);
+  // 设日期即由 applyDay 派生 slot，无需再点「重新排程」
+  expect(after.slot).toMatch(/^\d{2}:\d{2}$/);
+  expect(after.slot).not.toBe('24:00');
+});

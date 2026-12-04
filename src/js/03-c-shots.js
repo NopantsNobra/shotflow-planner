@@ -137,12 +137,19 @@ function toggleBatchMode(){view.batchMode=!view.batchMode;view.batchShots=[];ren
 function batchShotControls(p){
   return '<div class="batch-bar"><span id="batchCount">已选 '+view.batchShots.length+' 条</span>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-shots')+'>全选当前列表</button>'
-    +'<select id="batchDate"><option value="">日期不变</option>'+shootDatesOf(p).map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('')+'</select>'
+    +'<select id="batchDate" data-change="batch-date"><option value="">日期不变</option>'+shootDatesOf(p).map(d=>'<option value="'+esc(d)+'">'+esc(d)+'</option>').join('')+'<option value="__new">＋ 新拍摄日…</option></select>'
     +'<select id="batchDuration"><option value="">时长不变</option>'+[10,15,20,30,45,60,90].map(n=>'<option value="'+n+'">'+n+' 分钟</option>').join('')+'</select>'
     +'<select id="batchScene"><option value="">场景不变</option><option value="__none">清除场景</option>'+(p.scenes||[]).map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</select>'
     +'<button class="btn btn-primary btn-sm" '+doAttrs('apply-batch-shots')+'>应用</button>'
+    +'<span id="batchNewDateRow" hidden><input type="date" id="batchNewDate" value="'+esc(addDays(shootDatesOf(p).slice(-1)[0]||p.shootDate||todayStr(),1))+'">'
+      +'<span class="muted">新日期会随本次应用加入项目并重排</span></span>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('export-batch-shots')+'>导出所选分镜</button>'
     +(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-batch-shots-direct')+'>直接保存到文件</button>':'')+'</div>';
+}
+/* 批量日期选「＋ 新拍摄日」时只展开行内日期输入，不重绘整个批量栏（避免丢失时长/场景选择）。 */
+function pickBatchDate(v){
+  const row=document.getElementById('batchNewDateRow');
+  if(row)row.hidden=v!=='__new';
 }
 function toggleBatchShot(id,checked){
   view.batchShots=checked?Array.from(new Set(view.batchShots.concat(id))):view.batchShots.filter(x=>x!==id);
@@ -160,9 +167,18 @@ async function exportBatchShots(direct=false){
 }
 function applyBatchShots(){
   const p=cur();if(!p||p.demo||!view.batchShots.length){toast('请选择要修改的分镜');return;}
-  const ids=new Set(view.batchShots),date=gv('batchDate'),duration=Number(gv('batchDuration')),scene=gv('batchScene');
+  let date=gv('batchDate');
+  const duration=Number(gv('batchDuration')),scene=gv('batchScene');
+  if(date==='__new'){
+    const el=document.getElementById('batchNewDate');
+    date=(el?el.value:'').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){toast('请选择有效的新拍摄日');return;}
+  }
   if(!date&&!duration&&!scene){toast('请选择要修改的字段');return;}
+  const ids=new Set(view.batchShots),added=date==='__new';
   updateCur(pp=>{
+    // 新日期随本次应用一起加入项目，避免"先去别处建日期再回来选"的两步操作。
+    if(date&&!shootDatesOf(pp).includes(date))addShootDate(pp,date);
     const affected=new Set();
     pp.shots.forEach(s=>{
       if(!ids.has(s.id))return;
@@ -171,9 +187,11 @@ function applyBatchShots(){
       if(duration)s.duration=duration;
       if(scene)s.sceneId=scene==='__none'?'':scene;
     });
+    // applyDay 在同一事务内派生 slot，批量设日期后无需再手动点「重新排程」。
     affected.forEach(d=>{if(d)applyDay(pp,d,null);});
   });
-  view.batchMode=false;view.batchShots=[];renderProject();toast('已批量更新分镜');
+  view.batchMode=false;view.batchShots=[];renderProject();
+  toast('已批量更新 '+ids.size+' 条分镜'+(date?'（拍摄日 '+mmdd(date)+'）':''));
 }
 function toggleMustShoot(id){updateCur(p=>{const s=p.shots.find(x=>x.id===id);if(s)s.mustShoot=!s.mustShoot;});renderProject();}
 function shotListHtml(p,days){
