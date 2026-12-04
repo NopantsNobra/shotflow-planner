@@ -14,7 +14,10 @@ const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'))
 
 const actual = fs.readFileSync(OUT, 'utf8');
 const expected = assembleHtml(pkg.version);
-if (actual === expected) {
+/* 换行符不参与一致性判定：Windows 检出的工作树是 CRLF，仓库规范形态是 LF，
+   两者内容必须完全一致，但换行形态不应导致构建门禁误报。 */
+const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
+if (normalizeEol(actual) === normalizeEol(expected)) {
   console.log(
     `[verify-build] ✅ shotflow.html 与 src/ 源码一致（${jsSegmentCount()} 个 JS 段，APP_VERSION=${pkg.version}）`
   );

@@ -15,13 +15,17 @@ const checkOnly = process.argv.includes('--check');
 const context = vm.createContext({ Number });
 vm.runInContext(SOURCE, context, { filename: 'src/js/02-schemas.js' });
 
+/* 换行符不参与判定：Windows 检出为 CRLF、仓库规范形态为 LF，内容必须一致即可。 */
+const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
+
 let drift = false;
 for (const [name, file] of OUTPUTS) {
   const schema = vm.runInContext(`${name}()`, context);
   const expected = `${JSON.stringify(schema, null, 2)}\n`;
   const target = path.join(ROOT, file);
   if (checkOnly) {
-    if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== expected) {
+    const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
+    if (normalizeEol(current) !== expected) {
       console.error(`[schema] 生成文件与运行时契约不一致：${file}`);
       drift = true;
     }

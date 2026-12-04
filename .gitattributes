@@ -1,0 +1,3 @@
+# 仓库内规范形态是 LF（索引里全部 i/lf）。显式声明，避免各平台检出形态不一致：
+# Windows 的 core.autocrlf 会把工作树转成 CRLF，使构建产物与契约校验出现纯换行漂移。
+* text=auto eol=lf

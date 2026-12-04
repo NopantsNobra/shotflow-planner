@@ -66,9 +66,11 @@ const capabilities = {
 
 const target = path.join(ROOT, 'capabilities.json');
 const text = JSON.stringify(capabilities, null, 2) + '\n';
+/* 换行符不参与判定：Windows 检出为 CRLF、仓库规范形态为 LF，内容必须一致即可。 */
+const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
 if (checkOnly) {
   const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
-  if (current !== text) {
+  if (normalizeEol(current) !== text) {
     console.error('[capabilities] 漂移：capabilities.json 与代码真源不一致，请运行 npm run capabilities:export');
     process.exit(1);
   }

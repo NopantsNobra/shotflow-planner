@@ -86,5 +86,10 @@ export function assembleHtml(version) {
   const unquotedHandler = /<[a-z][^<>]*\son[a-z]+\s*=\s*[^\s"'`=<>]+(?=[\s/>])/i;
   if (quotedHandler.test(templateSource) || unquotedHandler.test(templateSource))
     throw new Error('[assemble] inline HTML event attribute is forbidden');
-  return out.replace('__APP_SCRIPT_HASH__', () => hash(match[1]));
+
+  /* 产物必须与平台无关：源码工作树可能是 CRLF（Windows 检出），而仓库规范形态是 LF。
+     统一归一为 LF，使各平台 build 出字节一致的结果，且与提交进仓库的 blob 一致；
+     CSP 哈希本就按 LF 归一计算，归一后页面实际字节与哈希口径完全对齐。 */
+  const finalHtml = out.replace('__APP_SCRIPT_HASH__', () => hash(match[1])).replace(/\r\n/g, '\n');
+  return finalHtml;
 }

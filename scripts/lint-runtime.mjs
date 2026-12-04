@@ -11,7 +11,10 @@ let source = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const vendor = fs.readFileSync(path.join(root, 'src/vendor/zip-native-2.25.0.min.js'), 'utf8');
 const license = fs.readFileSync(path.join(root, 'src/vendor/zip-native-2.25.0.LICENSE.txt'), 'utf8');
-const vendorPrefix = '\n/*\n' + license + '\n*/\n' + vendor + '\n';
+/* 产物按 LF 归一生成，vendor 源文件随检出平台可能是 CRLF：比较前统一换行形态。 */
+const normalizeEol = (s) => s.replace(/\r\n/g, '\n');
+const vendorPrefix = normalizeEol('\n/*\n' + license + '\n*/\n' + vendor + '\n');
+source = normalizeEol(source);
 if (!source.startsWith(vendorPrefix))
   throw new Error('[lint-runtime] ZIP vendor prefix does not match the assembled script');
 source = source.slice(vendorPrefix.length);
