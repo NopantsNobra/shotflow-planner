@@ -173,6 +173,7 @@ async function jumpToFav(type,pid,id){
   const date=type==='schedule'?((item&&item.date)||p.shootDate||todayStr()):null;
   selRefs=[];view=freshView({mode:'project',pid:pid,tab:FAV_TAB[type]||'shots'});
   trimImageCache(true);
+  schedDate=null;                 // 与 openProject 同源：换项目时不得沿用上一个项目的日期
   if(date) schedDate=date;
   const now=Date.now();
   view.focusRef={type:type,id:id,at:now,until:now+3000};

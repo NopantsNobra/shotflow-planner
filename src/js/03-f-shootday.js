@@ -1,6 +1,12 @@
 /* ================= 拍摄日模式 ================= */
 let sdDate=null;
-function openShootDay(){ const p=cur(); sdDate=p.shootDate||todayStr(); renderShootDay(); document.getElementById('sdOverlay').classList.add('show'); }
+function openShootDay(){
+  const p=cur();
+  // 现场模式跟随日程页正在查看的拍摄日；未查看或该日未登记时回到首个拍摄日。
+  sdDate=(schedDate&&shootDatesOf(p).includes(schedDate))?schedDate:(p.shootDate||todayStr());
+  renderShootDay();
+  document.getElementById('sdOverlay').classList.add('show');
+}
 function closeShootDay(){ document.getElementById('sdOverlay').classList.remove('show');document.getElementById('sdBody').replaceChildren(); renderProject(); }
 function sdSetDate(d){ sdDate=d; renderShootDay(); }
 async function renderShootDay(){

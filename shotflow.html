@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x6eBhzlILtC82Tt5XePycBF6QH0TRI9ZOYTwwW6mh3A='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+HqL6iRxODiQ3D3dREO5Vpt76sLB4aSRmZoQqF2WOnM='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -2518,6 +2518,7 @@ async function jumpToFav(type,pid,id){
   const date=type==='schedule'?((item&&item.date)||p.shootDate||todayStr()):null;
   selRefs=[];view=freshView({mode:'project',pid:pid,tab:FAV_TAB[type]||'shots'});
   trimImageCache(true);
+  schedDate=null;                 // 与 openProject 同源：换项目时不得沿用上一个项目的日期
   if(date) schedDate=date;
   const now=Date.now();
   view.focusRef={type:type,id:id,at:now,until:now+3000};
@@ -3072,6 +3073,15 @@ function vocabOptions(value,opts,emptyLabel){
   if(value&&!opts.includes(value))h+='<option value="'+esc(value)+'" selected>'+esc(value)+'（自定义）</option>';
   return h;
 }
+/* 时长下拉的固定档位。分镜时长可能来自导入包 / 历史数据（schema 与 sanitizeProject 允许 5–1440），
+   不在档位内时必须补一个选项：<select> 无匹配项会回落到首项，行内编辑保存时就把用户数据静默改成 10。 */
+const SHOT_DUR_OPTS=[10,15,20,30,45,60,90];
+function durationOptions(value){
+  const v=Math.round(+value||SHOT_DEFAULT_MIN);
+  let h=SHOT_DUR_OPTS.map(d=>'<option value="'+d+'" '+(v===d?'selected':'')+'>'+d+' 分钟</option>').join('');
+  if(SHOT_DUR_OPTS.indexOf(v)<0)h+='<option value="'+v+'" selected>'+v+' 分钟（自定义）</option>';
+  return h;
+}
 function shotSortKey(s){ return (s.date||'9999')+'|'+(s.ord!=null?'o'+String(s.ord).padStart(6,'0'):'s'+(s.slot||'99:99')); }
 async function renderShots(p){
   if(!p) return;
@@ -3135,7 +3145,7 @@ async function renderShots(p){
         return '<option value="'+d+'" '+(curDay===d?'selected':'')+'>'+(gi>=0?'Day '+(gi+1)+' · ':'Day – · ')+mmdd(d)+'</option>';
       }).join('')
       +'<option value="__new" '+(curDay==='__new'?'selected':'')+'>＋ 新日期…</option></select>'
-    +'<select id="s_dur" style="max-width:105px" data-change="shot-draft" data-field="duration">'+[10,15,20,30,45,60,90].map(d=>'<option value="'+d+'" '+((+D.duration||10)===d?'selected':'')+'>'+d+' 分钟</option>').join('')+'</select>'
+    +'<select id="s_dur" style="max-width:105px" data-change="shot-draft" data-field="duration">'+durationOptions(D.duration)+'</select>'
     +'<select id="s_scene" style="max-width:150px" data-change="shot-scene">'
       +'<option value="">'+(p.scenes.length?'— 场景 —':'还没有场景，点「＋ 新建场景」添加')+'</option>'
       +p.scenes.map(s=>'<option value="'+esc(s.id)+'" '+(D.scene===s.id?'selected':'')+'>'+esc(s.name)+'</option>').join('')
@@ -3441,7 +3451,7 @@ function cancelSceneInline(){ saveShotDraft('scene',''); renderShots(cur()); }
 /* v10：分镜行内编辑（6 项，不含日期时间） */
 /* 分镜行内编辑面板：分镜页与日程页共用同一套元素 id 与保存逻辑，保证两处编辑同源同步 */
 function shotEditPanel(s,p){
-  const dur=[10,15,20,30,45,60,90].map(d=>'<option value="'+d+'" '+((+s.duration||10)===d?'selected':'')+'>'+d+' 分钟</option>').join('');
+  const dur=durationOptions(s.duration);
   return '<div class="shot-edit">'
     +'<div class="se-fld"><label>分镜内容</label><input id="esh_name" value="'+esc(s.name)+'" placeholder="如：巷口逆光回眸（中景）"></div>'
     +'<div class="se-grid">'
@@ -3780,7 +3790,10 @@ function setShootDate(v){
   const p=cur(); if(!p) return;
   const d=String(v==null?'':v).trim();
   const r=resolveShootDate(p,d);
-  if(r.action==='noop'){ renderProject(); return; }
+  if(r.action==='noop'){
+    if(r.dayN) toast('该日期已是 Day '+r.dayN+'，首个拍摄日未改动');   // 选中清单内已有的日期：给反馈，避免输入框静默回退
+    renderProject(); return;
+  }
   let ok=false;
   updateCur(pp=>{
     pp.shootDates=r.dates.slice();
@@ -3842,7 +3855,7 @@ function renderSchedule(p){
     +sunHtml
     +dayTabsHtml(p)
     +'<div class="row" style="margin-bottom:14px"><input type="date" id="sc_date" style="max-width:170px" value="'+schedDate+'" data-change="choose-sched-date">'
-    +'<span class="muted">点上方 Day 切换日期；选任意日期会并入拍摄日清单。集合、收工自动生成，新增环节会顺延其后环节并重排分镜</span></div>'
+    +'<span class="muted">点上方 Day 切换日期；在下方选任意日期只查看，不会登记为拍摄日（在该日新增分镜或环节时才登记）。集合、收工自动生成，新增环节会顺延其后环节并重排分镜</span></div>'
     +'<div class="row" style="margin-bottom:6px">'
     +'<select id="n_type" style="max-width:120px">'+NODE_TYPES.map(t=>'<option>'+t+'</option>').join('')+'</select>'
     +'<input id="n_title" class="grow" placeholder="环节内容，如：化妆师到场妆造" '+enterAttrs('add-node')+'>'
@@ -4305,7 +4318,19 @@ function addStuff(key){
   }); renderProject();
 }
 function toggleStuff(key,id){ updateCur(p=>{const arr=key==='scenes'?p.scenes:p.items; const it=arr.find(x=>x.id===id); if(it) it.done=!it.done;}); renderProject(); }
-function delStuff(key,id){ updateCur(p=>{ if(key==='scenes') p.scenes=p.scenes.filter(x=>x.id!==id); else p.items=p.items.filter(x=>x.id!==id);}); renderProject(); }
+function delStuff(key,id){
+  let cleared=0;
+  updateCur(p=>{
+    if(key==='scenes'){
+      p.scenes=p.scenes.filter(x=>x.id!==id);
+      /* 场景删除后仍被分镜引用，会让项目包 / 分镜包导出直接失败（portableImageKeys 校验场景闭包），
+         引用收藏也会报「场景缺失」。这里同步清空引用，分镜本身与其它字段不动。 */
+      p.shots.forEach(s=>{ if(s.sceneId===id){ s.sceneId=''; cleared++; } });
+    } else p.items=p.items.filter(x=>x.id!==id);
+  });
+  renderProject();
+  if(cleared) toast('已删除场景，'+cleared+' 条分镜的场景已清除');
+}
 
 /* ---- 预算 ---- */
 const CATS=['场地','人员','服装道具','器材','交通餐饮','后期','其他'];
@@ -4428,7 +4453,13 @@ function delNote(id){ updateCur(p=>p.notes=p.notes.filter(n=>n.id!==id)); render
 
 /* ================= 拍摄日模式 ================= */
 let sdDate=null;
-function openShootDay(){ const p=cur(); sdDate=p.shootDate||todayStr(); renderShootDay(); document.getElementById('sdOverlay').classList.add('show'); }
+function openShootDay(){
+  const p=cur();
+  // 现场模式跟随日程页正在查看的拍摄日；未查看或该日未登记时回到首个拍摄日。
+  sdDate=(schedDate&&shootDatesOf(p).includes(schedDate))?schedDate:(p.shootDate||todayStr());
+  renderShootDay();
+  document.getElementById('sdOverlay').classList.add('show');
+}
 function closeShootDay(){ document.getElementById('sdOverlay').classList.remove('show');document.getElementById('sdBody').replaceChildren(); renderProject(); }
 function sdSetDate(d){ sdDate=d; renderShootDay(); }
 async function renderShootDay(){

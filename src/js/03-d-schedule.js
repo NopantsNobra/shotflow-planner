@@ -88,7 +88,10 @@ function setShootDate(v){
   const p=cur(); if(!p) return;
   const d=String(v==null?'':v).trim();
   const r=resolveShootDate(p,d);
-  if(r.action==='noop'){ renderProject(); return; }
+  if(r.action==='noop'){
+    if(r.dayN) toast('该日期已是 Day '+r.dayN+'，首个拍摄日未改动');   // 选中清单内已有的日期：给反馈，避免输入框静默回退
+    renderProject(); return;
+  }
   let ok=false;
   updateCur(pp=>{
     pp.shootDates=r.dates.slice();
@@ -150,7 +153,7 @@ function renderSchedule(p){
     +sunHtml
     +dayTabsHtml(p)
     +'<div class="row" style="margin-bottom:14px"><input type="date" id="sc_date" style="max-width:170px" value="'+schedDate+'" data-change="choose-sched-date">'
-    +'<span class="muted">点上方 Day 切换日期；选任意日期会并入拍摄日清单。集合、收工自动生成，新增环节会顺延其后环节并重排分镜</span></div>'
+    +'<span class="muted">点上方 Day 切换日期；在下方选任意日期只查看，不会登记为拍摄日（在该日新增分镜或环节时才登记）。集合、收工自动生成，新增环节会顺延其后环节并重排分镜</span></div>'
     +'<div class="row" style="margin-bottom:6px">'
     +'<select id="n_type" style="max-width:120px">'+NODE_TYPES.map(t=>'<option>'+t+'</option>').join('')+'</select>'
     +'<input id="n_title" class="grow" placeholder="环节内容，如：化妆师到场妆造" '+enterAttrs('add-node')+'>'

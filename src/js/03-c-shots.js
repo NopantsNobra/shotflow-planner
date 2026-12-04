@@ -8,6 +8,15 @@ function vocabOptions(value,opts,emptyLabel){
   if(value&&!opts.includes(value))h+='<option value="'+esc(value)+'" selected>'+esc(value)+'（自定义）</option>';
   return h;
 }
+/* 时长下拉的固定档位。分镜时长可能来自导入包 / 历史数据（schema 与 sanitizeProject 允许 5–1440），
+   不在档位内时必须补一个选项：<select> 无匹配项会回落到首项，行内编辑保存时就把用户数据静默改成 10。 */
+const SHOT_DUR_OPTS=[10,15,20,30,45,60,90];
+function durationOptions(value){
+  const v=Math.round(+value||SHOT_DEFAULT_MIN);
+  let h=SHOT_DUR_OPTS.map(d=>'<option value="'+d+'" '+(v===d?'selected':'')+'>'+d+' 分钟</option>').join('');
+  if(SHOT_DUR_OPTS.indexOf(v)<0)h+='<option value="'+v+'" selected>'+v+' 分钟（自定义）</option>';
+  return h;
+}
 function shotSortKey(s){ return (s.date||'9999')+'|'+(s.ord!=null?'o'+String(s.ord).padStart(6,'0'):'s'+(s.slot||'99:99')); }
 async function renderShots(p){
   if(!p) return;
@@ -71,7 +80,7 @@ async function renderShots(p){
         return '<option value="'+d+'" '+(curDay===d?'selected':'')+'>'+(gi>=0?'Day '+(gi+1)+' · ':'Day – · ')+mmdd(d)+'</option>';
       }).join('')
       +'<option value="__new" '+(curDay==='__new'?'selected':'')+'>＋ 新日期…</option></select>'
-    +'<select id="s_dur" style="max-width:105px" data-change="shot-draft" data-field="duration">'+[10,15,20,30,45,60,90].map(d=>'<option value="'+d+'" '+((+D.duration||10)===d?'selected':'')+'>'+d+' 分钟</option>').join('')+'</select>'
+    +'<select id="s_dur" style="max-width:105px" data-change="shot-draft" data-field="duration">'+durationOptions(D.duration)+'</select>'
     +'<select id="s_scene" style="max-width:150px" data-change="shot-scene">'
       +'<option value="">'+(p.scenes.length?'— 场景 —':'还没有场景，点「＋ 新建场景」添加')+'</option>'
       +p.scenes.map(s=>'<option value="'+esc(s.id)+'" '+(D.scene===s.id?'selected':'')+'>'+esc(s.name)+'</option>').join('')
@@ -377,7 +386,7 @@ function cancelSceneInline(){ saveShotDraft('scene',''); renderShots(cur()); }
 /* v10：分镜行内编辑（6 项，不含日期时间） */
 /* 分镜行内编辑面板：分镜页与日程页共用同一套元素 id 与保存逻辑，保证两处编辑同源同步 */
 function shotEditPanel(s,p){
-  const dur=[10,15,20,30,45,60,90].map(d=>'<option value="'+d+'" '+((+s.duration||10)===d?'selected':'')+'>'+d+' 分钟</option>').join('');
+  const dur=durationOptions(s.duration);
   return '<div class="shot-edit">'
     +'<div class="se-fld"><label>分镜内容</label><input id="esh_name" value="'+esc(s.name)+'" placeholder="如：巷口逆光回眸（中景）"></div>'
     +'<div class="se-grid">'

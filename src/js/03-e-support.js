@@ -51,7 +51,19 @@ function addStuff(key){
   }); renderProject();
 }
 function toggleStuff(key,id){ updateCur(p=>{const arr=key==='scenes'?p.scenes:p.items; const it=arr.find(x=>x.id===id); if(it) it.done=!it.done;}); renderProject(); }
-function delStuff(key,id){ updateCur(p=>{ if(key==='scenes') p.scenes=p.scenes.filter(x=>x.id!==id); else p.items=p.items.filter(x=>x.id!==id);}); renderProject(); }
+function delStuff(key,id){
+  let cleared=0;
+  updateCur(p=>{
+    if(key==='scenes'){
+      p.scenes=p.scenes.filter(x=>x.id!==id);
+      /* 场景删除后仍被分镜引用，会让项目包 / 分镜包导出直接失败（portableImageKeys 校验场景闭包），
+         引用收藏也会报「场景缺失」。这里同步清空引用，分镜本身与其它字段不动。 */
+      p.shots.forEach(s=>{ if(s.sceneId===id){ s.sceneId=''; cleared++; } });
+    } else p.items=p.items.filter(x=>x.id!==id);
+  });
+  renderProject();
+  if(cleared) toast('已删除场景，'+cleared+' 条分镜的场景已清除');
+}
 
 /* ---- 预算 ---- */
 const CATS=['场地','人员','服装道具','器材','交通餐饮','后期','其他'];
