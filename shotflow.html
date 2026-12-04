@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-r1yJVtO9RUzXAMI4SwkR1wg5iuS6Mvh8dJHGPI94/DQ='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zcqpt50mTG97jBOKcE3E1AUn/9vlI4ym/M50ltmijFY='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -5127,8 +5127,7 @@ function docDays(p){
   const days=shootDatesOf(p);
   return days.length?days:[''];
 }
-/* 输出方式：默认按天分出（每天一段并分页）；关闭时一次出完（仍每天一段，但不分页）。
-   两种都覆盖全部拍摄日，区别只在分段是否强制换页。会话级状态，不写入项目。 */
+/* 输出方式：默认每天一份；合并时项目级内容只保留一份。会话级状态，不写入项目。 */
 function docPageBreak(){
   return view.docSplitDays===false?'':'<div class="doc-page-break"></div>';
 }
@@ -5139,7 +5138,7 @@ function setDocDayMode(){
   if(view.docKind&&document.getElementById('docModal')?.classList.contains('show'))openDoc(view.docKind);
 }
 /* 现场一页纸：时间线 + 地点 + 器材 + 沟通要点，天气与联系电话留白现场填写 */
-function callSheetHtml(p,date){
+function callSheetHtml(p,date,includeProjectContent=true){
   date=date||p.shootDate||todayStr();
   const items=dayItems(p,date);
   const sun=sunTimes(date,p.lat,p.lng,projectTimeZone(p));
@@ -5169,10 +5168,10 @@ function callSheetHtml(p,date){
     +'<tr><th>客户联系人</th><td>＿＿＿＿＿＿　电话：＿＿＿＿＿＿＿＿＿＿＿</td></tr>'
     +'<tr><th>场地联系人</th><td>＿＿＿＿＿＿　电话：＿＿＿＿＿＿＿＿＿＿＿</td></tr>'
     +'<tr><th>天气 / 光线</th><td>＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</td></tr></table>'
-    +'<h2>地点</h2><ul>'+scenes+'</ul>'
-    +'<h2>器材 / 服装 / 道具</h2><ul>'+kit+'</ul>'
-    +'<h2>沟通要点</h2><ul>'+notes+'</ul>'
-    +(p.concept&&p.concept.note?'<p class="muted">创意备注：'+esc(p.concept.note)+'</p>':'');
+    +(includeProjectContent?'<h2>地点</h2><ul>'+scenes+'</ul>'
+      +'<h2>器材 / 服装 / 道具</h2><ul>'+kit+'</ul>'
+      +'<h2>沟通要点</h2><ul>'+notes+'</ul>'
+      +(p.concept&&p.concept.note?'<p class="muted">创意备注：'+esc(p.concept.note)+'</p>':''):'');
 }
 async function openDoc(kind){
   const p=cur(); if(!p) return;
@@ -5184,9 +5183,9 @@ async function openDoc(kind){
   const exBtn=document.getElementById('docExportBtn');
   if(exBtn) exBtn.style.display=(kind==='proposal')?'':'none';
   if(kind==='callsheet'){
-    /* 按选项：每天一张（分页）或一次出完（汇总当日时间线取首日）。 */
-    document.getElementById('docBody').innerHTML=docDays(p)
-      .map(d=>'<section class="doc-day">'+callSheetHtml(p,d)+'</section>').join(docPageBreak());
+    const days=docDays(p),splitDays=view.docSplitDays!==false;
+    document.getElementById('docBody').innerHTML=days
+      .map((d,i)=>'<section class="doc-day">'+callSheetHtml(p,d,splitDays||i===0)+'</section>').join(docPageBreak());
     document.getElementById('docModal').classList.add('show');
     return;
   }
@@ -5194,31 +5193,32 @@ async function openDoc(kind){
   const moodColors=p.mood.filter(m=>m.type==='color'), moodTexts=p.mood.filter(m=>m.type==='text'), moodImgs=p.mood.filter(m=>m.type==='image');
   const total=p.budget.reduce((s,b)=>s+(+b.amount||0),0);
   const li=(arr,fn,cols)=>arr.length?arr.map(fn).join(''):'<tr><td colspan="'+(cols||4)+'" style="color:#999">（未填写）</td></tr>';
-  /* 提案 / 手册：每个拍摄日各生成一份（不保留"只出首日"）。公共概念、情绪板、报价不变，
-     按日变化的是拍摄日期、当日日照，以及手册里该日的分镜与流程。 */
+  /* 合并输出时项目级内容只放首段；拆分输出时每份单日文档都带完整项目级内容。 */
   const days=docDays(p);
-  const buildOne=(day)=>{
+  const buildOne=(day,includeProjectContent=true)=>{
   const sun=sunTimes(day||p.shootDate,p.lat,p.lng,projectTimeZone(p));
   /* v10：执行手册分镜表按需追加「机位」「光线」两列 */
   const anyPos=p.shots.some(s=>s.position), anyLight=p.shots.some(s=>s.light);
-  let h=(kind==='proposal'
-      ? coverHtml(p)
-      : '<h1>'+esc(c.theme||p.name)+'</h1><p class="doc-sub">拍摄执行手册 · '+esc(p.name)+' · '+todayStr()+'</p>')
-    +'<h2>一、主题概念</h2><dl class="kv">'
+  let h=includeProjectContent
+      ? (kind==='proposal'
+          ? coverHtml(p)
+          : '<h1>'+esc(c.theme||p.name)+'</h1><p class="doc-sub">拍摄执行手册 · '+esc(p.name)+' · '+todayStr()+'</p>')
+      : '<h2>拍摄日 · '+esc(day||p.shootDate||'待定')+'</h2>';
+  h+=(includeProjectContent?'<h2>一、主题概念</h2><dl class="kv">'
     +'<dt>拍摄主题</dt><dd>'+esc(c.theme||'—')+'</dd><dt>风格调性</dt><dd>'+esc(c.style||'—')+'</dd>'
     +'<dt>目标受众</dt><dd>'+esc(c.audience||'—')+'</dd><dt>成片用途</dt><dd>'+esc(c.usage||'—')+'</dd>'
     +'<dt>创意阐述</dt><dd>'+esc(c.note||'—')+'</dd></dl>'
     +'<h2>二、情绪板</h2>'
     +(moodColors.length?'<p>'+moodColors.map(m=>'<span class="swatch" style="background:'+esc(safeColor(m.content))+'"></span>').join('')+'</p>':'')
     +(moodImgs.length?'<p>'+moodImgs.map(m=>'<img src="'+esc(imgCache[m.content]||'')+'">').join('')+'</p>':'')
-    +(moodTexts.length?'<ul>'+moodTexts.map(m=>'<li>'+esc(m.content)+(kind==='manual'?tagsForDisplay(m).map(t=>' <b>#'+esc(t)+'</b>').join(''):'')+'</li>').join('')+'</ul>':'');
+    +(moodTexts.length?'<ul>'+moodTexts.map(m=>'<li>'+esc(m.content)+(kind==='manual'?tagsForDisplay(m).map(t=>' <b>#'+esc(t)+'</b>').join(''):'')+'</li>').join('')+'</ul>':''):'');
   if(kind==='proposal'){
     h+='<h2>三、拍摄安排</h2><dl class="kv"><dt>拍摄日期</dt><dd>'+esc(day||p.shootDate||'待定')+(days.length>1?'（共 '+days.length+' 个拍摄日）':'')+'</dd>'
       +'<dt>拍摄地点</dt><dd>'+esc(p.location||'待定')+'</dd></dl>'
       +(sun?'<p class="muted">当日日照参考：日出 '+sun.sunrise+' · 黄金时刻 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
-      +'<h2>四、报价</h2><table><tr><th>项目</th><th>金额</th></tr>'
+      +(includeProjectContent?'<h2>四、报价</h2><table><tr><th>项目</th><th>金额</th></tr>'
       +'<tr><td>拍摄服务套餐（'+esc(p.name)+'）</td><td>¥'+total.toLocaleString()+'</td></tr></table>'
-      +'<p class="muted" style="margin-top:6px">* 报价基于成本核算，最终价格以双方确认合同为准。</p>';
+      +'<p class="muted" style="margin-top:6px">* 报价基于成本核算，最终价格以双方确认合同为准。</p>':'');
   } else {
     /* v10.3：执行手册分镜表按需追加「参考图」列——取每条分镜挂的参考图（我的素材 + 姿势图库，已由
        ensureShiseiRefs / cacheProjectImages 预载到 imgCache），图文对照便于现场直接执行；
@@ -5244,7 +5244,7 @@ async function openDoc(kind){
       +li([...p.schedule].filter(n=>!day||(n.date||day)===day).sort((a,b)=>(a.start||'99')<(b.start||'99')?-1:1),
         n=>'<tr><td>'+esc(n.start||'')+(n.end?' – '+esc(n.end):'')+'</td><td>'+esc(n.type)+'</td><td>'+esc(n.title)+'</td><td>'+esc(n.note||'—')+'</td></tr>',4)+'</table>'
       +(sun?'<p class="muted">当日日照：日出 '+sun.sunrise+' · 黄金 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
-      +'<h2>五、场景选址</h2><table><tr><th>地点</th><th>备注</th></tr>'
+      +(includeProjectContent?'<h2>五、场景选址</h2><table><tr><th>地点</th><th>备注</th></tr>'
       +li(p.scenes,s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.note||'—')+'</td></tr>',2)+'</table>'
       +'<h2>六、服装造型道具 / 器材</h2><table><tr><th>类别</th><th>物品</th><th>备注</th></tr>'
       +li(p.items,s=>'<tr><td>'+esc(s.kind)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.note||'—')+'</td></tr>',3)+'</table>'
@@ -5253,12 +5253,13 @@ async function openDoc(kind){
       +'</table>'
       +'<h2>八、预算明细</h2><table><tr><th>项目</th><th>类别</th><th>金额</th><th>状态</th></tr>'
       +li(p.budget,b=>'<tr><td>'+esc(b.item)+'</td><td>'+esc(b.cat)+'</td><td>¥'+(+b.amount).toLocaleString()+'</td><td>'+(b.paid?'已支付':'待支付')+'</td></tr>')
-      +'</table><p style="text-align:right;margin-top:8px"><b>总预算：¥'+total.toLocaleString()+'</b></p>';
+      +'</table><p style="text-align:right;margin-top:8px"><b>总预算：¥'+total.toLocaleString()+'</b></p>':'');
   }
   return h;
   };
+  const splitDays=view.docSplitDays!==false;
   document.getElementById('docBody').innerHTML=days
-    .map(d=>'<section class="doc-day">'+buildOne(d)+'</section>').join(docPageBreak());
+    .map((d,i)=>'<section class="doc-day">'+buildOne(d,splitDays||i===0)+'</section>').join(docPageBreak());
   document.getElementById('docModal').classList.add('show');
   fitCovers();
 }

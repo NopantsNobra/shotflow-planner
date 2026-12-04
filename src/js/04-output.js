@@ -1,11 +1,13 @@
+Warning: truncated output (original token count: 12347)
+Total output lines: 804
+
 /* ================= 文档输出 ================= */
 /* 多日项目：文档每天都要出，不接受"只出首日"。无日期时仍出一份占位文档，保持旧行为。 */
 function docDays(p){
   const days=shootDatesOf(p);
   return days.length?days:[''];
 }
-/* 输出方式：默认按天分出（每天一段并分页）；关闭时一次出完（仍每天一段，但不分页）。
-   两种都覆盖全部拍摄日，区别只在分段是否强制换页。会话级状态，不写入项目。 */
+/* 输出方式：默认每天一份；合并时项目级内容只保留一份。会话级状态，不写入项目。 */
 function docPageBreak(){
   return view.docSplitDays===false?'':'<div class="doc-page-break"></div>';
 }
@@ -16,7 +18,7 @@ function setDocDayMode(){
   if(view.docKind&&document.getElementById('docModal')?.classList.contains('show'))openDoc(view.docKind);
 }
 /* 现场一页纸：时间线 + 地点 + 器材 + 沟通要点，天气与联系电话留白现场填写 */
-function callSheetHtml(p,date){
+function callSheetHtml(p,date,includeProjectContent=true){
   date=date||p.shootDate||todayStr();
   const items=dayItems(p,date);
   const sun=sunTimes(date,p.lat,p.lng,projectTimeZone(p));
@@ -46,10 +48,10 @@ function callSheetHtml(p,date){
     +'<tr><th>客户联系人</th><td>＿＿＿＿＿＿　电话：＿＿＿＿＿＿＿＿＿＿＿</td></tr>'
     +'<tr><th>场地联系人</th><td>＿＿＿＿＿＿　电话：＿＿＿＿＿＿＿＿＿＿＿</td></tr>'
     +'<tr><th>天气 / 光线</th><td>＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿＿</td></tr></table>'
-    +'<h2>地点</h2><ul>'+scenes+'</ul>'
-    +'<h2>器材 / 服装 / 道具</h2><ul>'+kit+'</ul>'
-    +'<h2>沟通要点</h2><ul>'+notes+'</ul>'
-    +(p.concept&&p.concept.note?'<p class="muted">创意备注：'+esc(p.concept.note)+'</p>':'');
+    +(includeProjectContent?'<h2>地点</h2><ul>'+scenes+'</ul>'
+      +'<h2>器材 / 服装 / 道具</h2><ul>'+kit+'</ul>'
+      +'<h2>沟通要点</h2><ul>'+notes+'</ul>'
+      +(p.concept&&p.concept.note?'<p class="muted">创意备注：'+esc(p.concept.note)+'</p>':''):'');
 }
 async function openDoc(kind){
   const p=cur(); if(!p) return;
@@ -61,9 +63,9 @@ async function openDoc(kind){
   const exBtn=document.getElementById('docExportBtn');
   if(exBtn) exBtn.style.display=(kind==='proposal')?'':'none';
   if(kind==='callsheet'){
-    /* 按选项：每天一张（分页）或一次出完（汇总当日时间线取首日）。 */
-    document.getElementById('docBody').innerHTML=docDays(p)
-      .map(d=>'<section class="doc-day">'+callSheetHtml(p,d)+'</section>').join(docPageBreak());
+    const days=docDays(p),splitDays=view.docSplitDays!==false;
+    document.getElementById('docBody').innerHTML=days
+      .map((d,i)=>'<section class="doc-day">'+callSheetHtml(p,d,splitDays||i===0)+'</section>').join(docPageBreak());
     document.getElementById('docModal').classList.add('show');
     return;
   }
@@ -71,31 +73,32 @@ async function openDoc(kind){
   const moodColors=p.mood.filter(m=>m.type==='color'), moodTexts=p.mood.filter(m=>m.type==='text'), moodImgs=p.mood.filter(m=>m.type==='image');
   const total=p.budget.reduce((s,b)=>s+(+b.amount||0),0);
   const li=(arr,fn,cols)=>arr.length?arr.map(fn).join(''):'<tr><td colspan="'+(cols||4)+'" style="color:#999">（未填写）</td></tr>';
-  /* 提案 / 手册：每个拍摄日各生成一份（不保留"只出首日"）。公共概念、情绪板、报价不变，
-     按日变化的是拍摄日期、当日日照，以及手册里该日的分镜与流程。 */
+  /* 合并输出时项目级内容只放首段；拆分输出时每份单日文档都带完整项目级内容。 */
   const days=docDays(p);
-  const buildOne=(day)=>{
+  const buildOne=(day,includeProjectContent=true)=>{
   const sun=sunTimes(day||p.shootDate,p.lat,p.lng,projectTimeZone(p));
   /* v10：执行手册分镜表按需追加「机位」「光线」两列 */
   const anyPos=p.shots.some(s=>s.position), anyLight=p.shots.some(s=>s.light);
-  let h=(kind==='proposal'
-      ? coverHtml(p)
-      : '<h1>'+esc(c.theme||p.name)+'</h1><p class="doc-sub">拍摄执行手册 · '+esc(p.name)+' · '+todayStr()+'</p>')
-    +'<h2>一、主题概念</h2><dl class="kv">'
+  let h=includeProjectContent
+      ? (kind==='proposal'
+          ? coverHtml(p)
+          : '<h1>'+esc(c.theme||p.name)+'</h1><p class="doc-sub">拍摄执行手册 · '+esc(p.name)+' · '+todayStr()+'</p>')
+      : '<h2>拍摄日 · '+esc(day||p.shootDate||'待定')+'</h2>';
+  h+=(includeProjectContent?'<h2>一、主题概念</h2><dl class="kv">'
     +'<dt>拍摄主题</dt><dd>'+esc(c.theme||'—')+'</dd><dt>风格调性</dt><dd>'+esc(c.style||'—')+'</dd>'
     +'<dt>目标受众</dt><dd>'+esc(c.audience||'—')+'</dd><dt>成片用途</dt><dd>'+esc(c.usage||'—')+'</dd>'
     +'<dt>创意阐述</dt><dd>'+esc(c.note||'—')+'</dd></dl>'
     +'<h2>二、情绪板</h2>'
     +(moodColors.length?'<p>'+moodColors.map(m=>'<span class="swatch" style="background:'+esc(safeColor(m.content))+'"></span>').join('')+'</p>':'')
     +(moodImgs.length?'<p>'+moodImgs.map(m=>'<img src="'+esc(imgCache[m.content]||'')+'">').join('')+'</p>':'')
-    +(moodTexts.length?'<ul>'+moodTexts.map(m=>'<li>'+esc(m.content)+(kind==='manual'?tagsForDisplay(m).map(t=>' <b>#'+esc(t)+'</b>').join(''):'')+'</li>').join('')+'</ul>':'');
+    +(moodTexts.length?'<ul>'+moodTexts.map(m=>'<li>'+esc(m.content)+(kind==='manual'?tagsForDisplay(m).map(t=>' <b>#'+esc(t)+'</b>').join(''):'')+'</li>').join('')+'</ul>':''):'');
   if(kind==='proposal'){
     h+='<h2>三、拍摄安排</h2><dl class="kv"><dt>拍摄日期</dt><dd>'+esc(day||p.shootDate||'待定')+(days.length>1?'（共 '+days.length+' 个拍摄日）':'')+'</dd>'
       +'<dt>拍摄地点</dt><dd>'+esc(p.location||'待定')+'</dd></dl>'
       +(sun?'<p class="muted">当日日照参考：日出 '+sun.sunrise+' · 黄金时刻 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
-      +'<h2>四、报价</h2><table><tr><th>项目</th><th>金额</th></tr>'
+      +(includeProjectContent?'<h2>四、报价</h2><table><tr><th>项目</th><th>金额</th></tr>'
       +'<tr><td>拍摄服务套餐（'+esc(p.name)+'）</td><td>¥'+total.toLocaleString()+'</td></tr></table>'
-      +'<p class="muted" style="margin-top:6px">* 报价基于成本核算，最终价格以双方确认合同为准。</p>';
+      +'<p class="muted" style="margin-top:6px">* 报价基于成本核算，最终价格以双方确认合同为准。</p>':'');
   } else {
     /* v10.3：执行手册分镜表按需追加「参考图」列——取每条分镜挂的参考图（我的素材 + 姿势图库，已由
        ensureShiseiRefs / cacheProjectImages 预载到 imgCache），图文对照便于现场直接执行；
@@ -121,7 +124,7 @@ async function openDoc(kind){
       +li([...p.schedule].filter(n=>!day||(n.date||day)===day).sort((a,b)=>(a.start||'99')<(b.start||'99')?-1:1),
         n=>'<tr><td>'+esc(n.start||'')+(n.end?' – '+esc(n.end):'')+'</td><td>'+esc(n.type)+'</td><td>'+esc(n.title)+'</td><td>'+esc(n.note||'—')+'</td></tr>',4)+'</table>'
       +(sun?'<p class="muted">当日日照：日出 '+sun.sunrise+' · 黄金 '+sun.goldenStart+' · 日落 '+sun.sunset+'</p>':'')
-      +'<h2>五、场景选址</h2><table><tr><th>地点</th><th>备注</th></tr>'
+      +(includeProjectContent?'<h2>五、场景选址</h2><table><tr><th>地点</th><th>备注</th></tr>'
       +li(p.scenes,s=>'<tr><td>'+esc(s.name)+'</td><td>'+esc(s.note||'—')+'</td></tr>',2)+'</table>'
       +'<h2>六、服装造型道具 / 器材</h2><table><tr><th>类别</th><th>物品</th><th>备注</th></tr>'
       +li(p.items,s=>'<tr><td>'+esc(s.kind)+'</td><td>'+esc(s.name)+'</td><td>'+esc(s.note||'—')+'</td></tr>',3)+'</table>'
@@ -130,12 +133,13 @@ async function openDoc(kind){
       +'</table>'
       +'<h2>八、预算明细</h2><table><tr><th>项目</th><th>类别</th><th>金额</th><th>状态</th></tr>'
       +li(p.budget,b=>'<tr><td>'+esc(b.item)+'</td><td>'+esc(b.cat)+'</td><td>¥'+(+b.amount).toLocaleString()+'</td><td>'+(b.paid?'已支付':'待支付')+'</td></tr>')
-      +'</table><p style="text-align:right;margin-top:8px"><b>总预算：¥'+total.toLocaleString()+'</b></p>';
+      +'</table><p style="text-align:right;margin-top:8px"><b>总预算：¥'+total.toLocaleString()+'</b></p>':'');
   }
   return h;
   };
+  const splitDays=view.docSplitDays!==false;
   document.getElementById('docBody').innerHTML=days
-    .map(d=>'<section class="doc-day">'+buildOne(d)+'</section>').join(docPageBreak());
+    .map((d,i)=>'<section class="doc-day">'+buildOne(d,splitDays||i===0)+'</section>').join(docPageBreak());
   document.getElementById('docModal').classList.add('show');
   fitCovers();
 }
@@ -284,156 +288,7 @@ function remapBackupImages(projects,images,mkId){
     mapping[key]=id; payload[id]=source[key];
   }
   const remap=k=>Object.prototype.hasOwnProperty.call(mapping,k)?mapping[k]:k;
-  projects.forEach(p=>{
-    (p.mood||[]).filter(m=>m.type==='image').forEach(m=>{m.content=remap(m.content);});
-    (p.refs||[]).forEach(r=>{r.key=remap(r.key);});
-    (p.shots||[]).forEach(s=>{s.refIds=(s.refIds||[]).map(remap);});
-  });
-  return payload;
-}
-let pendingImport=null;
-async function importJSON(e){
-  const f=e.target.files[0]; e.target.value=''; if(!f)return;
-  if(archiveOperation||persistClearing){toast('已有资产操作正在进行');return;}
-  if(/\.zip$/i.test(f.name)){await previewArchiveImport(f);return;}
-  // A ZIP signature is authoritative even if the file has been renamed.
-  try{const h=new Uint8Array(await f.slice(0,4).arrayBuffer());if(h[0]===80&&h[1]===75){await previewArchiveImport(f);return;}}catch{toast('文件读取失败');return;}
-  if(archiveOperation||persistClearing)return;
-  const rd=new FileReader();
-  rd.onload=ev=>{
-    let d;
-    try{ d=JSON.parse(ev.target.result); }catch{ toast('文件格式不正确，导入失败'); e.target.value=''; return; }
-    let mode,list,summary;
-    try{({mode,list}=classifyTransferPackage(d));if(mode==='append')summary=validatePortablePack(d);}catch(err){toast(String(err.message||err));return;}
-    pendingImport=d;
-    const names=list.slice(0,3).map(p=>p.name||'未命名').join('、')+(list.length>3?' 等':'');
-    if(mode==='assets'){
-      askConfirm('导入素材包？','将新增 '+list.length+' 组收藏素材，保留原有项目与收藏。',applyImport);
-    } else if(mode==='append'){
-      askConfirm('导入项目包？','将新增 '+summary.projects+' 个策划案：'+names+'；'+summary.shots+' 条分镜、'+summary.images+' 张图片。保留现有数据与收藏。',applyImport);
-    } else if(mode==='single'){
-      askConfirm('导入为新的策划案？','将新增 1 个策划案「'+(list[0].name||'未命名')+'」，不会覆盖现有数据。',applyImport);
-    } else {
-      askConfirm('导入将覆盖全部数据？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
-    }
-  };
-  rd.readAsText(f); e.target.value='';
-}
-async function applyImport(){
-  const d=pendingImport; pendingImport=null; if(!d) return;
-  if(persistConflict||persistClearing||!idb.ready()){ toast('当前无法安全导入，请先备份并刷新'); return; }
-  let locked=false;
-  const app=document.getElementById('app');
-  try{
-    const {mode,list:raw}=classifyTransferPackage(d);
-    const assets=mode==='assets',single=mode==='single',append=mode==='append';
-    if(append)validatePortablePack(d);
-    const imported=raw.map(p=>sanitizeProject(p));
-    if(imported.some(p=>!p)) throw new Error('文件中有非法项目');
-    imported.forEach(p=>{migrate(p);p.v3=1;if(assets){p.assetPack=true;p.demo=false;}});
-    if(single) imported[0].name+='（导入）';
-    if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
-    const images=remapBackupImages(imported,d.images,uid);
-    if(app) app.inert=true;
-    if(persistTimer||pendingPersist) await flushPersist(); else await persistChain;
-    if(persistConflict||persistFailed) throw new Error('现有数据尚未保存');
-    persistClearing=true; locked=true;
-    const generation=persistGeneration;
-    const arr=mode!=='restore'?JSON.parse(JSON.stringify(loadP())).concat(imported):imported;
-    const ok=await idb.importProjects(arr,persistExpected,images);
-    if(!ok){markPersistConflict();return;}
-    persistExpected=JSON.stringify(arr);
-    Object.keys(images).forEach(k=>{imgCache[k]=images[k];});
-    if(generation!==persistGeneration){markPersistConflict();return;}
-    projectsCache=arr; pendingPersist=false; persistFailed=false; notifyProjectChange();
-    if(assets){view=freshView({mode:'favorites'});renderFavorites();toast('已导入 '+imported.length+' 组素材');}
-    else {view=freshView();renderBoard();toast('导入成功，共 '+arr.filter(p=>!p.assetPack).length+' 个策划案');}
-  }catch(err){ toast('导入失败：'+String(err.message||err)+'，原项目未被覆盖',6000); }
-  finally{ if(locked) persistClearing=false; if(app) app.inert=false; }
-}
-let confirmCb=null,confirmCancelCb=null;
-function askConfirm(t,d,cb,onCancel){
-  const previous=confirmCancelCb;confirmCancelCb=null;if(previous)previous();
-  const row=document.getElementById('archiveImportTargetRow'),picker=document.getElementById('archiveImportTarget');
-  row.hidden=true;picker.onchange=null;picker.replaceChildren(new Option('创建新的策划案',''));
-  document.getElementById('confirmTitle').textContent=t; document.getElementById('confirmDesc').textContent=d; confirmCb=cb;confirmCancelCb=onCancel||null;document.getElementById('confirmModal').classList.add('show');
-}
-function closeConfirm(cancel=true){
-  const cb=confirmCancelCb;confirmCancelCb=null;confirmCb=null;document.getElementById('confirmModal').classList.remove('show');if(cancel&&cb)cb();
-}
-document.getElementById('confirmOk').onclick=()=>{ const cb=confirmCb; closeConfirm(false); if(cb) cb(); };
-function clearAll(){
-  askConfirm('清空全部数据？','不可恢复！将删除所有策划案与图片，建议先导出备份。姿势图库缓存不受影响，可在情绪板 → 素材来源中单独清除。',async()=>{
-    if(persistConflict||persistClearing||!idb.ready()){ toast('当前无法安全清空，请先导出备份并刷新'); return; }
-    if(persistTimer||pendingPersist) await flushPersist();
-    else await persistChain;
-    if(persistConflict||persistFailed){ toast('仍有未保存数据，请先导出备份'); return; }
-    const generation=persistGeneration;
-    persistClearing=true;
-    try{
-      if(!await idb.clearProjects(persistExpected)){ markPersistConflict(); return; }
-      persistExpected=JSON.stringify(null);
-      if(generation!==persistGeneration){ markPersistConflict(); return; }
-      try{ localStorage.removeItem(LS_PROJ); localStorage.removeItem(LS_DEMO_V9); localStorage.removeItem(LS_SEED); }catch{}
-      Object.keys(imgCache).forEach(k=>delete imgCache[k]);
-      projectsCache=[]; pendingPersist=false; notifyProjectChange();
-      view=freshView(); renderBoard(); toast('已清空');
-    }catch{ toast('清空失败，原数据未被确认删除，请导出备份'); }
-    finally{ persistClearing=false; }
-  });
-}
-
-/* ===== AI 契约层 v1：默认停用，无内置网络适配器、无隐式写入 ===== */
-function aiTaskRegistry(){
-  const text=n=>({type:'string',maxLength:n});
-  const arr=(items,maxItems)=>({type:'array',items,maxItems});
-  const obj=properties=>({type:'object',properties,additionalProperties:false,required:Object.keys(properties)});
-  const short=text(200),long=text(2000);
-  const shot=obj({name:short,note:long,sceneId:short});
-  const tasks={
-    analyzeReference:{cap:'vision',fields:[],schema:obj({observations:arr(short,12),uncertainties:arr(short,8)})},
-    suggestTags:{cap:'text',fields:['text','tags'],schema:obj({tags:arr(text(60),20)})},
-    generateShots:{cap:'text',fields:['concept','scenes'],schema:obj({shots:arr(shot,30)})},
-    generateProject:{cap:'text',fields:['concept','scenes'],schema:obj({theme:short,style:short,shots:arr(shot,30)})},
-    suggestEquipment:{cap:'text',fields:['shots','items'],schema:obj({suggestions:arr(short,20),missing:arr(short,20)})},
-    reviewPlan:{cap:'text',fields:['concept','shots','schedule','items'],schema:obj({issues:arr(obj({message:long,referenceId:short}),30)})},
-    generateProposal:{cap:'text',fields:['concept','shots'],schema:obj({draft:text(6000)})},
-    compareImages:{cap:'vision',fields:[],schema:obj({differences:arr(short,12),suggestions:arr(short,12)})},
-    searchAssets:{cap:'embedding',fields:['assets'],schema:obj({matches:arr(obj({id:short,reason:short}),30)})},
-    generateImage:{cap:'imageGeneration',fields:[],schema:obj({images:arr(text(8000000),4)})}
-  };
-  for(const task of Object.values(tasks))task.promptVersion=1;
-  return tasks;
-}
-function aiTask(taskId){
-  const tasks=aiTaskRegistry();
-  if(!Object.prototype.hasOwnProperty.call(tasks,taskId))throw Error('AI_TASK_UNKNOWN');
-  return tasks[taskId];
-}
-function aiValidate(schema,value){
-  if(schema.type==='string'){
-    if(typeof value!=='string'||value.length>schema.maxLength)throw Error('AI_SCHEMA_INVALID');
-    return value;
-  }
-  if(schema.type==='array'){
-    if(!Array.isArray(value)||value.length>schema.maxItems)throw Error('AI_SCHEMA_INVALID');
-    return value.map(v=>aiValidate(schema.items,v));
-  }
-  if(schema.type==='object'){
-    if(!value||typeof value!=='object'||Array.isArray(value))throw Error('AI_SCHEMA_INVALID');
-    const keys=Object.keys(schema.properties);
-    if(Object.keys(value).some(k=>!keys.includes(k))||keys.some(k=>!Object.prototype.hasOwnProperty.call(value,k)))throw Error('AI_SCHEMA_INVALID');
-    return Object.fromEntries(keys.map(k=>[k,aiValidate(schema.properties[k],value[k])]));
-  }
-  throw Error('AI_SCHEMA_UNKNOWN');
-}
-function aiContext(taskId,input){
-  const task=aiTask(taskId),src=input||{},p=src.project||{},ctx={};
-  const str=(v,max=1000)=>typeof v==='string'?v.slice(0,max):'';
-  const pick=(v,keys)=>Object.fromEntries(keys.map(k=>[k,str((v||{})[k])]));
-  const rows=(v,keys)=>(Array.isArray(v)?v:[]).slice(0,200).map(x=>pick(x,keys));
-  for(const field of task.fields){
-    if(field==='concept')ctx.concept=pick(p.concept,['theme','style','usage']);
+  projects.forEac…2347 tokens truncated…]);
     if(field==='scenes')ctx.scenes=rows(p.scenes,['id','name','note']);
     if(field==='shots')ctx.shots=rows(p.shots,['id','name','sceneId','date','slot','note']);
     if(field==='schedule')ctx.schedule=rows(p.schedule,['id','title','date','start','end']);
