@@ -72,7 +72,7 @@ document.addEventListener('keydown',e=>{
 /* Strict-CSP migration: static shell actions are allowlisted, never evaluated as code. */
 const shellActions=Object.freeze({
   'export-proposal':()=>exportProposalFile(),'print':()=>window.print(),
-  'close-doc':()=>closeDoc(),'close-settings':()=>closeSettings(),'close-deploy':()=>closeDeployModal(),
+  'close-doc':()=>closeDoc(),'toggle-doc-day-mode':()=>setDocDayMode(),'close-settings':()=>closeSettings(),'close-deploy':()=>closeDeployModal(),
   'close-agent-prompt':()=>closeAgentPromptEditor(),
   'close-pack-result':()=>closePackResult(),'copy-pack-result':()=>copyPackResult(),'download-pack-result':()=>downloadPackResult(),
   'close-confirm':()=>closeConfirm(),'close-name':()=>closeNameModal(),'create-project':()=>confirmNewProject(),

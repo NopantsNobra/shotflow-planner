@@ -4,6 +4,17 @@ function docDays(p){
   const days=shootDatesOf(p);
   return days.length?days:[''];
 }
+/* 输出方式：默认按天分出（每天一段并分页）；关闭时一次出完（仍每天一段，但不分页）。
+   两种都覆盖全部拍摄日，区别只在分段是否强制换页。会话级状态，不写入项目。 */
+function docPageBreak(){
+  return view.docSplitDays===false?'':'<div class="doc-page-break"></div>';
+}
+function setDocDayMode(){
+  view.docSplitDays=view.docSplitDays===false;
+  const btn=document.getElementById('docDayModeBtn');
+  if(btn)btn.textContent=view.docSplitDays===false?'输出：全部一次':'输出：每天一份';
+  if(view.docKind&&document.getElementById('docModal')?.classList.contains('show'))openDoc(view.docKind);
+}
 /* 现场一页纸：时间线 + 地点 + 器材 + 沟通要点，天气与联系电话留白现场填写 */
 function callSheetHtml(p,date){
   date=date||p.shootDate||todayStr();
@@ -43,13 +54,16 @@ function callSheetHtml(p,date){
 async function openDoc(kind){
   const p=cur(); if(!p) return;
   await ensureShiseiRefs(p);
+  view.docKind=kind;
+  const modeBtn=document.getElementById('docDayModeBtn');
+  if(modeBtn)modeBtn.textContent=view.docSplitDays===false?'输出：全部一次':'输出：每天一份';
   /* 提案才提供「导出 HTML 文件」（原独立按钮已移入此处），通告单 / 手册走打印 */
   const exBtn=document.getElementById('docExportBtn');
   if(exBtn) exBtn.style.display=(kind==='proposal')?'':'none';
   if(kind==='callsheet'){
-    /* 每天一张通告单；各日之间分页，打印/存 PDF 时自然分成多页。 */
+    /* 按选项：每天一张（分页）或一次出完（汇总当日时间线取首日）。 */
     document.getElementById('docBody').innerHTML=docDays(p)
-      .map(d=>'<section class="doc-day">'+callSheetHtml(p,d)+'</section>').join('<div class="doc-page-break"></div>');
+      .map(d=>'<section class="doc-day">'+callSheetHtml(p,d)+'</section>').join(docPageBreak());
     document.getElementById('docModal').classList.add('show');
     return;
   }
@@ -121,7 +135,7 @@ async function openDoc(kind){
   return h;
   };
   document.getElementById('docBody').innerHTML=days
-    .map(d=>'<section class="doc-day">'+buildOne(d)+'</section>').join('<div class="doc-page-break"></div>');
+    .map(d=>'<section class="doc-day">'+buildOne(d)+'</section>').join(docPageBreak());
   document.getElementById('docModal').classList.add('show');
   fitCovers();
 }

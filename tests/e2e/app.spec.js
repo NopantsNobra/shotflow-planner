@@ -1598,6 +1598,13 @@ test('多日项目的通告单/提案/执行手册均按每个拍摄日生成',a
     expect(body).toContain('2026-11-24',name);
     expect(body).toContain(day2,name);
     expect(await page.locator('#docBody .doc-day').count()).toBe(2);
+    expect(await page.locator('#docBody .doc-page-break').count()).toBe(1);
+    // 切换为"全部一次"：仍覆盖两天，但不强制分页
+    await page.locator('#docDayModeBtn').click();
+    expect(await page.locator('#docBody .doc-day').count()).toBe(2);
+    expect(await page.locator('#docBody .doc-page-break').count()).toBe(0);
+    expect(await page.locator('#docBody').innerText()).toContain(day2);
+    await page.locator('#docDayModeBtn').click(); // 复位，供下一种文档验证
     await page.getByRole('button',{name:'关闭'}).click();
   }
 });
@@ -1614,5 +1621,5 @@ test('更换参考图遇到重复图不拒绝、不换位，右上角轻量提�
   });
   expect(state.inReplace).toBe(true);
   expect(state.refs).toEqual(['ref-a']);
-  expect(state.tip).toContain('原本就在该位置');
+  expect(state.tip).toBe('重');
 });

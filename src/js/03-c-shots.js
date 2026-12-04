@@ -447,7 +447,7 @@ function toggleRef(id){
     });
     if(full) toast('每条分镜最多挂 3 张参考图');
     else if(changed){
-      if(duplicateRef) cornerTip('这张参考图原本就在该位置，已保留');
+      if(duplicateRef) cornerTip('重');
       else if(replacing) toast('已更换该参考图');
       else toast('已添加，可继续点选，完成后点「完成」');
     }
