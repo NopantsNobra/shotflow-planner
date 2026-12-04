@@ -23,7 +23,6 @@ const FILES = [
   'docs/agent-blind-test.en.md',
   'docs/agent-blind-test-prompt.md',
   'docs/agent-blind-test-prompt.en.md',
-  'docs/agent-blind-test-prompt.md',
   'docs/agent-tasks/generate-shoot-plan-v1.md',
   'docs/agent-tasks/generate-shoot-plan-v2.md',
   'docs/agent-tasks/generate-shoot-plan-v3.md',

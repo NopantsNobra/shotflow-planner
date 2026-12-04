@@ -8,7 +8,7 @@
    否则构建注入会命中注释而非代码（replace 只替换首个出现）===== */
 const APP_VERSION='__APP_VERSION__';
 const PROPOSAL_SCRIPT_HASH='__PROPOSAL_SCRIPT_HASH__';
-const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v10.9.3',app:'v11.1.6',output:'v11.1.6',boot:'v11.1.6',settings:'v11.0.1',swCache:'shotflow-v11-1-6',dbSchema:4,since:'v10.5.0'};
+const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v10.9.3',app:'v11.1.6',output:'v11.1.7',boot:'v11.1.6',settings:'v11.0.1',swCache:'shotflow-v11-1-7',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT='__DEFAULT_AGENT_PROMPT__';
 const LS_AGENT_PROMPT='wb_sf_agent_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';

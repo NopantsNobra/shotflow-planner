@@ -8,7 +8,8 @@ Stillmark is an AI-friendly photography planning and shoot-day workbench for ind
 
 **Minimize planning overhead, maximize confidence on set, and preserve creative freedom.** Stillmark does not require exposure settings in advance, replace aesthetic judgment, or attempt to be a RAW manager, lighting simulator, editing suite or full production management system.
 
-- **v11.1.6** (current) | Import visibility, batch scheduling and multi-day document fixes: out-of-vocabulary position/light stay visible, batch assignment can create a shoot day, call sheets/proposals/manuals cover every day with a day-mode toggle.
+- **v11.1.7** (current) | Fixes repeated project sections and quotes in merged multi-day documents; bumps the SW cache so installed apps receive the fix promptly.
+- **v11.1.6** | Import visibility, batch scheduling and multi-day documents: out-of-vocabulary position/light stay visible, batch assignment can create a shoot day, and documents can be generated per day or together.
 - **v11.1.0** | Workspace UI refinement: distinct metric cards, consistent card hierarchy and responsive layout; SW cache bumped so updates take effect immediately.
 - **v11.0.1** | External Agent integration: machine-readable `capabilities.json`, `packId`/`targetHint`, read-only pack validation, import receipts and default redaction.
 - **v11.0.0** (first formal release) | Review, edit, copy and reset Agent prompts; custom prompts stay in this browser.
@@ -74,6 +75,7 @@ Projects and images are stored in browser IndexedDB. Concurrent edits to differe
 
 - Export an individual project and import it as a new project.
 - Export a full backup under Settings → Data & backups; restoration requires confirmation, validates image dependencies and writes atomically.
+- To remove local projects and user images, choose **Clear** on the board after exporting a backup. The pose-gallery cache is kept and can be cleared separately under Moodboard → Sources.
 - Clearing site data, removing a browser or device failure can destroy local data. Back up before moving devices.
 - The optional shisei pose gallery syncs via a public CDN and caches images locally with pagination. IndexedDB v4 separates gallery metadata from image payloads and evicts cold thumbnails by count, payload size and inactivity. Normal backups exclude the entire gallery; external references may need synchronization. Selected asset packs can contain cached portable references.
 - Explicit feedback submission sends feedback and browser environment details through Web3Forms; project contents are not automatically included. AI is a disabled task contract only, with no live model integration.

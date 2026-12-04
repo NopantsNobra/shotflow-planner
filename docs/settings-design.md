@@ -72,7 +72,7 @@ div#boardGrid（六列看板，setBoardQuery 局部刷新）
 
 ### 0.4 版本相关运行时事实
 
-> **时效说明（2026-11-23 追加）**：下表是**设计立项时（基线 v10.5.1）的现状快照**，用于说明「为什么需要版本注入」。其中的具体版本号已随迭代前进而变——**当前实际值以 `package.json`、`src/js/01-data.js` 的 `MODULE_VERSIONS` 与 `npm run verify:version` 输出为准**（当前为 v10.7.0 / SW 缓存 shotflow-v10-11）。下方 §7.2 的可执行验收清单已同步为当前值。
+> **时效说明**：下表是设计立项时（基线 v10.5.1）的历史快照，用于说明当时的版本注入设计，不是当前版本台账。当前版本以 `package.json`、`src/js/01-data.js` 的 `MODULE_VERSIONS` 与 `npm run verify:version` 输出为准（本次审查时为 v11.1.7 / SW 缓存 `shotflow-v11-1-7`）。下方 §7.2 的验收清单也属于历史设计记录。
 
 | 项 | 现状 | 设置页读取方式 |
 |---|---|---|
