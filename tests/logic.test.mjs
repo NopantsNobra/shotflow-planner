@@ -957,5 +957,26 @@ check('分镜追加保持目标资料、原顺序与状态，只引入显式依�
   let rejected=false;try{appendArchiveShots(target,{...source,shots:[{id:'old'}]});}catch{rejected=true;}
   return JSON.stringify([target,source])===before&&out.id==='target'&&out.name==='目标'&&out.client==='客户'&&out.notes.length===1&&out.shots.length===2&&out.shots[0].ord===8&&out.shots[1].ord===9&&out.shots[1].done&&out.scenes.length===2&&out.refs.length===1&&out.shootDates.length===2&&out.tagVocab.includes('新标签')&&rejected;
 })()`,ctx));
+/* ===== 操作逻辑审查回归（2026-12-04）：日程节点缺 date / 内容日期未登记 ===== */
+const RV1 = vm.runInContext(`(()=>{
+  const p=migrate({name:'x',shootDate:'2026-12-01',shootDates:['2026-12-01'],
+    shots:[{id:'s',name:'S',date:'2026-12-01',duration:10,ord:0}],
+    schedule:[{id:'n1',type:'拍摄',title:'无日期环节',start:'13:00',end:'13:30'}]});
+  const snap=JSON.stringify(p); migrate(p);
+  return {nodeDate:p.schedule[0].date,otherDay:dayItems(p,'2026-12-05').length,
+    userN:p.schedule.filter(n=>(n.date||'2026-12-09')==='2026-12-09'&&!n.auto).length,
+    same:JSON.stringify(p)===snap};
+})()`, ctx);
+check('审查回归 ① 无日期日程节点回填首个拍摄日，只出现在该日且不阻塞删除本日',
+  RV1.nodeDate === '2026-12-01' && RV1.otherDay === 0 && RV1.userN === 0 && RV1.same, JSON.stringify(RV1));
+const RV2 = vm.runInContext(`(()=>{
+  const p=migrate({name:'y',shootDate:'2026-12-05',shots:[{id:'s',name:'S',date:'2026-12-01',duration:10,ord:0}],
+    schedule:[{id:'n',type:'拍摄',title:'N',start:'11:00',end:'11:30',date:'2026-12-09'}]});
+  const snap=JSON.stringify(p); migrate(p);
+  return {dates:p.shootDates.join(','),first:p.shootDate,registered:shootDatesOf(p).indexOf('2026-12-01')>=0,
+    same:JSON.stringify(p)===snap};
+})()`, ctx);
+check('审查回归 ② 有内容的日期并入拍摄日清单，shootDate 仍为首日且幂等',
+  RV2.dates === '2026-12-01,2026-12-05,2026-12-09' && RV2.first === '2026-12-01' && RV2.registered && RV2.same, JSON.stringify(RV2));
 console.log('RESULT pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);

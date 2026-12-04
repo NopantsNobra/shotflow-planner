@@ -720,7 +720,22 @@ function migrate(p){
     if(s.position==null) s.position='';                   // v10：机位
     if(s.light==null) s.light='';                         // v10：光线
   });
-  p.schedule.forEach(n=>{ n.done=!!n.done; });
+  /* 日程节点缺 date 的历史数据（v9 及更早、旧 JSON 备份、部分导入包）此前只能靠
+     (n.date||date)===date 被当成「属于任意一天」：会在每个日期的时间轴重复出现、被别的日期的
+     排程链式顺延改写时间，并让「删除本日」被 userN 计数永久拦截。统一回填到首个拍摄日。 */
+  p.schedule.forEach(n=>{
+    if(!n||typeof n!=='object') return;
+    n.done=!!n.done;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(n.date==null?'':n.date))) n.date=p.shootDate||'';
+  });
+  /* 拍摄日清单必须覆盖所有已有内容的日期（§8.1「清单只在该日首次有内容时增长」的不变式）：
+     否则这些日期不在 Day 列表里、autoSyncDay 不补集合/收工，而 applyDay 仍会写 dayInit 并生成
+     自动节点，留下未登记日期上的孤儿数据。shootDate 仍恒等于清单首日。 */
+  const contentDates=p.shots.map(s=>String((s&&s.date)||''))
+    .concat(p.schedule.map(n=>String((n&&n.date)||'')))
+    .filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); });
+  p.shootDates=Array.from(new Set(p.shootDates.concat(contentDates))).sort();
+  p.shootDate=p.shootDates[0]||'';
   migrateFav(p);
   migrateTags(p);
   return p;
