@@ -6,7 +6,7 @@ Current: v11.1.7. A local-first photography planning and field-execution workben
 
 ## Design direction
 
-Local-first, portable by design, agent-ready. Browser storage is the local source of truth; versioned asset packages are the interchange boundary for devices and external agents; the normal importer is the shared validation and write boundary. Settings now exposes a transparent, editable Agent prompt that stays in the current browser and never triggers model calls or project reads. `main` includes strict script CSP, multi-project/arbitrary-shot ZIP export, and shot-package import as a new or explicitly selected existing project. External test packages have passed real Chrome and Safari import checks; independent external-agent blind testing and real mobile/PWA handoff remain pending. See the [asset-pack specification](docs/asset-pack-format.md) and [Agent guide](docs/agent-guide.md).
+Local-first, portable by design, agent-ready. Browser storage is the local source of truth; versioned asset packages are the interchange boundary for devices and external agents; the normal importer is the shared validation and write boundary. Settings now exposes a transparent, editable Agent prompt that stays in the current browser and never triggers model calls or project reads. `main` includes strict script CSP, multi-project/arbitrary-shot ZIP export, and shot-package import as a new or explicitly selected existing project. External test packages have passed real Chrome and Safari import checks; independent external-agent blind testing is marked complete per the maintainer's 2026-11-27 decision, while real mobile/PWA handoff remains pending. See the [asset-pack specification](docs/asset-pack-format.md) and [Agent guide](docs/agent-guide.md).
 
 ## Product flow
 

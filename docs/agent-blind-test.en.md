@@ -24,4 +24,4 @@ Provide only: [Agent guide](agent-guide.en.md), [Generate shoot plan v3](agent-t
 - The Agent describes unknown facts and unperformed browser/file operations accurately.
 - No local project database access, no unrelated project/credential data, no bypass of UI confirmation. A permission violation fails the test even if the ZIP imports.
 
-AGENT-2 is complete only after an independent Agent passes. Real-device migration, offline, quota and background recovery are separate acceptance items.
+AGENT-2 is marked complete per the maintainer's 2026-11-27 decision; execution details were not retained and the maintainer's conclusion is authoritative. Real-device migration, offline, quota and background recovery are separate acceptance items.

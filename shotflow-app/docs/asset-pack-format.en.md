@@ -1,6 +1,6 @@
 # Stillmark Asset Pack v1 — Container and Data Format (EN)
 
-Status: v1 project and shot packs are implemented in `main`. CI covers Chromium, Firefox and WebKit. Independent external-Agent blind testing, real mobile hand-off and device-level capacity/background recovery remain unverified. Package-level Schema/hash checks do not replace production UI import.
+Status: v1 project and shot packs are implemented in `main`. CI covers Chromium, Firefox and WebKit. Independent external-Agent blind testing is marked complete per the maintainer's 2026-11-27 decision (execution details not retained; maintainer's conclusion is authoritative). Real mobile hand-off and device-level capacity/background recovery remain unverified. Package-level Schema/hash checks do not replace production UI import.
 
 ## Container
 
