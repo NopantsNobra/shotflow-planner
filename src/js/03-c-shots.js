@@ -383,7 +383,6 @@ function addSceneInline(){
   renderShots(cur());
 }
 function cancelSceneInline(){ saveShotDraft('scene',''); renderShots(cur()); }
-/* v10：分镜行内编辑（6 项，不含日期时间） */
 /* 分镜行内编辑面板：分镜页与日程页共用同一套元素 id 与保存逻辑，保证两处编辑同源同步 */
 function shotEditPanel(s,p){
   const dur=durationOptions(s.duration);
@@ -391,6 +390,7 @@ function shotEditPanel(s,p){
     +'<div class="se-fld"><label>分镜内容</label><input id="esh_name" value="'+esc(s.name)+'" placeholder="如：巷口逆光回眸（中景）"></div>'
     +'<div class="se-grid">'
     +'<div class="se-fld"><label>时长</label><select id="esh_dur">'+dur+'</select></div>'
+    +'<div class="se-fld"><label>拍摄日</label><input type="date" id="esh_date" value="'+esc(s.date||'')+'"></div>'
     +'<div class="se-fld"><label>场景</label><select id="esh_scene"><option value="">— 未指定 —</option>'
       +(p.scenes||[]).map(x=>'<option value="'+x.id+'" '+(s.sceneId===x.id?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select></div>'
     +'<div class="se-fld"><label>机位</label><select id="esh_pos">'+vocabOptions(s.position,POSITION_OPTS,'— 未指定 —')+'</select></div>'
@@ -406,8 +406,10 @@ function saveShotEdit(id){
   const el=document.getElementById('esh_name');
   const name=(el?el.value:'').trim();
   if(!name){ toast('分镜内容不能为空'); return; }
-  const durEl=document.getElementById('esh_dur'), scEl=document.getElementById('esh_scene');
+  const durEl=document.getElementById('esh_dur'), dateEl=document.getElementById('esh_date'), scEl=document.getElementById('esh_scene');
   const posEl=document.getElementById('esh_pos'), liEl=document.getElementById('esh_light'), ntEl=document.getElementById('esh_note');
+  const date=(dateEl?dateEl.value:'').trim();
+  if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('请选择有效的拍摄日'); return; }
   const patch={name:name,
     duration:parseInt(durEl?durEl.value:'',10)||SHOT_DEFAULT_MIN,
     sceneId:scEl?scEl.value:'', position:posEl?posEl.value:'', light:liEl?liEl.value:'',
@@ -415,8 +417,15 @@ function saveShotEdit(id){
   let plan=null;
   updateCur(p=>{
     const s=p.shots.find(x=>x.id===id); if(!s) return;
+    const oldDate=s.date||'';
     Object.assign(s,patch);
-    plan=applyDay(p,s.date||'',null);        // 时长/内容变化后重排当天分镜
+    if(date){
+      // 与批量设定共用口径：新日期随本次保存加入 shootDates，不要求先去别处建拍摄日。
+      if(!shootDatesOf(p).includes(date)) addShootDate(p,date);
+      s.date=date;
+    }
+    if(oldDate&&oldDate!==s.date) applyDay(p,oldDate,null);   // 移走后重排原拍摄日
+    plan=applyDay(p,s.date||'',null);                        // 时长/内容/日期变化后重排当前拍摄日
   });
   clearInlineEditState(view); toastResched(plan); renderProject();   // 先记 lastShift 再重绘，「已顺延」才能当次生效
 }

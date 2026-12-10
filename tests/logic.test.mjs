@@ -978,5 +978,12 @@ const RV2 = vm.runInContext(`(()=>{
 })()`, ctx);
 check('审查回归 ② 有内容的日期并入拍摄日清单，shootDate 仍为首日且幂等',
   RV2.dates === '2026-12-01,2026-12-05,2026-12-09' && RV2.first === '2026-12-01' && RV2.registered && RV2.same, JSON.stringify(RV2));
+/* T0-6：单镜编辑面板必须提供拍摄日输入，保存时与批量设定共用 addShootDate 口径 */
+const editPanelSrc = fn('shotEditPanel');
+const saveEditSrc = fn('saveShotEdit');
+check('T0-6 单镜编辑面板含拍摄日输入', /esh_date/.test(editPanelSrc) && /type="date"/.test(editPanelSrc));
+check('T0-6 单镜改期与批量共用 shootDates 口径',
+  /esh_date/.test(saveEditSrc) && /addShootDate\(p,date\)/.test(saveEditSrc) && /applyDay\(p,oldDate/.test(saveEditSrc));
+
 console.log('RESULT pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);

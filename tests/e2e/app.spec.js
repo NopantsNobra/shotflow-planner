@@ -1575,6 +1575,23 @@ test('批量模式可直接新建拍摄日并一步完成排期',async({page})=>
   expect(after.slot).not.toBe('24:00');
 });
 
+test('单镜编辑可改拍摄日，新日期自动加入项目且时间轴同步',async({page})=>{
+  await setupV108Project(page);
+  const before=await page.evaluate(()=>({dates:cur().shootDates.slice(),date:cur().shots[0].date,oldDate:cur().shots[0].date}));
+  const day='2026-12-21';
+  await page.locator('.shot [data-do="begin-inline-edit"]').first().click();
+  await expect(page.locator('#esh_date')).toHaveValue(before.date);
+  await page.locator('#esh_date').fill(day);
+  await page.locator('[data-do="save-shot-edit"]').click();
+  const after=await page.evaluate(()=>({dates:cur().shootDates.slice(),date:cur().shots[0].date,slot:cur().shots[0].slot}));
+  expect(after.date).toBe(day);
+  expect(after.dates).toContain(day);
+  // 改期后由 applyDay 派生 slot，时间轴可渲染该分镜
+  expect(after.slot).toMatch(/^\d{2}:\d{2}$/);
+  const name=await page.evaluate(()=>cur().shots[0].name);
+  await expect(page.locator('.shot').filter({hasText:name})).toBeVisible();
+});
+
 test('多日项目的通告单/提案/执行手册均按每个拍摄日生成',async({page})=>{
   await setupV108Project(page);
   const day2='2026-11-25';
