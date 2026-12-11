@@ -6,7 +6,7 @@ Purpose: verify that an Agent with no access to Stillmark source can use only th
 
 The tester prepares one authorised reference photo (no client-private data) and a short brief. Use a fresh browser profile or cleared app data, with a deployment matching `main` and an import entry that accepts `.stillmark.zip`. Record app version, deployment, browser and device.
 
-Provide only: [Agent guide](agent-guide.en.md), [Generate shoot plan v3](agent-tasks/generate-shoot-plan-v3.en.md), [archive format v1](asset-pack-format.en.md), the two public schemas, examples under `../examples/`, plus the brief and authorised image. No repository, source code, dev tools, IndexedDB content or private implementation details. Use a fresh Agent session with the copyable prompt in `agent-blind-test-prompt.md`.
+Provide only: [Agent guide](agent-guide.en.md), [Generate shoot plan v3](agent-tasks/generate-shoot-plan-v3.en.md) (blind-test baseline; the [combined v4](agent-tasks/generate-shoot-plan-v4.md) adds idea-to-series guidance and a 6–8 shot threshold for extended runs), [archive format v1](asset-pack-format.en.md), the two public schemas, examples under `../examples/`, plus the brief and authorised image. No repository, source code, dev tools, IndexedDB content or private implementation details. Use a fresh Agent session with the copyable prompt in `agent-blind-test-prompt.md`.
 
 ## Steps
 

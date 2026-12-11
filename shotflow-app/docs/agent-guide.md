@@ -16,7 +16,7 @@
 
 `data.json` 可选携带 `packId`（你为本次交付生成的稳定 ID）与 `targetHint`（`shots` 包建议追加到的项目 id/名称/客户）。`targetHint` 只是建议，应用仍会展示预览并要求用户确认；`packId` 用于提示重复导入，不能绕过用户决定。导入成功后应用会给出可复制的 JSON 回执，含导入后项目/分镜的内部 ID、包摘要与时间。
 
-需要一个可直接交给外部 Agent 的任务方向时，请使用[摄影策划生成任务 v3](agent-tasks/generate-shoot-plan-v3.md)；v1/v2 保留为历史版本。设置页提供此任务提示词的可编辑副本，工作台不自动发送。任务说明明确创作目标、可用输入、输出契约、事实与假设边界及适度的现实风险信息；它不会授予 Agent 访问本地项目、上传素材或直接写入的权限。任务提示词和数据 Schema 分别版本化，Schema 与导入器验证结构和数据。独立外部 Agent 的[盲测流程](agent-blind-test.md)与[可复制测试指令](agent-blind-test-prompt.md)均可查阅。
+需要一个可直接交给外部 Agent 的任务方向时，请使用[摄影策划生成任务 v3](agent-tasks/generate-shoot-plan-v3.md)；v1/v2 保留为历史版本。想要把一句话灵感先展开再封装，可先用[创意挖掘提示词](agent-tasks/idea-exploration-prompt.md)得到创作简报、经人工筛选后，再用[合并增强版 v4](agent-tasks/generate-shoot-plan-v4.md)生成 6–8 条分镜的系列资产包；这两份是可选文档，不在设置页内嵌。设置页提供 v3 任务提示词的可编辑副本，工作台不自动发送。任务说明明确创作目标、可用输入、输出契约、事实与假设边界及适度的现实风险信息；它不会授予 Agent 访问本地项目、上传素材或直接写入的权限。任务提示词和数据 Schema 分别版本化，Schema 与导入器验证结构和数据。独立外部 Agent 的[盲测流程](agent-blind-test.md)与[可复制测试指令](agent-blind-test-prompt.md)均可查阅。
 
 示例 ZIP 中的图片是 2×2 PNG 格式占位图，只用于验证容器和图片依赖；它不是可用于摄影策划的参考照片。实际生成策划时应替换为用户授权提供的图片。
 

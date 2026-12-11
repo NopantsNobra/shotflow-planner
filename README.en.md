@@ -44,7 +44,7 @@ Casual, Portrait, Professional and Custom presets only change which modules are 
 
 Stillmark does not work through built-in models or hidden interfaces. External agents have exactly three public entry points:
 
-- a copyable task prompt, reviewable and editable in Settings, versioned as [generate-shoot-plan-v3.md](docs/agent-tasks/generate-shoot-plan-v3.md);
+- a copyable task prompt, reviewable and editable in Settings, versioned as [generate-shoot-plan-v3.md](docs/agent-tasks/generate-shoot-plan-v3.md); plus an optional [v4 bundle](docs/agent-tasks/generate-shoot-plan-v4.md) that expands an idea into a 6–8 shot series and an upstream [idea-exploration prompt](docs/agent-tasks/idea-exploration-prompt.md), both manual-copy;
 - machine-readable [capabilities.json](capabilities.json) and public [schemas](schemas/);
 - a standard ZIP asset pack and the normal import UI, which previews and confirms before writing.
 

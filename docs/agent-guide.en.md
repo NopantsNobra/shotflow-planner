@@ -14,7 +14,7 @@ Applies to `stillmark.asset-pack` ZIP container v1 and business data v1. Read `.
 
 ## Task prompt
 
-Use [Generate shoot plan v3 (EN)](agent-tasks/generate-shoot-plan-v3.en.md). v1/v2 are historical. The settings page lets the user review, edit, copy and restore the default prompt locally; the app never sends it to a model and grants no access to local projects. The prompt and the data schema are versioned separately. The [blind-test procedure](agent-blind-test.en.md) describes how an independent Agent is validated.
+Use [Generate shoot plan v3 (EN)](agent-tasks/generate-shoot-plan-v3.en.md). v1/v2 are historical. To expand a one-line idea before packaging, start with the [idea-exploration prompt](agent-tasks/idea-exploration-prompt.md), then use the [combined v4 bundle](agent-tasks/generate-shoot-plan-v4.md) for a 6–8 shot series; both are optional documents, not embedded in Settings. The settings page lets the user review, edit, copy and restore the default v3 prompt locally; the app never sends it to a model and grants no access to local projects. The prompt and the data schema are versioned separately. The [blind-test procedure](agent-blind-test.en.md) describes how an independent Agent is validated.
 
 ## Package layout
 

@@ -27,6 +27,8 @@ const FILES = [
   'docs/agent-tasks/generate-shoot-plan-v2.md',
   'docs/agent-tasks/generate-shoot-plan-v3.md',
   'docs/agent-tasks/generate-shoot-plan-v3.en.md',
+  'docs/agent-tasks/generate-shoot-plan-v4.md',
+  'docs/agent-tasks/idea-exploration-prompt.md',
   'docs/asset-pack-format.md',
   'docs/asset-pack-format.en.md',
   'schemas/project-pack-v1.schema.json',

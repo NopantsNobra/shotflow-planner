@@ -1,7 +1,7 @@
 {
   "format": "stillmark.agent-capabilities",
   "version": 1,
-  "appVersion": "11.1.7",
+  "appVersion": "11.1.8",
   "swCache": "shotflow-v11-1-7",
   "formats": {
     "stillmark.asset-pack": {

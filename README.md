@@ -11,7 +11,7 @@ Stillmark 是一款面向独立摄影师与小团队的本地优先摄影策划�
 - **可迁移**：以用户主动传输的 ZIP 资产包在设备间交接；不依赖云同步。
 - **AI 友好**：任务提示词可由你审查和复制，外部 Agent 通过公开文件契约生成可导入内容；应用本身不自动调用模型。
 
-**v11.1.7**（当前）｜2026-12-04 发布。桌面、平板与手机浏览器可用；完整变更见 [更新日志](CHANGELOG.md)，当前状态与验收边界见 [功能与技术简介](overview.md)。
+**v11.1.8**（当前）｜2026-12-12 发布。桌面、平板与手机浏览器可用；完整变更见 [更新日志](CHANGELOG.md)，当前状态与验收边界见 [功能与技术简介](overview.md)。
 
 ## 快速开始
 
@@ -44,7 +44,7 @@ Stillmark 是一款面向独立摄影师与小团队的本地优先摄影策划�
 
 Stillmark 不以内置模型或隐藏接口方式工作。给外部 Agent 的入口只有三样公开材料：
 
-- 可复制的任务提示词（设置页可查看、编辑，正文版本化于 [generate-shoot-plan-v3.md](docs/agent-tasks/generate-shoot-plan-v3.md)）；
+- 可复制的任务提示词（设置页可查看、编辑，正文版本化于 [generate-shoot-plan-v3.md](docs/agent-tasks/generate-shoot-plan-v3.md)）；另有把灵感展开成 6–8 条分镜系列的 [v4 增强版](docs/agent-tasks/generate-shoot-plan-v4.md) 和上游的 [创意挖掘提示词](docs/agent-tasks/idea-exploration-prompt.md)，均为可选、需手动复制；
 - 机器可读的 [capabilities.json](capabilities.json) 与公开 [Schema](schemas/)；
 - 标准 ZIP 资产包与正常导入界面（预览、确认后写入）。
 
