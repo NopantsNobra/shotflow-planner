@@ -692,7 +692,7 @@ function redactForAgentPack(p){
     shootDates:(Array.isArray(p.shootDates)?p.shootDates:[]).map(s),
     dayInit:(Array.isArray(p.dayInit)?p.dayInit:[]).map(s),
     timeZone:s(p.timeZone),workspaceMode:s(p.workspaceMode)||'professional',
-    workspaceCustom:(p.workspaceCustom&&typeof p.workspaceCustom==='object'&&!Array.isArray(p.workspaceCustom))?p.workspaceCustom:{},
+    workspaceCustom:(Array.isArray(p.workspaceCustom)?p.workspaceCustom:[]).filter(x=>['concept','mood','shots','schedule','stuff','budget','notes','proposal','callsheet','manual','shootday'].includes(x)),
     demo:p.demo===true,assetPack:p.assetPack===true,
     createdAt:(+p.createdAt>0)?+p.createdAt:0,updatedAt:(+p.updatedAt>0)?+p.updatedAt:0};
   // 身份与位置：全部清空（含项目名——它可能就是客户名）

@@ -1022,6 +1022,7 @@ const SENSITIVE={
 };
 vm.runInContext('globalThis.__S = '+JSON.stringify(SENSITIVE)+';',ctx);
 const R=vm.runInContext('redactForAgentPack(__S)',ctx);
+check('脱敏后的工作区配置符合数组契约', Array.isArray(R.workspaceCustom));
 const blob=JSON.stringify(R);
 const leaks=['张三','13800138000','私密工作室','朝阳区XX路88号','婚外关系','李四','门禁1234','张三家卧室','张三特写','住址XX路88号','张三到达','给张三','联系张三'];
 check('P0 脱敏：客户/私人信息未进入已脱敏包',

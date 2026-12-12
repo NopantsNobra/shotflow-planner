@@ -959,6 +959,7 @@ test('v5 项目包追加多个策划案且拒绝歧义类型，保留原项目',
 
 test('看板选择两个完整项目打包，保留各自执行状态',async({page})=>{
   await setupV108Project(page);
+  await page.evaluate(()=>{document.getElementById('packSanitize').checked=false;});
   await page.evaluate(()=>{updateCur(p=>p.shots[0].done=true);});
   await page.keyboard.press('Escape');
   await createProject(page,'第二策划');
@@ -981,6 +982,7 @@ test('看板选择两个完整项目打包，保留各自执行状态',async({pa
 
 test('非收藏分镜精确导出并导入新项目，保留原始项目和图片',async({page})=>{
   await setupV108Project(page);
+  await page.evaluate(()=>{document.getElementById('packSanitize').checked=false;});
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOck23AwMDAxMDAwMDAAAAPKgE7rCeNpwAAAABJRU5ErkJggg==';
   await page.evaluate(async(image)=>{
     await idb.put('portable-ref',image);
@@ -1126,6 +1128,7 @@ test('ZIP 导入确认前不写入，取消暂存时项目及图片均不改变'
 
 test('ZIP 直接保存：特性检测、分块写出、取消选择与写入失败不降级下载',async({page})=>{
   await page.goto('/shotflow.html');await expect(page.locator('#app')).toBeVisible();
+  await page.evaluate(()=>{document.getElementById('packSanitize').checked=false;});
   const result=await page.evaluate(async()=>{
     const original=globalThis.showSaveFilePicker,parts=[];let closed=0,aborts=0,picks=0,downloads=0,writeCount=0;
     const download=downloadBlob;downloadBlob=()=>{downloads++;};
