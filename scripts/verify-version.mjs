@@ -19,15 +19,20 @@ if (lock.version !== version) problems.push(`package-lock.json 根版本 ${lock.
 if (lock.packages?.['']?.version !== version)
   problems.push(`package-lock.json packages[""] 版本 ${lock.packages?.['']?.version} ≠ ${version}`);
 
-// 2. README「**vX**（当前）」与 overview「当前：vX」标注的版本一致
-const readme = read('README.md');
-const overview = read('overview.md');
-const readmeM = readme.match(/\*\*v([\d.]+)\*\*（当前）/);
-if (!readmeM) problems.push('README.md 未找到「**vX.Y.Z**（当前）」标注');
-else if (readmeM[1] !== version) problems.push(`README.md 当前版本 v${readmeM[1]} ≠ package.json ${version}`);
-const overviewM = overview.match(/当前：v([\d.]+)/);
-if (!overviewM) problems.push('overview.md 未找到「当前：vX.Y.Z」标注');
-else if (overviewM[1] !== version) problems.push(`overview.md 当前版本 v${overviewM[1]} ≠ package.json ${version}`);
+// 2. README / overview 中英四文件的「当前版本」标注都必须与 package.json 一致。
+//    漏掉英文版曾导致对外口径停在上个版本而门禁全绿——四文件一起查，堵住该盲区。
+const V = String.raw`(\d+(?:\.\d+)*)`; // 版本主体，不吞句尾的「.」
+const versionMarks = [
+  ['README.md', new RegExp(String.raw`\*\*v${V}\*\*（当前）`)],
+  ['overview.md', new RegExp(String.raw`当前：v${V}`)],
+  ['README.en.md', new RegExp(String.raw`\*\*v${V}\*\* \(current\)`)],
+  ['overview.en.md', new RegExp(String.raw`Current: v${V}`)]
+];
+for (const [file, re] of versionMarks) {
+  const m = read(file).match(re);
+  if (!m) problems.push(`${file} 未找到当前版本标注（正则 ${re}）`);
+  else if (m[1] !== version) problems.push(`${file} 当前版本 v${m[1]} ≠ package.json ${version}`);
+}
 
 // 3. SW cache 格式合法（shotflow-vN），两端一致由 sync:check 覆盖，此处校验格式与 MODULE_VERSIONS 同步
 const dataJs = read('src/js/01-data.js');
@@ -47,5 +52,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log(
-  `[verify-version] ✅ 版本一致（v${version}，package.json / lock / README / overview；swCache=${mvMatch ? mvMatch[1] : '?'} 与 SW 两端同步）`
+  `[verify-version] ✅ 版本一致（v${version}，package.json / lock / README / overview 中英四文件；swCache=${mvMatch ? mvMatch[1] : '?'} 与 SW 两端同步）`
 );

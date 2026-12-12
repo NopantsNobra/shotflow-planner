@@ -73,18 +73,17 @@ async function exportArchiveProjects(entries,scope,direct=false){
       catch(err){if(err.name==='AbortError'){toast('已取消保存');return;}throw err;}
     }
     op=startArchiveOperation('导出 ZIP 资产包');
-    const data={dataVersion:1,kind:scope,entries:JSON.parse(JSON.stringify(entries)),packId:crypto.randomUUID()};
-    /* 交给外部 Agent 的包默认脱敏；完整备份仍保留原数据。开关只在设置页，读取失败时按脱敏处理。 */
-    if(document.getElementById('packSanitize')?.checked!==false){
-      for(const p of data.entries){
-        for(const field of ['client','studio','location','lat','lng'])delete p[field];
-        for(const field of ['budget','notes','todos'])p[field]=[];
-        if(p.concept)delete p.concept.note;
-      }
-    }
+    /* 交给外部 Agent 的包默认脱敏；完整备份仍保留原数据。开关只在设置页，读取失败时按脱敏处理。
+       脱敏用字段级白名单 redactForAgentPack：清空所有可能夹带客户/私人信息的自由文本，
+       只保留结构、排程与图片依赖。绝不再用「删几个字段」的黑名单（会漏掉分镜/场景/日程备注等）。 */
+    const sanitize=document.getElementById('packSanitize')?.checked!==false;
+    const data={dataVersion:1,kind:scope,
+      entries:entries.map(p=>sanitize?redactForAgentPack(p):JSON.parse(JSON.stringify(p))),
+      packId:crypto.randomUUID()};
     if(scope==='shots'&&data.entries.length===1&&data.entries[0]&&!data.entries[0].assetPack){
       const hintSource=data.entries[0];
-      data.targetHint={id:String(hintSource.id||''),name:String(hintSource.name||''),client:String(hintSource.client||'')};
+      // 去标识化：脱敏后不再外发项目名与客户名，targetHint 只保留 id 供预览选择
+      data.targetHint={id:String(hintSource.id||'')};
     }
     const poseKeys=new Map();
     const remap=key=>{
@@ -112,7 +111,8 @@ async function exportArchiveProjects(entries,scope,direct=false){
       if(op.controller.signal.aborted)throw Error('已取消资产包导出');
       downloadBlob(new Blob(chunks,{type:'application/zip'}),filename);
     }
-    toast('已导出 '+result.projects+' 个策划案 · '+result.uniqueImages+' 张唯一图片');
+    toast((sanitize?'[已脱敏] ':'[未脱敏·原文] ')+'已导出 '+result.projects+' 个策划案 · '+result.uniqueImages+' 张唯一图片'
+      +(sanitize?'（文字已清空，仍含排程日期与授权图片）':''),6500);
   }catch(err){toast('项目包未完成：'+String(err.message||err),6000);}
   finally{
     // The writer already aborts incomplete output; also cover failures before

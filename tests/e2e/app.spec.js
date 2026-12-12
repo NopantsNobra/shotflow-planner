@@ -1592,6 +1592,41 @@ test('单镜编辑可改拍摄日，新日期自动加入项目且时间轴同�
   await expect(page.locator('.shot').filter({hasText:name})).toBeVisible();
 });
 
+test('删除日程节点后切换到别的项目再撤销，不得跨项目写入',async({page})=>{
+  await page.goto('/shotflow.html');
+  await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
+  await page.evaluate(async () => {
+    const date='2026-12-15';
+    const mk=(id,name,schedule)=>({id,v3:1,name,status:'策划中',shootDate:date,shootDates:[date],dayInit:[date],
+      createdAt:Date.now(),updatedAt:Date.now(),demo:false,concept:{},mood:[],refs:[],scenes:[],shots:[],
+      items:[],budget:[],notes:[],todos:[],tagVocab:[],schedule});
+    const node={id:'node-a',type:'集合',title:'A 的集合',start:'09:30',end:'10:00',date,note:'',done:false,fav:false,timeLocked:false,auto:'call'};
+    const arr=[mk('proj-a','项目A',[node]),mk('proj-b','项目B',[])];
+    await new Promise((res,rej)=>{
+      const r=indexedDB.open('shotflow');
+      r.onsuccess=()=>{const d=r.result,tx=d.transaction('projects','readwrite');tx.objectStore('projects').put(arr,'all');tx.oncomplete=()=>{d.close();res();};tx.onerror=()=>rej(tx.error);};
+      r.onerror=()=>rej(r.error);
+    });
+    localStorage.setItem('wb_sf_seeded','1');localStorage.setItem('wb_sf_demo_v9','1');
+  });
+  await page.reload();
+  await expect(page.locator('.pcard',{hasText:'项目A'})).toBeVisible();
+  // 在 A 项目里删除节点，产生 6 秒撤销 toast
+  await page.evaluate(()=>{ openProject('proj-a').then(()=>delNode('node-a')); });
+  await expect(page.locator('#toast')).toContainText('撤销');
+  // 切到 B 项目后点撤销：守卫应拒绝，B 的日程保持为空
+  await page.evaluate(()=>openProject('proj-b'));
+  await page.locator('#toast [data-do="run-toast-action"]').click();
+  await expect(page.locator('#toast')).toContainText('请回到原项目后再操作');
+  const state=await page.evaluate(async()=>{
+    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+    const b=arr.find(x=>x.id==='proj-b');
+    return {count:b.schedule.length,hasNode:b.schedule.some(x=>x.id==='node-a')};
+  });
+  expect(state.count).toBe(0);
+  expect(state.hasNode).toBe(false);
+});
+
 test('多日项目的通告单/提案/执行手册均按每个拍摄日生成',async({page})=>{
   await setupV108Project(page);
   const day2='2026-11-25';

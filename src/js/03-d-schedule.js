@@ -548,10 +548,12 @@ function toggleNodeLock(id){updateCur(p=>{const n=p.schedule.find(x=>x.id===id);
 function delNode(id){
   updateCur(p=>{
     const n=p.schedule.find(x=>x.id===id); if(!n) return;
-    const d=n.date||schedDate;
+    const d=n.date||schedDate,pid=p.id;
     p.schedule=p.schedule.filter(x=>x.id!==id);
     applyDay(p,d,null);
     toast('已删除环节「'+summary40(n.title)+'」',6000,{label:'撤销',fn:function(){
+      // 与 delShot 一致：切到别的项目后撤销不得把本节点写进当前项目
+      if(!cur()||cur().id!==pid){toast('请回到原项目后再操作');return;}
       updateCur(pp=>{
         if(pp.schedule.some(x=>x.id===n.id)) return;   // 已恢复过则不重复
         pp.schedule.push(n);

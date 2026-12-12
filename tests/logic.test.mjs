@@ -999,5 +999,40 @@ check('v4 合并提示词含灵感转化与 6–8 条门槛且保留资产包契
 check('应用内嵌提示词真源仍为 v3',
   /generate-shoot-plan-v3\.md/.test(fs.readFileSync(new URL('../scripts/assemble.mjs', import.meta.url), 'utf8')));
 
+/* P0 隐私回归：字段级白名单脱敏必须清空全部自由文本，避免客户隐私随「已脱敏」包外发 */
+vm.runInContext(fn('redactForAgentPack'), ctx);
+const SENSITIVE={
+  id:'p1',name:'张三的婚纱策划',client:'张三 13800138000',studio:'私密工作室',
+  location:'朝阳区XX路88号',lat:'39.9',lng:'116.4',timeZone:'Asia/Shanghai',
+  tagVocab:['张三','门禁1234'],
+  concept:{theme:'婚外关系',model:'李四',style:'私房',audience:'仅本人',usage:'私人',note:'住址朝阳区XX路88号'},
+  mood:[{id:'m1',type:'text',content:'电话13800138000',tag:'张三',tags:['门禁1234'],autoTags:[],fav:false},
+        {id:'m2',type:'image',content:'img-key-1',tag:'',tags:[],autoTags:[],fav:false}],
+  refs:[{id:'r1',key:'img-key-1',name:'张三私密照',tags:['门禁1234'],createdAt:0,fav:false}],
+  scenes:[{id:'sc1',name:'张三家卧室',note:'门禁密码1234',done:false,fav:false}],
+  shots:[{id:'s1',name:'张三特写',date:'2026-12-01',slot:'10:00',duration:10,sceneId:'sc1',
+    refIds:['img-key-1'],position:'平视',light:'窗光',note:'住址XX路88号',done:false,mustShoot:false,
+    skipped:false,deferred:false,ord:0,fav:false}],
+  schedule:[{id:'n1',type:'集合',title:'张三到达',start:'09:30',end:'10:00',note:'电话13800138000',
+    date:'2026-12-01',done:false,fav:false,timeLocked:false,auto:'call'}],
+  items:[{id:'i1',kind:'器材',name:'张三的灯',note:'借用张三',done:false,fav:false}],
+  budget:[{id:'b1',item:'给张三 fees',cat:'杂项',amount:5000,paid:false,fav:false}],
+  notes:[{id:'nt1',kind:'risk',content:'门禁1234',ts:0,fav:false}],
+  todos:[{id:'t1',title:'联系张三',owner:'张三',due:'2026-12-01',done:false,fav:false}]
+};
+vm.runInContext('globalThis.__S = '+JSON.stringify(SENSITIVE)+';',ctx);
+const R=vm.runInContext('redactForAgentPack(__S)',ctx);
+const blob=JSON.stringify(R);
+const leaks=['张三','13800138000','私密工作室','朝阳区XX路88号','婚外关系','李四','门禁1234','张三家卧室','张三特写','住址XX路88号','张三到达','给张三','联系张三'];
+check('P0 脱敏：客户/私人信息未进入已脱敏包',
+  !leaks.some(x=>blob.includes(x)), leaks.filter(x=>blob.includes(x)).join(','));
+check('P0 脱敏：清空清单/概念文案/标签词表',
+  R&&R.budget.length===0&&R.notes.length===0&&R.todos.length===0&&R.items.length===0
+  &&R.concept.theme===''&&R.tagVocab.length===0&&R.name.indexOf('脱敏')>=0);
+check('P0 脱敏：保留结构、排程与图片依赖',
+  R&&R.shots.length===1&&R.shots[0].id==='s1'&&R.shots[0].date==='2026-12-01'&&R.shots[0].slot==='10:00'
+  &&R.shots[0].refIds[0]==='img-key-1'&&R.mood[1].type==='image'&&R.mood[1].content==='img-key-1'
+  &&R.refs[0].key==='img-key-1'&&R.schedule.length===1&&R.schedule[0].type==='集合');
+
 console.log('RESULT pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);

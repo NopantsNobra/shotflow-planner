@@ -11,7 +11,7 @@ Stillmark is a local-first photography planning and shoot-day workbench for inde
 - **Portable**: hand off work with user-selected ZIP asset packs; no cloud sync required.
 - **AI-friendly**: task prompts are there for you to review and copy, and external agents work through public file contracts. The app itself never calls a model automatically.
 
-**v11.1.7** (current) | Released 2026-12-04. Works in desktop, tablet and mobile browsers. See the [changelog](CHANGELOG.md) for every change and the [technical overview](overview.en.md) for current status and acceptance boundaries.
+**v11.1.9** (current) | Released 2026-12-13. Works in desktop, tablet and mobile browsers. See the [changelog](CHANGELOG.md) for every change and the [technical overview](overview.en.md) for current status and acceptance boundaries.
 
 ## Quick start
 

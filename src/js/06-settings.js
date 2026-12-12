@@ -196,8 +196,9 @@ function settingsDataHtml(){
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-backup',['settingsImportFile'])+'>导入备份</button>'
     +'</div>'
     +'<input type="file" id="settingsImportFile" accept=".json,.zip,.stillmark.zip" style="display:none" data-change="import-backup">'
-    +'<label class="row" style="margin-top:10px;align-items:center;gap:8px"><input type="checkbox" id="packSanitize" checked><span>交给外部 Agent 的资产包默认脱敏：去掉客户 / 工作室 / 地点坐标 / 预算 / 备注 / 待办</span></label>'
-    +'<p class="src-note" style="margin-top:8px">该开关只影响「打包项目」「导出收藏」生成的 ZIP，不影响本地项目与完整备份。取消勾选前请确认接收方已获授权。</p>'
+    +'<label class="row" style="margin-top:10px;align-items:center;gap:8px"><input type="checkbox" id="packSanitize" checked><span>交给外部 Agent 的资产包默认脱敏（强烈建议保持开启）</span></label>'
+    +'<p class="src-note" style="margin-top:8px">开启后清空：项目名、客户 / 工作室 / 地点与坐标、预算 / 笔记 / 待办 / 清单，以及分镜 / 场景 / 日程文字、概念文案、素材标签、情绪板文字。仅保留分镜结构、排程时间、机位光线与图片依赖，供 Agent 据此工作。</p>'
+    +'<p class="src-note" style="margin-top:8px">仍会随包外发：分镜数量与日期时长、拍摄时间线、参考图与授权图片本身。图片内容与拍摄日期无法脱敏，交付前请自行确认授权范围。该开关只影响「打包项目」「导出收藏」生成的 ZIP，不影响本地项目与完整备份。取消勾选意味着接收方已获授权查看原文。</p>'
     +'<p class="src-note" style="margin-top:10px">标签词表为项目级数据：在各策划案的「情绪板」页编辑（改词 / 删词入口在标签云上），不设全局词表。</p>'
     +'</div>';
 }
