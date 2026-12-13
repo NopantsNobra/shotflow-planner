@@ -957,14 +957,26 @@ test('v5 项目包追加多个策划案且拒绝歧义类型，保留原项目',
 });
 
 
+// Only synthetic round-trip fixtures need their original text in the ZIP.
+async function disableZipRedactionFromBoard(page){
+  await page.getByRole('button',{name:'⚙ 设置'}).click();
+  const settings=page.locator('#settingsModal');
+  const option=settings.locator('#packSanitize');
+  await expect(option).toBeChecked();
+  await option.uncheck();
+  await settings.getByRole('button',{name:'关闭'}).click();
+  await expect(settings).not.toBeVisible();
+  await expect(option).not.toBeChecked();
+}
+
 test('看板选择两个完整项目打包，保留各自执行状态',async({page})=>{
   await setupV108Project(page);
-  await page.evaluate(()=>{document.getElementById('packSanitize').checked=false;});
   await page.evaluate(()=>{updateCur(p=>p.shots[0].done=true);});
   await page.keyboard.press('Escape');
   await createProject(page,'第二策划');
   await page.keyboard.press('Escape');
   await expect(page.locator('#app [onclick],#app [onchange]')).toHaveCount(0);
+  await disableZipRedactionFromBoard(page);
   await page.getByRole('button',{name:'打包项目'}).click();
   await page.getByRole('button',{name:'选择项目 V108 测试案'}).click();
   await page.getByRole('button',{name:'选择项目 第二策划'}).click();
@@ -982,7 +994,9 @@ test('看板选择两个完整项目打包，保留各自执行状态',async({pa
 
 test('非收藏分镜精确导出并导入新项目，保留原始项目和图片',async({page})=>{
   await setupV108Project(page);
-  await page.evaluate(()=>{document.getElementById('packSanitize').checked=false;});
+  await page.keyboard.press('Escape');
+  await disableZipRedactionFromBoard(page);
+  await page.locator('.pcard',{hasText:'V108 测试案'}).click();
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOck23AwMDAxMDAwMDAAAAPKgE7rCeNpwAAAABJRU5ErkJggg==';
   await page.evaluate(async(image)=>{
     await idb.put('portable-ref',image);
@@ -1013,6 +1027,7 @@ test('非收藏分镜精确导出并导入新项目，保留原始项目和图�
   const entry=pack.entries[0];
   expect(entry.shots.map(s=>s.name)).toEqual(['原始分镜']);
   expect(entry.shots[0].done).toBe(true);
+  expect(entry.shots[0].note).toBe('原备注');
   expect(entry.client).toBeUndefined();
   expect(entry.scenes).toHaveLength(1);
   expect(pack.images['portable-ref']).toBe(image);
@@ -1031,6 +1046,51 @@ test('非收藏分镜精确导出并导入新项目，保留原始项目和图�
   })).toBe(true);
 });
 
+
+test('默认脱敏 ZIP：移除合成私密文字，保留模块数组、排程与引用图片',async({page})=>{
+  await setupV108Project(page);
+  const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOck23AwMDAxMDAwMDAAAAPKgE7rCeNpwAAAABJRU5ErkJggg==';
+  await page.evaluate(async(image)=>{
+    await idb.put('redaction-ref',image);
+    imgCache['redaction-ref']=image;
+    updateCur(p=>{
+      p.client='合成客户名称';
+      p.workspaceMode='custom';
+      p.workspaceCustom=['shots','schedule'];
+      p.refs.push({id:'redaction-meta',key:'redaction-ref',name:'合成参考图名',tags:['合成标签']});
+      p.scenes.push({id:'redaction-scene',name:'合成场景名'});
+      p.schedule.push({id:'redaction-event',title:'合成日程名',date:'2026-11-24',start:'09:00',end:'09:05'});
+      Object.assign(p.shots[0],{note:'合成分镜备注',sceneId:'redaction-scene',refIds:['redaction-ref']});
+    });
+  },image);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#packSanitize')).toHaveCount(0);
+  await page.getByRole('button',{name:'打包项目'}).click();
+  await page.getByRole('button',{name:'选择项目 V108 测试案'}).click();
+  const [download]=await Promise.all([page.waitForEvent('download'),(async()=>{
+    await page.getByRole('button',{name:'导出所选项目'}).click();
+    await expect(page.locator('#toast')).toContainText('[已脱敏]');
+  })()]);
+  const pack=await page.evaluate(async bytes=>{
+    const archive=await openAssetArchive(new Blob([Uint8Array.from(bytes)]),globalThis.zip);
+    const images={};
+    try{
+      await archive.consumeImages(async(keys,blob)=>{const value=await archiveDataURL(blob);keys.forEach(key=>images[key]=value);});
+      return {data:archive.data,images};
+    }finally{await archive.close();}
+  },Array.from(readFileSync(await download.path())));
+  expect(pack.data.kind).toBe('projects');
+  expect(pack.data.entries).toHaveLength(1);
+  const entry=pack.data.entries[0];
+  expect(entry.name).toBe('未命名策划案（已脱敏）');
+  expect(entry.client).toBe('');
+  expect(entry.workspaceCustom).toEqual(['shots','schedule']);
+  expect(entry.shots).toHaveLength(1);
+  expect(entry.shots[0]).toMatchObject({name:'未命名分镜',note:'',date:'2026-11-24',sceneId:'redaction-scene',refIds:['redaction-ref']});
+  expect(entry.scenes.find(x=>x.id==='redaction-scene')).toMatchObject({name:'未命名场景',note:''});
+  expect(entry.schedule.find(x=>x.id==='redaction-event')).toMatchObject({title:'未命名日程',start:'09:00',end:'09:05'});
+  expect(pack.images['redaction-ref']).toBe(image);
+});
 
 test('公开 Agent ZIP 示例经生产导入器校验图片并刷新持久化',async({page})=>{
   await openFreshApp(page);
@@ -1127,8 +1187,8 @@ test('ZIP 导入确认前不写入，取消暂存时项目及图片均不改变'
 
 
 test('ZIP 直接保存：特性检测、分块写出、取消选择与写入失败不降级下载',async({page})=>{
-  await page.goto('/shotflow.html');await expect(page.locator('#app')).toBeVisible();
-  await page.evaluate(()=>{document.getElementById('packSanitize').checked=false;});
+  await openFreshApp(page);
+  await disableZipRedactionFromBoard(page);
   const result=await page.evaluate(async()=>{
     const original=globalThis.showSaveFilePicker,parts=[];let closed=0,aborts=0,picks=0,downloads=0,writeCount=0;
     const download=downloadBlob;downloadBlob=()=>{downloads++;};

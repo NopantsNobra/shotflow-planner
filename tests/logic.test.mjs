@@ -1002,7 +1002,7 @@ check('应用内嵌提示词真源仍为 v3',
 /* P0 隐私回归：字段级白名单脱敏必须清空全部自由文本，避免客户隐私随「已脱敏」包外发 */
 vm.runInContext(fn('redactForAgentPack'), ctx);
 const SENSITIVE={
-  id:'p1',name:'张三的婚纱策划',client:'张三 13800138000',studio:'私密工作室',
+  id:'p1',name:'张三的婚纱策划',status:'策划中',workspaceCustom:['shots','schedule','proposal'],client:'张三 13800138000',studio:'私密工作室',
   location:'朝阳区XX路88号',lat:'39.9',lng:'116.4',timeZone:'Asia/Shanghai',
   tagVocab:['张三','门禁1234'],
   concept:{theme:'婚外关系',model:'李四',style:'私房',audience:'仅本人',usage:'私人',note:'住址朝阳区XX路88号'},
@@ -1022,7 +1022,10 @@ const SENSITIVE={
 };
 vm.runInContext('globalThis.__S = '+JSON.stringify(SENSITIVE)+';',ctx);
 const R=vm.runInContext('redactForAgentPack(__S)',ctx);
-check('脱敏后的工作区配置符合数组契约', Array.isArray(R.workspaceCustom));
+check('脱敏后的工作区配置符合数组契约', JSON.stringify(R.workspaceCustom)===JSON.stringify(['shots','schedule']));
+let redactedShapeError='';
+try{ctx.validatePortableShape(R,ctx.portablePackSchema().properties.entries.items,'entry');}catch(e){redactedShapeError=e.message;}
+check('脱敏后的项目符合资产包字段契约', !redactedShapeError, redactedShapeError);
 const blob=JSON.stringify(R);
 const leaks=['张三','13800138000','私密工作室','朝阳区XX路88号','婚外关系','李四','门禁1234','张三家卧室','张三特写','住址XX路88号','张三到达','给张三','联系张三'];
 check('P0 脱敏：客户/私人信息未进入已脱敏包',

@@ -692,7 +692,7 @@ function redactForAgentPack(p){
     shootDates:(Array.isArray(p.shootDates)?p.shootDates:[]).map(s),
     dayInit:(Array.isArray(p.dayInit)?p.dayInit:[]).map(s),
     timeZone:s(p.timeZone),workspaceMode:s(p.workspaceMode)||'professional',
-    workspaceCustom:(Array.isArray(p.workspaceCustom)?p.workspaceCustom:[]).filter(x=>['concept','mood','shots','schedule','stuff','budget','notes','proposal','callsheet','manual','shootday'].includes(x)),
+    workspaceCustom:(Array.isArray(p.workspaceCustom)?p.workspaceCustom:[]).filter(x=>['concept','mood','shots','schedule','stuff','budget','notes'].includes(x)),
     demo:p.demo===true,assetPack:p.assetPack===true,
     createdAt:(+p.createdAt>0)?+p.createdAt:0,updatedAt:(+p.updatedAt>0)?+p.updatedAt:0};
   // 身份与位置：全部清空（含项目名——它可能就是客户名）
@@ -705,16 +705,16 @@ function redactForAgentPack(p){
   // 参考图：保留 key（图片依赖），名称与标签清空
   r.refs=objs(p.refs).map(x=>({id:s(x.id),key:s(x.key),name:'',tags:[],
     createdAt:(+x.createdAt>0)?+x.createdAt:0,fav:x.fav===true}));
-  // 场景：保留 id 与状态，名称/备注清空
-  r.scenes=objs(p.scenes).map(x=>({id:s(x.id),name:'',note:'',done:x.done===true,fav:x.fav===true}));
-  // 分镜：保留排程结构与图片依赖，名称/备注清空
-  r.shots=objs(p.shots).map(x=>({id:s(x.id),name:'',date:s(x.date),slot:s(x.slot),
+  // 场景：保留 id 与状态；协议必填名称用固定占位，备注清空
+  r.scenes=objs(p.scenes).map(x=>({id:s(x.id),name:'未命名场景',note:'',done:x.done===true,fav:x.fav===true}));
+  // 分镜：保留排程结构与图片依赖，名称占位、备注清空
+  r.shots=objs(p.shots).map(x=>({id:s(x.id),name:'未命名分镜',date:s(x.date),slot:s(x.slot),
     duration:(+x.duration>0)?Math.max(5,Math.min(1440,Math.round(+x.duration))):10,
     sceneId:s(x.sceneId),refIds:(Array.isArray(x.refIds)?x.refIds:[]).map(s).filter(Boolean).slice(0,3),
     position:s(x.position),light:s(x.light),note:'',done:x.done===true,mustShoot:x.mustShoot===true,
     skipped:x.skipped===true,deferred:x.deferred===true,ord:(+x.ord>0)?Math.round(+x.ord):0,fav:x.fav===true}));
-  // 日程：保留时间结构，标题/备注清空
-  r.schedule=objs(p.schedule).map(x=>({id:s(x.id),type:s(x.type),title:'',start:s(x.start),end:s(x.end),
+  // 日程：保留时间结构，标题占位、备注清空
+  r.schedule=objs(p.schedule).map(x=>({id:s(x.id),type:s(x.type),title:'未命名日程',start:s(x.start),end:s(x.end),
     note:'',date:s(x.date),done:x.done===true,fav:x.fav===true,timeLocked:x.timeLocked===true,
     auto:(x.auto==='call'||x.auto==='wrap')?x.auto:null}));
   // 清单/预算/笔记/待办：整块丢弃（名称、金额、内容都可能含客户信息）
