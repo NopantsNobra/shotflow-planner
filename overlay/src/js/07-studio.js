@@ -1,6 +1,6 @@
 /* 创作首页与自由分镜：沿用原始项目、图片及备份模型。 */
 const STUDIO_BOX = 'stillmarkInboxV1';
-function studioProject(name, id = uid()) {
+function studioProject(name, id = uid(), container = loadP()) {
   const p = migrate({
     id,
     v3: 1,
@@ -15,7 +15,7 @@ function studioProject(name, id = uid()) {
     createdAt: Date.now(),
     updatedAt: Date.now()
   });
-  loadP().push(p);
+  container.push(p);
   return p;
 }
 function studioShot(name, key) {
@@ -154,6 +154,14 @@ function studioHome(target = null) {
   };
   el.querySelector('#libraryBackup').onclick = exportJSON;
   el.querySelector('#libraryRestore').onchange = importJSON;
+  el.querySelector('#openGather').onclick = () => gatherDialog();
+  if (items.length) {
+    const b = document.createElement('button');
+    b.textContent = '翻翻灵感';
+    b.id = 'shuffleIdeas';
+    el.querySelector('#blank').before(b);
+    b.onclick = () => rediscover(items);
+  }
   studioBind(el, 'idea', null);
   el.querySelectorAll('.pick').forEach(
     (b, i) =>
@@ -215,7 +223,10 @@ function studioNew(shots) {
 }
 function studioMake(name, shots) {
   const p = studioProject(name);
-  shots.forEach((s) => studioAppend(p, s.name, s.refIds[0], libraryTags(s.studioTags)));
+  shots.forEach((s) => {
+    studioAppend(p, s.name, s.refIds[0], libraryTags(s.studioTags));
+    p.shots.at(-1).note = s.note || '';
+  });
   studioSave(p);
   studioSeries(p);
   window.scrollTo(0, 0);
@@ -234,7 +245,7 @@ function studioAppend(p, name, key, tags = []) {
 function studioCompose(id) {
   return `<div class="compose"><input id="${id}" maxlength="200" placeholder="${id === 'idea' ? '写一句、粘贴图片，或加 #标签' : '下一镜想拍什么？'}"><input type="file" multiple accept="image/*" id="studioFiles" hidden><button class="photo">＋ 图片</button><button class="btn btn-primary jot">${id === 'idea' ? '记下' : '添加'}</button></div>`;
 }
-async function studioImage(file) {
+async function studioImage(file, preview = false) {
   const img = await createImageBitmap(file);
   const c = document.createElement('canvas'),
     scale = Math.min(1, 1280 / Math.max(img.width, img.height));
@@ -242,6 +253,7 @@ async function studioImage(file) {
   c.height = Math.max(1, Math.round(img.height * scale));
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   img.close();
+  if (preview) return c.toDataURL('image/jpeg', 0.84);
   const k = uid();
   await idb.put(k, c.toDataURL('image/jpeg', 0.84));
   return k;
@@ -297,7 +309,9 @@ function studioBind(el, id, owner) {
   el.ondragover = (e) => e.preventDefault();
   el.ondrop = (e) => {
     e.preventDefault();
-    if (e.dataTransfer.files.length) add([...e.dataTransfer.files]);
+    if (!owner && [...e.dataTransfer.files].some((x) => !x.type.startsWith('image/')))
+      gatherDialog([...e.dataTransfer.files]);
+    else if (e.dataTransfer.files.length) add([...e.dataTransfer.files]);
   };
   el.onpaste = (e) => {
     if (e.clipboardData.files.length) {
@@ -309,7 +323,7 @@ function studioBind(el, id, owner) {
 }
 function studioEdit(p, s) {
   const d = stDialog(
-    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}">${p.id === STUDIO_BOX ? `<label>标签 · 逗号分隔<input id="tagEdit" value="${esc(libraryTags(s.studioTags).join('，'))}" placeholder="例如 街头，光影"></label>` : ''}<input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
+    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}">${p.id === STUDIO_BOX ? `<label>标签 · 逗号分隔<input id="tagEdit" value="${esc(libraryTags(s.studioTags).join('，'))}" placeholder="例如 街头，光影"></label>` : ''}<textarea id="ideaExtra" maxlength="1000" placeholder="拍摄备注（选填）">${esc(s.note)}</textarea><input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
   );
   hydrateStudio(d);
   const redraw = () => {
@@ -341,6 +355,7 @@ function studioEdit(p, s) {
         s.refIds = [key, ...s.refIds.slice(1)];
       }
       if (p.id === STUDIO_BOX) s.studioTags = libraryTags(parseTagsInput(d.querySelector('#tagEdit').value));
+      s.note = d.querySelector('#ideaExtra').value;
       s.name = name;
       redraw();
     } catch {
@@ -446,7 +461,7 @@ function libraryTags(tags) {
   ).slice(0, 20);
 }
 function libraryStorage() {
-  return `<div class="shelf"><small id="stored" role="status"></small><button id="libraryBackup">导出备份</button><label>导入<input type="file" id="libraryRestore" hidden accept=".json,.zip"></label></div><details class="where"><summary>存在哪里？</summary>当前浏览器的本机数据库，不自动同步。图片存为最长边 1280 像素的参考图，不替代原片。换设备、换文件或清理浏览器前，请先导出备份。整库恢复会覆盖灵感和项目；单项目导入则追加。</details>`;
+  return `<div class="shelf"><small id="stored" role="status"></small><button id="libraryBackup">导出备份</button><button id="openGather">导入</button><input type="file" id="libraryRestore" hidden accept=".json,.zip"></div><details class="where"><summary>存在哪里？</summary>当前浏览器的本机数据库，不自动同步。图片存为最长边 1280 像素的参考图，不替代原片。换设备、换文件或清理浏览器前，请先导出备份。整库恢复会覆盖灵感和项目；单项目导入则追加。</details>`;
 }
 function libraryStatus(msg) {
   const el = document.getElementById('stored');
@@ -572,6 +587,7 @@ function librarySend(items, projects, target) {
       } else {
         studioAppend(p, s.name, key, tags);
         const last = p.shots.at(-1);
+        last.note = s.note || '';
         last.ord = ++ord;
         last.date = date || '';
       }
