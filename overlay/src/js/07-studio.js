@@ -371,6 +371,7 @@ function studioSeries(p) {
   );
   hydrateStudio(el);
   studioBind(el, 'frame', p);
+  if(p.shots.length)el.querySelector('h2').append(takeButton(p));
   el.querySelector('#sthome').onclick = () => {
     studioHome();
     window.scrollTo(0, 0);

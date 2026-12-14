@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-iXsrnbA3CtZIC8DHkbMEzmyw6rQlU4cUDwEYI4qVXxY='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oJKBeiGyWaAoUqgzRpltYTHM0XXCwDiR13pU83eg3ew='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -548,6 +548,8 @@ svg{display:inline-block;vertical-align:middle}
 .studio .shelf{gap:9px}.studio .bar span{white-space:nowrap}.studio .bar{justify-content:space-around}.studio .bar[hidden]{display:none}.studio #send{color:#fff}.studio .stnav button{font-size:14px}.studio .stnav{gap:6px}.studio .stnav b{flex-shrink:0}.studio #origin{color:var(--accent-ink)}@media(max-width:550px){.studio .bar span{flex-basis:100%;text-align:center}.studio .bar button{padding:6px 9px}.studio .stnav button{font-size:13px}.stDialog input,.stDialog select{min-width:0}}
 
 .stDialog.gather{width:min(94vw,530px);max-height:93dvh;overflow:auto}.gather h2{margin:8px 0}.gather .btn,.gather button{cursor:pointer;min-height:44px}.gather label.btn{display:flex;justify-content:center}.gather button:not(.btn){font-size:14px;color:var(--accent-ink)}.gather hr{margin:12px 0;border:none;border-top:1px solid var(--line)}.gather small{display:block;color:var(--ink2);font-size:12px}.gather p{margin:6px 0 12px}.gatherList{overflow:auto;max-height:38dvh;margin:12px 0;border-block:1px solid var(--line)}.gatherList label{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere;cursor:pointer;min-height:54px;padding:7px 0}.gatherList label+label{border-top:1px solid var(--line)}.gatherList input{width:19px;height:19px;flex:none;accent-color:var(--accent)}.gather .gatherList img{width:66px;height:62px;object-fit:cover}.gather [role=alert]{color:var(--red);overflow-wrap:anywhere}.gather .strow{gap:6px}.gather .strow .btn{font-size:14px;padding:9px 12px}.studio #shuffleIdeas{margin-left:auto;color:var(--accent-ink)}.gather button:disabled{opacity:.5}.studio #openGather{font-weight:600}.studio .strow:has(#shuffleIdeas){flex-wrap:wrap}
+
+.stDialog.contrastDialog{width:min(94vw,830px);max-height:94dvh;overflow:auto}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;overflow-wrap:anywhere}.compare small{display:block;margin:6px 0;color:var(--ink2)}.compare strong{display:block;margin-top:18px;font-size:20px;font-family:var(--serif)}.compare .btn{cursor:pointer;font-size:14px;padding:8px}.contrastDialog textarea{height:74px}.contrastDialog #takeTip{font-size:12px}.contrastDialog button{min-width:44px}.studio h2 .btn{float:right;margin-top:-8px}.compare img{display:block;background:var(--surface-2);height:30dvh}.contrastDialog #writeTake{width:100%}
 </style>
 </head>
 <body>
@@ -2793,7 +2795,7 @@ function renderProject(){
   document.getElementById('app').innerHTML=h;
   if(!p.demo&&!p.assetPack&&p.status!=='已归档'){
     const pick=document.createElement('button');pick.className='btn btn-ghost btn-sm';pick.textContent='从灵感簿选';pick.onclick=()=>libraryFrom(p);
-    document.querySelector('#app .pactions').prepend(pick);
+    document.querySelector('#app .pactions').prepend(pick,takeButton(p));
   }
   ({concept:renderConcept,mood:renderMood,shots:renderShots,schedule:renderSchedule,stuff:renderStuff,budget:renderBudget,notes:renderNotes})[view.tab](p);
 }
@@ -4861,13 +4863,17 @@ async function openAssetArchive(blob,codec,options={}){
     const manifestEntry=entries.get('manifest.json');
     if(!manifestEntry)throw Error('资产包清单缺失');
     const decode=new TextDecoder('utf-8',{fatal:true});
-    const manifest=JSON.parse(decode.decode(await readArchiveEntry(manifestEntry,manifestEntry.uncompressedSize,options)));
+    let manifest=JSON.parse(decode.decode(await readArchiveEntry(manifestEntry,manifestEntry.uncompressedSize,options)));
+    const early=manifest?.manifestVersion===1&&Object.keys(manifest).every(k=>['manifestVersion','kind','data','images'].includes(k))&&manifest.images&&typeof manifest.images==='object'&&!Object.keys(manifest.images).length;
+    if(early)manifest={format:'stillmark.asset-pack',containerVersion:1,dataVersion:1,kind:manifest.kind,exportedAt:new Date().toISOString(),data:manifest.data,images:[]};
     const checked=validateArchiveManifest(manifest,limits);
     if(checked.files.size+1!==entries.size)throw Error('资产包归档目录与清单不一致');
     for(const [path,descriptor] of checked.files)if(!entries.has(path)||entries.get(path).uncompressedSize!==descriptor.bytes)throw Error('资产包清单文件缺失或大小不一致');
     const dataBytes=await readArchiveEntry(entries.get('data.json'),manifest.data.bytes,options);
     if(await archiveSha256(dataBytes)!==manifest.data.sha256)throw Error('资产包业务数据摘要不一致');
-    const data=JSON.parse(decode.decode(dataBytes)),stats=validateArchiveData(data,manifest,limits);
+    const data=JSON.parse(decode.decode(dataBytes));
+    if(early)upgradeEarlyEntries(data);
+    const stats=validateArchiveData(data,manifest,limits);
     const groups=new Map();
     for(const im of manifest.images){
       if(!groups.has(im.path))groups.set(im.path,[]);
@@ -4892,6 +4898,18 @@ async function openAssetArchive(blob,codec,options={}){
     // Do not expose mutable objects used by the validation/consumption closure.
     return {manifest:JSON.parse(JSON.stringify(manifest)),data:JSON.parse(JSON.stringify(data)),stats:{...stats,uniqueImages:groups.size,archiveBytes:blob.size},consumeImages,close};
   }catch(error){await close();throw error;}
+}
+
+// Translate only the pre-release no-image dialect. Input bytes have already passed the checksum.
+function upgradeEarlyEntries(data){
+ function rename(obj,from,to){if(!Object.hasOwn(obj,from))return;if(Object.hasOwn(obj,to)&&obj[to]!==obj[from])throw Error('旧版字段冲突：'+to);obj[to]=obj[from];delete obj[from]}
+ for(const p of data.entries){
+  rename(p,'title','name');rename(p,'timezone','timeZone');
+  for(const [from,to] of [['subtitle','theme'],['notes','note']]){
+   if(typeof p[from]!=='string')continue;p.concept??={};if(Object.hasOwn(p.concept,to))throw Error('旧版概念字段冲突：'+to);p.concept[to]=p[from];delete p[from];
+  }
+  for(const row of [...(p.scenes||[]),...(p.shots||[])]){rename(row,'title','name');rename(row,'notes','note')}
+ }
 }
 /* UI adapter for the binary archive. Existing JSON backup/restore remains readable. */
 let archiveOperation=null;
@@ -5440,13 +5458,13 @@ async function exportSelectedAssets(){
 async function exportJSON(){
   const projects=JSON.parse(JSON.stringify(loadP()));
   try{
-    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects)};
+    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects),studioComparisons:await takeBackup(projects)};
     downloadData(data,'瞬刻摄影工作台备份_'+todayStr()+'.json'); toast('完整备份已导出');
   }catch(e){ toast('备份未完成：'+String(e.message||e)+'，请勿清空原数据',6000); }
 }
 async function exportProject(pid){
   const original=loadP().find(x=>x.id===pid); if(!original) return;
-  const p=JSON.parse(JSON.stringify(original));
+  const p=JSON.parse(JSON.stringify(original));delete p.studioTakes;
   try{
     downloadData({app:'stillmark',version:4,type:'project',exportedAt:new Date().toISOString(),project:p,images:await imagesFor([p])},
       '策划案_'+safeFilename(p.name)+'_'+todayStr()+'.json');
@@ -5534,6 +5552,7 @@ async function applyImport(){
     if(single) imported[0].name+='（导入）';
     if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
     const images=remapBackupImages(imported,d.images,uid);
+    if(mode==='restore')restoreTakes(d.studioComparisons,imported,images);
     if(app) app.inert=true;
     if(persistTimer||pendingPersist) await flushPersist(); else await persistChain;
     if(persistConflict||persistFailed) throw new Error('现有数据尚未保存');
@@ -7042,6 +7061,7 @@ function studioSeries(p) {
   );
   hydrateStudio(el);
   studioBind(el, 'frame', p);
+  if(p.shots.length)el.querySelector('h2').append(takeButton(p));
   el.querySelector('#sthome').onclick = () => {
     studioHome();
     window.scrollTo(0, 0);
@@ -7582,6 +7602,137 @@ function rediscover(items) {
     };
   }
   show();
+}
+// Only the local full backup includes the private contact sheet.
+async function takeBackup(projects) {
+  const rows = [];
+  for (const [i, p] of projects.entries())
+    for (const [j, s] of (p.shots || []).entries()) {
+      const take = p.studioTakes?.[s.id];
+      if (!take?.key && !take?.note) continue;
+      const photo = take.key ? await idb.get(take.key) : '';
+      if (take.key && !photo) throw Error('成片缺失，备份中止');
+      rows.push({ i, j, photo, note: take.note });
+    }
+  return rows;
+}
+function restoreTakes(rows, projects, images) {
+  if (!Array.isArray(rows)) return;
+  for (const { i, j, photo, note } of rows) {
+    const p = projects[i],
+      s = p?.shots?.[j];
+    if (!Number.isInteger(i) || !Number.isInteger(j) || !s || (photo && !validBackupImage(photo)))
+      throw Error('成片对照数据无效');
+    const key = photo ? 'take-' + uid() : '';
+    if (photo) images[key] = photo;
+    p.studioTakes ??= {};
+    p.studioTakes[s.id] = { key, note: String(note || '').slice(0, 300) };
+  }
+}
+function takeButton(p) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-ghost btn-sm';
+  b.textContent = '成片对照';
+  b.onclick = () => compareTake(p);
+  return b;
+}
+function compareTake(p) {
+  if (!p.shots.length) {
+    toast('先添加分镜');
+    return;
+  }
+  const d = stDialog(
+    `<div class="strow"><h2>成片对照</h2><button id="endTake">关闭</button></div><select aria-label="选择分镜">${p.shots.map((s, i) => `<option value="${i}">${i + 1} · ${esc(s.name)}</option>`).join('')}</select><div id="takeBody"></div>`
+  );
+  d.classList.add('contrastDialog');
+  const picker = d.querySelector('select'),
+    body = d.querySelector('#takeBody');
+  let index = 0,
+    dirty = false,
+    busy = false;
+  function leave() {
+    return !busy && (!dirty || confirm('放弃未保存的对照修改？'));
+  }
+  d.oncancel = (e) => {
+    if (!leave()) e.preventDefault();
+  };
+  d.querySelector('#endTake').onclick = () => {
+    if (leave()) d.close();
+  };
+  picker.onchange = () => {
+    if (!leave()) {
+      picker.value = String(index);
+      return;
+    }
+    index = Number(picker.value);
+    draw();
+  };
+  function draw() {
+    dirty = false;
+    const s = p.shots[index],
+      take = p.studioTakes?.[s.id] || {};
+    let key = take.key || '',
+      photo = '';
+    body.innerHTML = `<div class="compare"><div><small>最初的想法</small>${studioPic(s.refIds[0]) || `<strong>${esc(s.name)}</strong>`}<p>${esc(s.note || [s.position, s.light].filter(Boolean).join(' · '))}</p></div><div><small>我的实拍</small><div id="resultPhoto">${studioPic(key) || '<p>还没有成片</p>'}</div><label class="btn btn-ghost">选一张照片<input id="takePhoto" hidden type="file" accept="image/*"></label><button id="dropTake" ${key ? '' : 'hidden'}>移除</button></div></div><textarea id="takeNote" maxlength="300" placeholder="跟设想哪里不一样？（选填）">${esc(take.note)}</textarea><p id="takeTip">只存缩略图和短评，随整库备份保存，不进入客户文档或项目包。</p><button class="btn btn-primary" id="writeTake">保存对照</button>`;
+    hydrateStudio(body);
+    const result = body.querySelector('#resultPhoto'),
+      save = body.querySelector('#writeTake'),
+      input = body.querySelector('#takePhoto'),
+      remove = body.querySelector('#dropTake'),
+      note = body.querySelector('#takeNote'),
+      tip = body.querySelector('#takeTip');
+    const lock = (x) => {
+      busy = x;
+      picker.disabled = save.disabled = remove.disabled = input.disabled = note.disabled = x;
+    };
+    note.oninput = () => (dirty = true);
+    input.onchange = async () => {
+      const f = input.files[0];
+      if (!f) return;
+      lock(true);
+      try {
+        photo = await studioImage(f, true);
+        const img = new Image();
+        img.src = photo;
+        img.alt = '成片预览';
+        result.replaceChildren(img);
+        remove.hidden = false;
+        dirty = true;
+      } catch {
+        tip.textContent = '无法读取，请换一张图片';
+      } finally {
+        lock(false);
+        input.value = '';
+      }
+    };
+    remove.onclick = () => {
+      photo = key = '';
+      dirty = true;
+      result.textContent = '还没有成片';
+      remove.hidden = true;
+    };
+    save.onclick = async () => {
+      lock(true);
+      try {
+        if (!loadP().includes(p) || !idb.ready() || persistConflict) throw Error();
+        if (photo) {
+          key = 'take-' + uid();
+          await idb.put(key, photo);
+        }
+        p.studioTakes ??= {};
+        p.studioTakes[s.id] = { key, note: note.value.trim() };
+        if (!(await studioSave(p))) throw Error();
+        dirty = false;
+        d.close();
+        toast('已保存对照');
+      } catch {
+        tip.textContent = '保存未确认，请检查本机空间并备份';
+      } finally {
+        lock(false);
+      }
+    };
+  }
+  draw();
 }
 </script>
 

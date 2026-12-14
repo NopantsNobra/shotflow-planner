@@ -248,13 +248,13 @@ async function exportSelectedAssets(){
 async function exportJSON(){
   const projects=JSON.parse(JSON.stringify(loadP()));
   try{
-    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects)};
+    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects),studioComparisons:await takeBackup(projects)};
     downloadData(data,'瞬刻摄影工作台备份_'+todayStr()+'.json'); toast('完整备份已导出');
   }catch(e){ toast('备份未完成：'+String(e.message||e)+'，请勿清空原数据',6000); }
 }
 async function exportProject(pid){
   const original=loadP().find(x=>x.id===pid); if(!original) return;
-  const p=JSON.parse(JSON.stringify(original));
+  const p=JSON.parse(JSON.stringify(original));delete p.studioTakes;
   try{
     downloadData({app:'stillmark',version:4,type:'project',exportedAt:new Date().toISOString(),project:p,images:await imagesFor([p])},
       '策划案_'+safeFilename(p.name)+'_'+todayStr()+'.json');
@@ -342,6 +342,7 @@ async function applyImport(){
     if(single) imported[0].name+='（导入）';
     if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
     const images=remapBackupImages(imported,d.images,uid);
+    if(mode==='restore')restoreTakes(d.studioComparisons,imported,images);
     if(app) app.inert=true;
     if(persistTimer||pendingPersist) await flushPersist(); else await persistChain;
     if(persistConflict||persistFailed) throw new Error('现有数据尚未保存');
