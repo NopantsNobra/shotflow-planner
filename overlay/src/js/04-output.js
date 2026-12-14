@@ -315,7 +315,7 @@ async function importJSON(e){
     } else if(mode==='single'){
       askConfirm('导入为新的策划案？','将新增 1 个策划案「'+(list[0].name||'未命名')+'」，不会覆盖现有数据。',applyImport);
     } else {
-      askConfirm('导入将覆盖全部数据？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
+      askConfirm('恢复将覆盖当前灵感簿和全部项目？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
     }
   };
   rd.readAsText(f); e.target.value='';
@@ -332,6 +332,13 @@ async function applyImport(){
     const imported=raw.map(p=>sanitizeProject(p));
     if(imported.some(p=>!p)) throw new Error('文件中有非法项目');
     imported.forEach(p=>{migrate(p);p.v3=1;if(assets){p.assetPack=true;p.demo=false;}});
+    if(mode==='restore'){
+      const inbox=raw.findIndex(x=>x.id===STUDIO_BOX);
+      if(inbox>=0){
+        const box=imported[inbox];box.id=STUDIO_BOX;box.demo=false;box.assetPack=false;
+        box.shots.forEach((s,i)=>{const old=raw[inbox].shots[i];s.studioTags=libraryTags(old?.studioTags);});
+      }
+    }
     if(single) imported[0].name+='（导入）';
     if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
     const images=remapBackupImages(imported,d.images,uid);
@@ -348,6 +355,7 @@ async function applyImport(){
     if(generation!==persistGeneration){markPersistConflict();return;}
     projectsCache=arr; pendingPersist=false; persistFailed=false; notifyProjectChange();
     if(assets){view=freshView({mode:'favorites'});renderFavorites();toast('已导入 '+imported.length+' 组素材');}
+    else if(mode==='restore'){studioHome();toast('已恢复备份 · '+(studioBox()?.shots.length||0)+' 条灵感');}
     else {view=freshView();renderBoard();toast('导入成功，共 '+arr.filter(p=>!p.assetPack).length+' 个策划案');}
   }catch(err){ toast('导入失败：'+String(err.message||err)+'，原项目未被覆盖',6000); }
   finally{ if(locked) persistClearing=false; if(app) app.inert=false; }
@@ -801,4 +809,3 @@ document.addEventListener('keydown',e=>{
      用 view=freshView() 而非只改 mode，顺带清空筛选/草稿/焦点态，避免下次进项目残留。 */
   if(typeof view!=='undefined'&&view.mode!=='board'){ view=freshView(); renderBoard(); }
 });
-

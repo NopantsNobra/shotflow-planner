@@ -37,7 +37,11 @@ function studioShot(name, key) {
 function studioSave(p) {
   p.updatedAt = Math.max(Date.now(), (Number(p.updatedAt) || 0) + 1);
   saveP(loadP());
-  return flushPersist();
+  libraryStatus('正在保存…');
+  return flushPersist().then((ok) => {
+    libraryStatus();
+    return ok && !persistConflict && !persistFailed;
+  });
 }
 // Keep a tab-scoped intent until the photo mark commits. Never replay across project revisions.
 const frameJournal = 'stillmark.studio.lastFrame.v1';
@@ -107,7 +111,8 @@ function stDialog(html) {
   d.showModal();
   return d;
 }
-function studioHome() {
+function studioHome(target = null) {
+  if (!loadP().includes(target)) target = null;
   view = freshView();
   const box = studioBox(),
     items = box?.shots || [],
@@ -116,15 +121,39 @@ function studioHome() {
     .filter((p) => !p.demo && !p.assetPack && p.id !== STUDIO_BOX && p.status !== '已归档')
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const el =
-    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b><button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
- ${items.length ? `<p class="muted" style="margin-bottom:14px">点选画面，按选择顺序组成随拍。</p><section class="stgrid">${items.map((s, i) => `<div><button class="pick" aria-pressed="false">${studioPic(s.refIds[0])}<span>${esc(s.name)}</span></button><button class="stedit" data-i="${i}">编辑</button></div>`).join('')}</section>` : projects.length ? '' : `<section class="sample"><img src="${studioPhoto}" alt="蓝紫色霓虹灯下的空街"><div><small>拍摄练习 / 夜色</small><h2>等一个人走进光里</h2><p>先留一张空街。固定机位，再等一个路人走进霓虹的倒影。</p><button id="tryIt" class="btn btn-ghost">试拍这组</button><small>示例照片 · Unsplash</small></div></section>`}
- ${projects.length ? `<h2>继续创作</h2><section class="stgrid">${projects.map((p) => `<button class="stproject">${studioPic(p.shots.find((s) => s.refIds.length)?.refIds[0] || p.refs?.[0]?.key)}<strong>${esc(p.name)}</strong><small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍 ${esc(p.shootDate || '自由拍摄')}</small></button>`).join('')}</section>` : ''}
- <div class="bar" hidden><span></span><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
+    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b>${projects.length ? '<button id="resumeStudio">继续创作 ›</button>' : ''}<button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}${libraryStorage()}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
+ ${
+   items.length
+     ? `${libraryFilters(items)}<section class="stgrid">${items
+         .map(
+           (s, i) =>
+             `<div><button class="pick" aria-pressed="false">${studioPic(s.refIds[0])}<span>${esc(s.name)}</span><small>${
+               libraryTags(s.studioTags)
+                 .map((t) => '#' + esc(t))
+                 .join(' ') || '未分类'
+             }</small></button><button class="stedit" data-i="${i}">编辑</button></div>`
+         )
+         .join('')}</section>`
+     : projects.length
+       ? ''
+       : `<section class="sample"><img src="${studioPhoto}" alt="蓝紫色霓虹灯下的空街"><div><small>拍摄练习 / 夜色</small><h2>等一个人走进光里</h2><p>先留一张空街。固定机位，再等一个路人走进霓虹的倒影。</p><button id="tryIt" class="btn btn-ghost">试拍这组</button><small>示例照片 · Unsplash</small></div></section>`
+ }
+ ${projects.length ? `<h2 id="recentWork" tabindex="-1">继续创作</h2><section class="stgrid">${projects.map((p) => `<button class="stproject">${studioPic(p.shots.find((s) => s.refIds.length)?.refIds[0] || p.refs?.[0]?.key)}<strong>${esc(p.name)}</strong><small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍 ${esc(p.shootDate || '自由拍摄')}</small></button>`).join('')}</section>` : ''}
+ <div class="bar" hidden><span></span><button id="tagMany">打标签</button><button id="send">加入项目</button><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
   hydrateStudio(el);
+  const resume = el.querySelector('#resumeStudio');
+  if (resume)
+    resume.onclick = () => {
+      const h = el.querySelector('#recentWork');
+      h.focus();
+      window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 18);
+    };
   el.querySelector('#manage').onclick = () => {
     view = freshView();
     renderBoard();
   };
+  el.querySelector('#libraryBackup').onclick = exportJSON;
+  el.querySelector('#libraryRestore').onchange = importJSON;
   studioBind(el, 'idea', null);
   el.querySelectorAll('.pick').forEach(
     (b, i) =>
@@ -148,6 +177,16 @@ function studioHome() {
   );
   el.querySelector('#blank').onclick = () => studioNew([]);
   el.querySelector('#combine').onclick = () => studioNew([...chosen]);
+  libraryWire(el, box, items, chosen);
+  if (target) {
+    const back = document.createElement('button');
+    back.id = 'origin';
+    back.textContent = '‹ 返回 ' + target.name;
+    back.onclick = () => openProject(target.id);
+    el.querySelector('.stnav').after(back);
+  }
+  el.querySelector('#send').hidden = !projects.length;
+  el.querySelector('#send').onclick = () => librarySend([...chosen], projects, target);
   const trial = el.querySelector('#tryIt');
   if (trial)
     trial.onclick = async () => {
@@ -176,15 +215,16 @@ function studioNew(shots) {
 }
 function studioMake(name, shots) {
   const p = studioProject(name);
-  shots.forEach((s) => studioAppend(p, s.name, s.refIds[0]));
+  shots.forEach((s) => studioAppend(p, s.name, s.refIds[0], libraryTags(s.studioTags)));
   studioSave(p);
   studioSeries(p);
   window.scrollTo(0, 0);
 }
-function studioAppend(p, name, key) {
+function studioAppend(p, name, key, tags = []) {
   const s = studioShot(name, key);
+  if (p.id === STUDIO_BOX) s.studioTags = tags;
   if (key && !p.refs.some((r) => r.key === key))
-    p.refs.push({ id: uid(), key, name, tags: [], createdAt: Date.now(), fav: false });
+    p.refs.push({ id: uid(), key, name, tags, createdAt: Date.now(), fav: false });
   if (p.id === STUDIO_BOX) p.shots.unshift(s);
   else {
     s.ord = p.shots.length;
@@ -192,7 +232,7 @@ function studioAppend(p, name, key) {
   }
 }
 function studioCompose(id) {
-  return `<div class="compose"><input id="${id}" maxlength="200" placeholder="${id === 'idea' ? '一句话，或粘贴参考图…' : '下一镜想拍什么？'}"><input type="file" multiple accept="image/*" id="studioFiles" hidden><button class="photo">＋ 图片</button><button class="btn btn-primary jot">${id === 'idea' ? '记下' : '添加'}</button></div>`;
+  return `<div class="compose"><input id="${id}" maxlength="200" placeholder="${id === 'idea' ? '写一句、粘贴图片，或加 #标签' : '下一镜想拍什么？'}"><input type="file" multiple accept="image/*" id="studioFiles" hidden><button class="photo">＋ 图片</button><button class="btn btn-primary jot">${id === 'idea' ? '记下' : '添加'}</button></div>`;
 }
 async function studioImage(file) {
   const img = await createImageBitmap(file);
@@ -207,6 +247,7 @@ async function studioImage(file) {
   return k;
 }
 function studioBind(el, id, owner) {
+  libraryStatus();
   const input = el.querySelector('#' + id),
     files = el.querySelector('#studioFiles');
   let busy = false;
@@ -223,8 +264,14 @@ function studioBind(el, id, owner) {
         const key = file ? await studioImage(file) : '';
         if (!el.isConnected || persistClearing) return;
         const p = owner || studioBox() || studioProject('瞬刻 · 灵感簿', STUDIO_BOX);
-        studioAppend(p, (!count && text) || file.name.slice(0, 200), key);
-        studioSave(p);
+        const raw = (!count && text) || file.name.slice(0, 200);
+        const tags = owner ? [] : libraryTags([...raw.matchAll(/(?:^|\s)#([^#\s，,]+)/gu)].map((m) => m[1]));
+        const title = tags.length ? raw.replace(/(?:^|\s)#[^#\s，,]+/gu, '').trim() : raw;
+        studioAppend(p, title || raw, key, tags);
+        if (!(await studioSave(p))) {
+          toast('尚未保存，请导出备份');
+          break;
+        }
         count++;
       }
     } catch {
@@ -262,7 +309,7 @@ function studioBind(el, id, owner) {
 }
 function studioEdit(p, s) {
   const d = stDialog(
-    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}"><input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
+    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}">${p.id === STUDIO_BOX ? `<label>标签 · 逗号分隔<input id="tagEdit" value="${esc(libraryTags(s.studioTags).join('，'))}" placeholder="例如 街头，光影"></label>` : ''}<input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
   );
   hydrateStudio(d);
   const redraw = () => {
@@ -293,6 +340,7 @@ function studioEdit(p, s) {
         p.refs.push({ id: uid(), key, name, tags: [], createdAt: Date.now(), fav: false });
         s.refIds = [key, ...s.refIds.slice(1)];
       }
+      if (p.id === STUDIO_BOX) s.studioTags = libraryTags(parseTagsInput(d.querySelector('#tagEdit').value));
       s.name = name;
       redraw();
     } catch {
@@ -304,7 +352,7 @@ function studioEdit(p, s) {
 function studioSeries(p) {
   view = freshView({ mode: 'studio', pid: p.id });
   const el = studioRoot(
-    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button id="plan">安排拍摄日</button></div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
+    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button id="fromIdeas">从灵感簿选</button><button id="plan">安排拍摄日</button></div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<small id="stored" role="status"></small><h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
   );
   hydrateStudio(el);
   studioBind(el, 'frame', p);
@@ -313,6 +361,7 @@ function studioSeries(p) {
     window.scrollTo(0, 0);
   };
   el.querySelectorAll('.stproject').forEach((b, i) => (b.onclick = () => studioEdit(p, p.shots[i])));
+  el.querySelector('#fromIdeas').onclick = () => libraryFrom(p);
   el.querySelector('#plan').onclick = () => studioPlan(p);
   el.querySelector('#shoot').onclick = () => studioShoot(p);
 }
@@ -390,4 +439,154 @@ function studioShoot(p) {
     on('rest', () => reset(rest));
   }
   draw();
+}
+function libraryTags(tags) {
+  return dedupeTags(
+    (Array.isArray(tags) ? tags : []).filter((t) => typeof t === 'string').map((t) => t.trim().slice(0, 32))
+  ).slice(0, 20);
+}
+function libraryStorage() {
+  return `<div class="shelf"><small id="stored" role="status"></small><button id="libraryBackup">导出备份</button><label>导入<input type="file" id="libraryRestore" hidden accept=".json,.zip"></label></div><details class="where"><summary>存在哪里？</summary>当前浏览器的本机数据库，不自动同步。图片存为最长边 1280 像素的参考图，不替代原片。换设备、换文件或清理浏览器前，请先导出备份。整库恢复会覆盖灵感和项目；单项目导入则追加。</details>`;
+}
+function libraryStatus(msg) {
+  const el = document.getElementById('stored');
+  if (el)
+    el.textContent =
+      msg ||
+      (!idb.ready() || persistConflict || persistFailed
+        ? '未保存 · 请备份'
+        : pendingPersist
+          ? '正在保存…'
+          : '已保存 · 本机浏览器');
+}
+
+function libraryFilters(items) {
+  const tags = dedupeTags(items.flatMap((s) => libraryTags(s.studioTags))).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  return `<div class="findrow"><input id="findIdea" type="search" aria-label="查找灵感" placeholder="搜索画面或标签"><select id="category" aria-label="按标签筛选"><option value="">全部 · ${items.length}</option><option value="none">未分类</option>${tags.map((t) => `<option value="t${esc(tagKey(t))}">${esc(t)}</option>`).join('')}</select></div><p id="found" class="muted" aria-live="polite"></p>`;
+}
+function libraryWire(el, box, items, chosen) {
+  if (!items.length) return;
+  const find = el.querySelector('#findIdea'),
+    category = el.querySelector('#category'),
+    cells = el.querySelectorAll('.pick');
+  function filter() {
+    let n = 0;
+    const q = find.value.trim().toLowerCase(),
+      cat = category.value;
+    cells.forEach((b, i) => {
+      const s = items[i],
+        tags = libraryTags(s.studioTags);
+      const match =
+        (!cat || (cat === 'none' ? !tags.length : tags.some((t) => 't' + tagKey(t) === cat))) &&
+        [s.name, ...tags.map((t) => '#' + t)].join(' ').toLowerCase().includes(q);
+      b.parentElement.hidden = !match;
+      if (match) n++;
+    });
+    el.querySelector('#found').textContent = n
+      ? `点选画面，按选择顺序加入项目 · ${n} 条`
+      : '没找到，换个词或标签试试。';
+  }
+  find.oninput = category.onchange = filter;
+  filter();
+  el.querySelector('#tagMany').onclick = () => {
+    const d = stDialog(
+      `<form><h2>给 ${chosen.size} 条灵感打标签</h2><input id="batchTags" placeholder="街头，光影" required><p>用逗号分隔，保留原有标签。</p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">应用标签</button></div></form>`
+    );
+    d.querySelector('button').onclick = () => d.close();
+    d.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const tags = parseTagsInput(d.querySelector('input').value);
+      if (!tags.length) return;
+      for (const s of chosen) s.studioTags = libraryTags([...libraryTags(s.studioTags), ...tags]);
+      if (await studioSave(box)) {
+        d.close();
+        studioHome();
+      }
+    };
+  };
+}
+
+function libraryFrom(p) {
+  studioHome(p);
+  window.scrollTo(0, 0);
+}
+function librarySend(items, projects, target) {
+  if (!projects.length) return studioNew(items);
+  const d = stDialog(
+    `<form><h2>加入已有项目</h2><p>共 ${items.length} 个画面 · 灵感簿保留原件</p><label>项目<select id="pickProject">${projects.map((p, i) => `<option value="${i}" ${target === p ? 'selected' : ''}>${esc(p.name)} · ${esc(p.shootDate || p.status)}</option>`).join('')}</select></label><label>放到<select id="sendMode"></select></label><label id="dayrow">拍摄日<select id="sendDay"></select></label><p id="sendInfo"></p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">确认加入</button></div></form>`
+  );
+  const picker = d.querySelector('#pickProject'),
+    mode = d.querySelector('#sendMode'),
+    day = d.querySelector('#sendDay'),
+    info = d.querySelector('#sendInfo'),
+    send = d.querySelector('.btn-primary');
+  const project = () => projects[Number(picker.value)];
+  const free = (p) => p.workspaceMode === 'casual' && !p.shootDate && !p.schedule.length;
+  function explain() {
+    const p = project(),
+      planned = mode.value === 'shots' && !free(p);
+    d.querySelector('#dayrow').hidden = !planned;
+    info.textContent = planned
+      ? '在所选日期追加分镜，并重新安排当天时间。'
+      : mode.value === 'mood'
+        ? '作为参考加入情绪板，保留标签，不改变拍摄日程。'
+        : '按选中顺序追加到随拍，不排时间。';
+  }
+  function update() {
+    const p = project();
+    mode.replaceChildren();
+    if (free(p) || p.shootDate) mode.add(new Option(free(p) ? '随拍分镜' : '正式分镜', 'shots'));
+    if (!free(p)) mode.add(new Option('情绪板', 'mood'));
+    day.replaceChildren(...shootDatesOf(p).map((t) => new Option(t, t)));
+    explain();
+  }
+  picker.onchange = update;
+  mode.onchange = explain;
+  update();
+  d.querySelector('button').onclick = () => d.close();
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const p = project(),
+      mood = mode.value === 'mood',
+      date = day.value;
+    if (send.disabled || persistConflict || persistClearing || !loadP().includes(p) || p.demo || p.assetPack) return;
+    if (!mood && !free(p) && !shootDatesOf(p).includes(date)) return;
+    send.disabled = true;
+    const existing = p.shots.filter((s) => s.date === (date || '')).map((s) => s.ord || 0);
+    let ord = existing.reduce((a, b) => Math.max(a, b), -1);
+    for (const s of items) {
+      const key = s.refIds[0],
+        tags = libraryTags(s.studioTags);
+      if (mood) {
+        if (key && !p.refs.some((r) => r.key === key))
+          p.refs.push({ id: uid(), key, name: s.name, tags, createdAt: Date.now(), fav: false });
+        if (!p.mood.some((m) => m.type === (key ? 'image' : 'text') && m.content === (key || s.name)))
+          p.mood.push({
+            id: uid(),
+            type: key ? 'image' : 'text',
+            content: key || s.name,
+            tag: tags[0] || '',
+            tags,
+            fav: true
+          });
+      } else {
+        studioAppend(p, s.name, key, tags);
+        const last = p.shots.at(-1);
+        last.ord = ++ord;
+        last.date = date || '';
+      }
+    }
+    if (mood) migrateTags(p);
+    else if (date) applyDay(p, date, null);
+    const ok = await studioSave(p);
+    d.close();
+    if (!ok) {
+      toast('保存未确认，请先导出备份');
+      return;
+    }
+    await openProject(p.id);
+    if (mood) switchProjectTab('mood');
+    window.scrollTo(0, 0);
+    toast('已加入「' + p.name + '」· 原灵感保留');
+  };
 }

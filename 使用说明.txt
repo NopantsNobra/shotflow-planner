@@ -1,0 +1,7 @@
+瞬刻 Studio 02 · 灵感簿体验版
+解压后用桌面 Edge 或 Chrome 打开 Stillmark.html。保留旧版和备份，勿用唯一一份项目试验。未发布 PWA。
+已有 Studio 01 数据：先在 01 项目管理 → 设置 → 数据与备份导出整库。打开 02 查看是否已显示，没显示才在空库导入。整库恢复会替换当前项目和灵感，务必先备份。原版 v11.1.9 如需合并单个项目，打开项目→导出此案，在 02 首页导入 JSON。不要连续恢复两份全库。
+数据在当前浏览器的本机 IndexedDB，沿用 01 的数据库名，和原版分开；不同文件路径或浏览器可能不共享。没有云同步。参考图会压缩，不是原片备份。清空会清除全部数据，包括灵感。
+随手记：写一句或粘贴、上传图片。可加空格后写 #街头 #夜景，未标记内容在未分类。编辑可以更改或清空标签，多选打标签为追加。点选后可以新建随拍，或加入已有的未归档项目。未设拍摄日的专业项目可先放情绪板。正式分镜会重排选择的拍摄日。加入项目是复制，不会跟随原灵感的修改。
+开发：基于 https://github.com/NopantsNobra/shotflow-planner/commit/2a949dca3d7590ddd044d9324869969577d5c081 。将 overlay/ 的内容覆盖到该提交的独立工作副本，npm ci、npm run build。node tests/studio.mjs，V1=旧版HTML路径 node tests/library.mjs，ORIGINAL=原版HTML路径 node tests/bridge.mjs（默认 Edge）。旧版以看板为首页的全套浏览器测试未适配。未合入上游。
+代码及第三方库许可见附件。示例照片 https://images.unsplash.com/photo-1519608487953-e999c86e7455 按 https://unsplash.com/license 授权，不适用 MIT。

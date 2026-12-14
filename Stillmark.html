@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-35sqiQplJUSscc7wkzdrhxvqvJRNuREH//l42ls3AYE='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OXz+UCUjv5St8Wr1mUtMLB6ZWdU4LJsA/uFz4+pUr2s='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -542,6 +542,10 @@ svg{display:inline-block;vertical-align:middle}
 .studio{max-width:1050px;margin:auto;padding:0 8px 90px;overflow-wrap:anywhere}.studio button,.stDialog button{min-height:44px;font-size:15px}.strow,.compose,.bar:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}.strow>button{flex-shrink:0}.stnav{border-bottom:1px solid var(--line2);padding-bottom:12px}.stnav b{font:700 22px var(--serif)}.studio small{display:inline-block;font:12px var(--sans);color:var(--ink2);letter-spacing:1px}.stnav small{letter-spacing:3px;margin-left:5px}.studio h1,.studio h2,.stDialog h2{font-family:var(--serif);font-weight:600;line-height:1.3}.studio h1{font-size:clamp(27px,4vw,42px);margin:34px 0 22px}.studio h2{font-size:23px;margin:27px 0 20px}.compose{background:var(--surface);border:1px solid var(--line2);padding:9px 12px;border-radius:12px;gap:16px}.compose input{min-width:0;border:0}.compose button{white-space:nowrap;flex:none}.compose:focus-within{outline:2px solid var(--accent)}.sample{display:grid;grid-template-columns:56% 1fr;background:var(--surface);align-items:center}.sample img{width:100%;display:block}.sample div{padding:8%}.sample p{max-width:24em;color:var(--ink2);margin:0 0 20px}.sample small:last-child{display:block;margin-top:20px}.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(225px,100%),1fr));gap:22px}.studio .pick,.studio .stproject{display:flex;flex-direction:column;width:100%;height:fit-content;align-items:flex-start;text-align:left;gap:10px;background:var(--surface);padding:10px 10px 16px;overflow-wrap:anywhere;border-radius:4px}.studio .pick img,.studio .stproject img{width:100%;aspect-ratio:4/3;object-fit:cover}.pick span,.stproject strong{font:600 18px/1.5 var(--serif);max-width:100%}.studio .pick:not(:has(img)),.studio .stproject:not(:has(img)){min-height:128px;padding:20px;justify-content:center}.studio .pick[aria-pressed=true]{outline:3px solid var(--accent);background:var(--accent-soft)}.studio .pick[aria-pressed=true] span:before{content:'✓　';color:var(--accent-ink)}.studio .stedit{color:var(--ink2);font-size:13px;min-width:48px}.bar{position:sticky;bottom:12px;padding:10px 16px;background:var(--ink);color:var(--surface);border-radius:10px}.stDialog{margin:auto;border:0;color:var(--ink);background:var(--surface);border-radius:14px;padding:22px;width:min(92vw,420px)}.stDialog::backdrop{background:#201d19a8}.stDialog input{margin:12px 0}.stDialog img{width:100%;max-height:34vh;object-fit:contain}.studio button:hover:not(.btn){color:var(--accent-ink);text-decoration:underline}
 @media(max-width:650px){.studio{padding:0 0 70px}.sample{display:block}.sample div{padding:20px}.studio h2{font-size:20px;margin:20px 0 15px}.stgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compose{padding:6px;gap:6px;flex-wrap:wrap}.compose input:not([hidden]){flex:1 0 100%;width:100%}.compose button{padding:8px 14px}.strow h1{font-size:25px}.pick span,.stproject strong{font-size:16px}}
 .fieldview[open]{display:flex;flex-direction:column;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:none;background:#161614;color:#fff;padding:max(12px,env(safe-area-inset-top)) max(18px,calc((100vw - 800px)/2)) max(20px,env(safe-area-inset-bottom));gap:12px}.fieldview button{min-height:48px;font-size:16px;min-width:58px}.fieldview button:disabled{opacity:.4}.fieldview progress{height:4px;accent-color:#f1c185;width:100%}.fieldpic{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:auto;text-align:center;overflow-wrap:anywhere}.fieldpic h2{font:600 clamp(24px,4vw,38px) var(--serif);max-width:100%}.fieldpic img{width:100%;min-height:0;object-fit:contain;flex:1}.fieldview .capture{background:#f5e7ce;color:#29241d;border-radius:10px;min-height:60px;font-weight:700}.fieldview #leaveField,.fieldview #backStep{color:#e6d6c0}body:has(.fieldview[open]){overflow:hidden}
+
+.shelf,.findrow{display:flex;gap:12px;align-items:center}.shelf small{margin-right:auto;letter-spacing:0}.shelf label,.studio .shelf button,.where summary{font-size:13px;cursor:pointer;color:var(--accent-ink);line-height:44px}.shelf label{min-width:44px;text-align:center}.where summary{line-height:26px}.where,.studio #found{color:var(--ink2);font-size:13px}.where{max-width:42em}.findrow input{flex:1;min-width:0}.findrow select{width:32%;max-width:220px}.studio #found{margin:10px 0 16px}.bar:not([hidden]){position:fixed;bottom:max(14px,env(safe-area-inset-bottom));width:min(94vw,560px);left:50%;transform:translateX(-50%);z-index:10;flex-wrap:wrap;gap:6px;box-shadow:var(--shadow)}.studio .bar button{font-size:14px;padding:8px 12px}.studio .bar button:hover{color:white}.studio .pick small{overflow-wrap:anywhere;max-width:100%;letter-spacing:0}.studio:has(.bar:not([hidden])){padding-bottom:160px}.shelf small{font-size:12px}.studio .bar span{font-size:13px}.stDialog p{font-size:14px;color:var(--ink2);margin:12px 0}.stDialog select{margin:8px 0}
+
+.studio .shelf{gap:9px}.studio .bar span{white-space:nowrap}.studio .bar{justify-content:space-around}.studio .bar[hidden]{display:none}.studio #send{color:#fff}.studio .stnav button{font-size:14px}.studio .stnav{gap:6px}.studio .stnav b{flex-shrink:0}.studio #origin{color:var(--accent-ink)}@media(max-width:550px){.studio .bar span{flex-basis:100%;text-align:center}.studio .bar button{padding:6px 9px}.studio .stnav button{font-size:13px}.stDialog input,.stDialog select{min-width:0}}
 </style>
 </head>
 <body>
@@ -2785,6 +2789,10 @@ function renderProject(){
     +[['proposal','客户提案'],['callsheet','拍摄通告单'],['manual','执行手册']].filter(x=>modules.includes(x[0])).map(x=>'<button class="btn btn-ghost btn-sm" '+doAttrs('open-doc',[x[0]])+'>'+x[1]+'</button>').join('')+'</div>':'')
     +'<div id="tabBody"></div>';
   document.getElementById('app').innerHTML=h;
+  if(!p.demo&&!p.assetPack&&p.status!=='已归档'){
+    const pick=document.createElement('button');pick.className='btn btn-ghost btn-sm';pick.textContent='从灵感簿选';pick.onclick=()=>libraryFrom(p);
+    document.querySelector('#app .pactions').prepend(pick);
+  }
   ({concept:renderConcept,mood:renderMood,shots:renderShots,schedule:renderSchedule,stuff:renderStuff,budget:renderBudget,notes:renderNotes})[view.tab](p);
 }
 function switchProjectTab(tab){
@@ -3117,7 +3125,6 @@ function selectRefToMood(refId){
   if(ok) toast('已加入情绪板');
   renderProject();
 }
-
 /* ---- 分镜（中枢） ---- */
 let selRefs=[],shotRenderSeq=0;
 /* 受控词表字段（机位/光线）：词表外值来自外部资产包，原样保留数据。
@@ -5498,7 +5505,7 @@ async function importJSON(e){
     } else if(mode==='single'){
       askConfirm('导入为新的策划案？','将新增 1 个策划案「'+(list[0].name||'未命名')+'」，不会覆盖现有数据。',applyImport);
     } else {
-      askConfirm('导入将覆盖全部数据？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
+      askConfirm('恢复将覆盖当前灵感簿和全部项目？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
     }
   };
   rd.readAsText(f); e.target.value='';
@@ -5515,6 +5522,13 @@ async function applyImport(){
     const imported=raw.map(p=>sanitizeProject(p));
     if(imported.some(p=>!p)) throw new Error('文件中有非法项目');
     imported.forEach(p=>{migrate(p);p.v3=1;if(assets){p.assetPack=true;p.demo=false;}});
+    if(mode==='restore'){
+      const inbox=raw.findIndex(x=>x.id===STUDIO_BOX);
+      if(inbox>=0){
+        const box=imported[inbox];box.id=STUDIO_BOX;box.demo=false;box.assetPack=false;
+        box.shots.forEach((s,i)=>{const old=raw[inbox].shots[i];s.studioTags=libraryTags(old?.studioTags);});
+      }
+    }
     if(single) imported[0].name+='（导入）';
     if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
     const images=remapBackupImages(imported,d.images,uid);
@@ -5531,6 +5545,7 @@ async function applyImport(){
     if(generation!==persistGeneration){markPersistConflict();return;}
     projectsCache=arr; pendingPersist=false; persistFailed=false; notifyProjectChange();
     if(assets){view=freshView({mode:'favorites'});renderFavorites();toast('已导入 '+imported.length+' 组素材');}
+    else if(mode==='restore'){studioHome();toast('已恢复备份 · '+(studioBox()?.shots.length||0)+' 条灵感');}
     else {view=freshView();renderBoard();toast('导入成功，共 '+arr.filter(p=>!p.assetPack).length+' 个策划案');}
   }catch(err){ toast('导入失败：'+String(err.message||err)+'，原项目未被覆盖',6000); }
   finally{ if(locked) persistClearing=false; if(app) app.inert=false; }
@@ -5984,7 +5999,6 @@ document.addEventListener('keydown',e=>{
      用 view=freshView() 而非只改 mode，顺带清空筛选/草稿/焦点态，避免下次进项目残留。 */
   if(typeof view!=='undefined'&&view.mode!=='board'){ view=freshView(); renderBoard(); }
 });
-
 /* ================= 启动 ================= */
 (async()=>{
   try{
@@ -6692,7 +6706,11 @@ function studioShot(name, key) {
 function studioSave(p) {
   p.updatedAt = Math.max(Date.now(), (Number(p.updatedAt) || 0) + 1);
   saveP(loadP());
-  return flushPersist();
+  libraryStatus('正在保存…');
+  return flushPersist().then((ok) => {
+    libraryStatus();
+    return ok && !persistConflict && !persistFailed;
+  });
 }
 // Keep a tab-scoped intent until the photo mark commits. Never replay across project revisions.
 const frameJournal = 'stillmark.studio.lastFrame.v1';
@@ -6762,7 +6780,8 @@ function stDialog(html) {
   d.showModal();
   return d;
 }
-function studioHome() {
+function studioHome(target = null) {
+  if (!loadP().includes(target)) target = null;
   view = freshView();
   const box = studioBox(),
     items = box?.shots || [],
@@ -6771,15 +6790,39 @@ function studioHome() {
     .filter((p) => !p.demo && !p.assetPack && p.id !== STUDIO_BOX && p.status !== '已归档')
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const el =
-    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b><button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
- ${items.length ? `<p class="muted" style="margin-bottom:14px">点选画面，按选择顺序组成随拍。</p><section class="stgrid">${items.map((s, i) => `<div><button class="pick" aria-pressed="false">${studioPic(s.refIds[0])}<span>${esc(s.name)}</span></button><button class="stedit" data-i="${i}">编辑</button></div>`).join('')}</section>` : projects.length ? '' : `<section class="sample"><img src="${studioPhoto}" alt="蓝紫色霓虹灯下的空街"><div><small>拍摄练习 / 夜色</small><h2>等一个人走进光里</h2><p>先留一张空街。固定机位，再等一个路人走进霓虹的倒影。</p><button id="tryIt" class="btn btn-ghost">试拍这组</button><small>示例照片 · Unsplash</small></div></section>`}
- ${projects.length ? `<h2>继续创作</h2><section class="stgrid">${projects.map((p) => `<button class="stproject">${studioPic(p.shots.find((s) => s.refIds.length)?.refIds[0] || p.refs?.[0]?.key)}<strong>${esc(p.name)}</strong><small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍 ${esc(p.shootDate || '自由拍摄')}</small></button>`).join('')}</section>` : ''}
- <div class="bar" hidden><span></span><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
+    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b>${projects.length ? '<button id="resumeStudio">继续创作 ›</button>' : ''}<button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}${libraryStorage()}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
+ ${
+   items.length
+     ? `${libraryFilters(items)}<section class="stgrid">${items
+         .map(
+           (s, i) =>
+             `<div><button class="pick" aria-pressed="false">${studioPic(s.refIds[0])}<span>${esc(s.name)}</span><small>${
+               libraryTags(s.studioTags)
+                 .map((t) => '#' + esc(t))
+                 .join(' ') || '未分类'
+             }</small></button><button class="stedit" data-i="${i}">编辑</button></div>`
+         )
+         .join('')}</section>`
+     : projects.length
+       ? ''
+       : `<section class="sample"><img src="${studioPhoto}" alt="蓝紫色霓虹灯下的空街"><div><small>拍摄练习 / 夜色</small><h2>等一个人走进光里</h2><p>先留一张空街。固定机位，再等一个路人走进霓虹的倒影。</p><button id="tryIt" class="btn btn-ghost">试拍这组</button><small>示例照片 · Unsplash</small></div></section>`
+ }
+ ${projects.length ? `<h2 id="recentWork" tabindex="-1">继续创作</h2><section class="stgrid">${projects.map((p) => `<button class="stproject">${studioPic(p.shots.find((s) => s.refIds.length)?.refIds[0] || p.refs?.[0]?.key)}<strong>${esc(p.name)}</strong><small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍 ${esc(p.shootDate || '自由拍摄')}</small></button>`).join('')}</section>` : ''}
+ <div class="bar" hidden><span></span><button id="tagMany">打标签</button><button id="send">加入项目</button><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
   hydrateStudio(el);
+  const resume = el.querySelector('#resumeStudio');
+  if (resume)
+    resume.onclick = () => {
+      const h = el.querySelector('#recentWork');
+      h.focus();
+      window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 18);
+    };
   el.querySelector('#manage').onclick = () => {
     view = freshView();
     renderBoard();
   };
+  el.querySelector('#libraryBackup').onclick = exportJSON;
+  el.querySelector('#libraryRestore').onchange = importJSON;
   studioBind(el, 'idea', null);
   el.querySelectorAll('.pick').forEach(
     (b, i) =>
@@ -6803,6 +6846,16 @@ function studioHome() {
   );
   el.querySelector('#blank').onclick = () => studioNew([]);
   el.querySelector('#combine').onclick = () => studioNew([...chosen]);
+  libraryWire(el, box, items, chosen);
+  if (target) {
+    const back = document.createElement('button');
+    back.id = 'origin';
+    back.textContent = '‹ 返回 ' + target.name;
+    back.onclick = () => openProject(target.id);
+    el.querySelector('.stnav').after(back);
+  }
+  el.querySelector('#send').hidden = !projects.length;
+  el.querySelector('#send').onclick = () => librarySend([...chosen], projects, target);
   const trial = el.querySelector('#tryIt');
   if (trial)
     trial.onclick = async () => {
@@ -6831,15 +6884,16 @@ function studioNew(shots) {
 }
 function studioMake(name, shots) {
   const p = studioProject(name);
-  shots.forEach((s) => studioAppend(p, s.name, s.refIds[0]));
+  shots.forEach((s) => studioAppend(p, s.name, s.refIds[0], libraryTags(s.studioTags)));
   studioSave(p);
   studioSeries(p);
   window.scrollTo(0, 0);
 }
-function studioAppend(p, name, key) {
+function studioAppend(p, name, key, tags = []) {
   const s = studioShot(name, key);
+  if (p.id === STUDIO_BOX) s.studioTags = tags;
   if (key && !p.refs.some((r) => r.key === key))
-    p.refs.push({ id: uid(), key, name, tags: [], createdAt: Date.now(), fav: false });
+    p.refs.push({ id: uid(), key, name, tags, createdAt: Date.now(), fav: false });
   if (p.id === STUDIO_BOX) p.shots.unshift(s);
   else {
     s.ord = p.shots.length;
@@ -6847,7 +6901,7 @@ function studioAppend(p, name, key) {
   }
 }
 function studioCompose(id) {
-  return `<div class="compose"><input id="${id}" maxlength="200" placeholder="${id === 'idea' ? '一句话，或粘贴参考图…' : '下一镜想拍什么？'}"><input type="file" multiple accept="image/*" id="studioFiles" hidden><button class="photo">＋ 图片</button><button class="btn btn-primary jot">${id === 'idea' ? '记下' : '添加'}</button></div>`;
+  return `<div class="compose"><input id="${id}" maxlength="200" placeholder="${id === 'idea' ? '写一句、粘贴图片，或加 #标签' : '下一镜想拍什么？'}"><input type="file" multiple accept="image/*" id="studioFiles" hidden><button class="photo">＋ 图片</button><button class="btn btn-primary jot">${id === 'idea' ? '记下' : '添加'}</button></div>`;
 }
 async function studioImage(file) {
   const img = await createImageBitmap(file);
@@ -6862,6 +6916,7 @@ async function studioImage(file) {
   return k;
 }
 function studioBind(el, id, owner) {
+  libraryStatus();
   const input = el.querySelector('#' + id),
     files = el.querySelector('#studioFiles');
   let busy = false;
@@ -6878,8 +6933,14 @@ function studioBind(el, id, owner) {
         const key = file ? await studioImage(file) : '';
         if (!el.isConnected || persistClearing) return;
         const p = owner || studioBox() || studioProject('瞬刻 · 灵感簿', STUDIO_BOX);
-        studioAppend(p, (!count && text) || file.name.slice(0, 200), key);
-        studioSave(p);
+        const raw = (!count && text) || file.name.slice(0, 200);
+        const tags = owner ? [] : libraryTags([...raw.matchAll(/(?:^|\s)#([^#\s，,]+)/gu)].map((m) => m[1]));
+        const title = tags.length ? raw.replace(/(?:^|\s)#[^#\s，,]+/gu, '').trim() : raw;
+        studioAppend(p, title || raw, key, tags);
+        if (!(await studioSave(p))) {
+          toast('尚未保存，请导出备份');
+          break;
+        }
         count++;
       }
     } catch {
@@ -6917,7 +6978,7 @@ function studioBind(el, id, owner) {
 }
 function studioEdit(p, s) {
   const d = stDialog(
-    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}"><input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
+    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}">${p.id === STUDIO_BOX ? `<label>标签 · 逗号分隔<input id="tagEdit" value="${esc(libraryTags(s.studioTags).join('，'))}" placeholder="例如 街头，光影"></label>` : ''}<input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
   );
   hydrateStudio(d);
   const redraw = () => {
@@ -6948,6 +7009,7 @@ function studioEdit(p, s) {
         p.refs.push({ id: uid(), key, name, tags: [], createdAt: Date.now(), fav: false });
         s.refIds = [key, ...s.refIds.slice(1)];
       }
+      if (p.id === STUDIO_BOX) s.studioTags = libraryTags(parseTagsInput(d.querySelector('#tagEdit').value));
       s.name = name;
       redraw();
     } catch {
@@ -6959,7 +7021,7 @@ function studioEdit(p, s) {
 function studioSeries(p) {
   view = freshView({ mode: 'studio', pid: p.id });
   const el = studioRoot(
-    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button id="plan">安排拍摄日</button></div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
+    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button id="fromIdeas">从灵感簿选</button><button id="plan">安排拍摄日</button></div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<small id="stored" role="status"></small><h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
   );
   hydrateStudio(el);
   studioBind(el, 'frame', p);
@@ -6968,6 +7030,7 @@ function studioSeries(p) {
     window.scrollTo(0, 0);
   };
   el.querySelectorAll('.stproject').forEach((b, i) => (b.onclick = () => studioEdit(p, p.shots[i])));
+  el.querySelector('#fromIdeas').onclick = () => libraryFrom(p);
   el.querySelector('#plan').onclick = () => studioPlan(p);
   el.querySelector('#shoot').onclick = () => studioShoot(p);
 }
@@ -7045,6 +7108,156 @@ function studioShoot(p) {
     on('rest', () => reset(rest));
   }
   draw();
+}
+function libraryTags(tags) {
+  return dedupeTags(
+    (Array.isArray(tags) ? tags : []).filter((t) => typeof t === 'string').map((t) => t.trim().slice(0, 32))
+  ).slice(0, 20);
+}
+function libraryStorage() {
+  return `<div class="shelf"><small id="stored" role="status"></small><button id="libraryBackup">导出备份</button><label>导入<input type="file" id="libraryRestore" hidden accept=".json,.zip"></label></div><details class="where"><summary>存在哪里？</summary>当前浏览器的本机数据库，不自动同步。图片存为最长边 1280 像素的参考图，不替代原片。换设备、换文件或清理浏览器前，请先导出备份。整库恢复会覆盖灵感和项目；单项目导入则追加。</details>`;
+}
+function libraryStatus(msg) {
+  const el = document.getElementById('stored');
+  if (el)
+    el.textContent =
+      msg ||
+      (!idb.ready() || persistConflict || persistFailed
+        ? '未保存 · 请备份'
+        : pendingPersist
+          ? '正在保存…'
+          : '已保存 · 本机浏览器');
+}
+
+function libraryFilters(items) {
+  const tags = dedupeTags(items.flatMap((s) => libraryTags(s.studioTags))).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  return `<div class="findrow"><input id="findIdea" type="search" aria-label="查找灵感" placeholder="搜索画面或标签"><select id="category" aria-label="按标签筛选"><option value="">全部 · ${items.length}</option><option value="none">未分类</option>${tags.map((t) => `<option value="t${esc(tagKey(t))}">${esc(t)}</option>`).join('')}</select></div><p id="found" class="muted" aria-live="polite"></p>`;
+}
+function libraryWire(el, box, items, chosen) {
+  if (!items.length) return;
+  const find = el.querySelector('#findIdea'),
+    category = el.querySelector('#category'),
+    cells = el.querySelectorAll('.pick');
+  function filter() {
+    let n = 0;
+    const q = find.value.trim().toLowerCase(),
+      cat = category.value;
+    cells.forEach((b, i) => {
+      const s = items[i],
+        tags = libraryTags(s.studioTags);
+      const match =
+        (!cat || (cat === 'none' ? !tags.length : tags.some((t) => 't' + tagKey(t) === cat))) &&
+        [s.name, ...tags.map((t) => '#' + t)].join(' ').toLowerCase().includes(q);
+      b.parentElement.hidden = !match;
+      if (match) n++;
+    });
+    el.querySelector('#found').textContent = n
+      ? `点选画面，按选择顺序加入项目 · ${n} 条`
+      : '没找到，换个词或标签试试。';
+  }
+  find.oninput = category.onchange = filter;
+  filter();
+  el.querySelector('#tagMany').onclick = () => {
+    const d = stDialog(
+      `<form><h2>给 ${chosen.size} 条灵感打标签</h2><input id="batchTags" placeholder="街头，光影" required><p>用逗号分隔，保留原有标签。</p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">应用标签</button></div></form>`
+    );
+    d.querySelector('button').onclick = () => d.close();
+    d.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const tags = parseTagsInput(d.querySelector('input').value);
+      if (!tags.length) return;
+      for (const s of chosen) s.studioTags = libraryTags([...libraryTags(s.studioTags), ...tags]);
+      if (await studioSave(box)) {
+        d.close();
+        studioHome();
+      }
+    };
+  };
+}
+
+function libraryFrom(p) {
+  studioHome(p);
+  window.scrollTo(0, 0);
+}
+function librarySend(items, projects, target) {
+  if (!projects.length) return studioNew(items);
+  const d = stDialog(
+    `<form><h2>加入已有项目</h2><p>共 ${items.length} 个画面 · 灵感簿保留原件</p><label>项目<select id="pickProject">${projects.map((p, i) => `<option value="${i}" ${target === p ? 'selected' : ''}>${esc(p.name)} · ${esc(p.shootDate || p.status)}</option>`).join('')}</select></label><label>放到<select id="sendMode"></select></label><label id="dayrow">拍摄日<select id="sendDay"></select></label><p id="sendInfo"></p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">确认加入</button></div></form>`
+  );
+  const picker = d.querySelector('#pickProject'),
+    mode = d.querySelector('#sendMode'),
+    day = d.querySelector('#sendDay'),
+    info = d.querySelector('#sendInfo'),
+    send = d.querySelector('.btn-primary');
+  const project = () => projects[Number(picker.value)];
+  const free = (p) => p.workspaceMode === 'casual' && !p.shootDate && !p.schedule.length;
+  function explain() {
+    const p = project(),
+      planned = mode.value === 'shots' && !free(p);
+    d.querySelector('#dayrow').hidden = !planned;
+    info.textContent = planned
+      ? '在所选日期追加分镜，并重新安排当天时间。'
+      : mode.value === 'mood'
+        ? '作为参考加入情绪板，保留标签，不改变拍摄日程。'
+        : '按选中顺序追加到随拍，不排时间。';
+  }
+  function update() {
+    const p = project();
+    mode.replaceChildren();
+    if (free(p) || p.shootDate) mode.add(new Option(free(p) ? '随拍分镜' : '正式分镜', 'shots'));
+    if (!free(p)) mode.add(new Option('情绪板', 'mood'));
+    day.replaceChildren(...shootDatesOf(p).map((t) => new Option(t, t)));
+    explain();
+  }
+  picker.onchange = update;
+  mode.onchange = explain;
+  update();
+  d.querySelector('button').onclick = () => d.close();
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const p = project(),
+      mood = mode.value === 'mood',
+      date = day.value;
+    if (send.disabled || persistConflict || persistClearing || !loadP().includes(p) || p.demo || p.assetPack) return;
+    if (!mood && !free(p) && !shootDatesOf(p).includes(date)) return;
+    send.disabled = true;
+    const existing = p.shots.filter((s) => s.date === (date || '')).map((s) => s.ord || 0);
+    let ord = existing.reduce((a, b) => Math.max(a, b), -1);
+    for (const s of items) {
+      const key = s.refIds[0],
+        tags = libraryTags(s.studioTags);
+      if (mood) {
+        if (key && !p.refs.some((r) => r.key === key))
+          p.refs.push({ id: uid(), key, name: s.name, tags, createdAt: Date.now(), fav: false });
+        if (!p.mood.some((m) => m.type === (key ? 'image' : 'text') && m.content === (key || s.name)))
+          p.mood.push({
+            id: uid(),
+            type: key ? 'image' : 'text',
+            content: key || s.name,
+            tag: tags[0] || '',
+            tags,
+            fav: true
+          });
+      } else {
+        studioAppend(p, s.name, key, tags);
+        const last = p.shots.at(-1);
+        last.ord = ++ord;
+        last.date = date || '';
+      }
+    }
+    if (mood) migrateTags(p);
+    else if (date) applyDay(p, date, null);
+    const ok = await studioSave(p);
+    d.close();
+    if (!ok) {
+      toast('保存未确认，请先导出备份');
+      return;
+    }
+    await openProject(p.id);
+    if (mood) switchProjectTab('mood');
+    window.scrollTo(0, 0);
+    toast('已加入「' + p.name + '」· 原灵感保留');
+  };
 }
 
 /* Example only: https://images.unsplash.com/photo-1519608487953-e999c86e7455 | https://unsplash.com/license (not MIT) */
