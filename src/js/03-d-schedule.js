@@ -39,15 +39,24 @@ function shiftedFlag(id){
 /* ---- v10 多日拍摄：拍摄日清单的切换 / 新增 / 删除（全部经 updateCur，受 demo 只读守卫） ---- */
 function setSchedDate(d){ if(!d) return; schedDate=d; renderSchedule(cur()); }
 function toggleNewDay(){ view.newDay=!view.newDay; renderSchedule(cur()); }
+function scheduleFirstDay(p,date){
+  const waiting=p.shots.filter(s=>!s.date);
+  if(!waiting.length)return '';
+  waiting.forEach(s=>{s.date=date;});
+  applyDay(p,date,null);
+  const left=waiting.filter(s=>!s.slot).length;
+  return left?'已安排 '+(waiting.length-left)+' 条，另有 '+left+' 条未排下':'已安排 '+waiting.length+' 条分镜 · '+mmdd(date);
+}
 function confirmNewDay(){
   const el=document.getElementById('new_day_date');
   const d=(el?el.value:'').trim();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('请选择有效日期'); return; }
   let ok=false;
-  updateCur(p=>{ addShootDate(p,d); ok=true; });
+  let note='';
+  updateCur(p=>{ const first=!p.shootDate; addShootDate(p,d); if(first)note=scheduleFirstDay(p,d);ok=true; });
   if(!ok) return;                    // demo 只读：updateCur 已提示
   view.newDay=false; schedDate=d;
-  toast('已添加拍摄日 '+mmdd(d));
+  toast(note||'已添加拍摄日 '+mmdd(d));
   renderProject();
 }
 /* 删除拍摄日：仅当该天无分镜、且没有用户手填的环节时允许。
@@ -87,6 +96,7 @@ function ensureShootDate(date){
 function setShootDate(v){
   const p=cur(); if(!p) return;
   const d=String(v==null?'':v).trim();
+  let note='';
   const r=resolveShootDate(p,d);
   if(r.action==='noop'){
     if(r.dayN) toast('该日期已是 Day '+r.dayN+'，首个拍摄日未改动');   // 选中清单内已有的日期：给反馈，避免输入框静默回退
@@ -102,13 +112,14 @@ function setShootDate(v){
       pp.schedule=(pp.schedule||[]).filter(n=>!((n.date||r.from)===r.from&&n.auto));
     }
     normalizeShootDates(pp);
+    if(!r.from)note=scheduleFirstDay(pp,d);
     ok=true;
   });
   if(!ok) return;                                       // demo 只读：updateCur 已提示
   if(r.action==='append'){
     toast('已添加为 Day '+r.dayN+'（'+mmdd(d)+'）；Day 1 仍有 '+r.kept+' 条安排，未改动');
   } else {
-    toast('已把首个拍摄日改为 '+mmdd(shootDatesOf(cur())[0]||d));
+    toast(note||'已把首个拍摄日改为 '+mmdd(shootDatesOf(cur())[0]||d));
   }
   const left=shootDatesOf(cur());
   if(left.indexOf(schedDate)<0) schedDate=left[0]||todayStr();   // 原首日已被替换/移除时，视图跟着回到首日
@@ -145,15 +156,15 @@ function renderSchedule(p){
       +'<div class="sun-pill">黄金时刻起<b>'+sun.goldenStart+'</b></div>'
       +'<div class="sun-pill">日落<b>'+sun.sunset+'</b></div>'
       +'<div class="sun-pill" style="background:#fdf3f1;border-color:#ecc;color:#8a3a2e">民用暮光≈<b>'+addMin(sun.sunset,30)+'</b></div>'
-      +'</div><p class="muted" style="margin-top:-8px;margin-bottom:12px">按 NOAA 近似算法估算 · 时区 '+esc(sun.timeZone)+'（未指定时按城市或设备时区）· 仅作排期参考。</p>';
+      +'</div><p class="muted" style="margin-top:-8px;margin-bottom:12px">按拍摄地区的坐标估算，仅供参考。</p>';
   } else {
-    sunHtml='<p class="muted" style="margin-bottom:12px">填写项目信息卡里的「纬度 / 经度」（或点城市快捷键），这里会显示当日日出、黄金时刻与日落时间。</p>';
+    sunHtml='<p class="muted" style="margin-bottom:12px">选择拍摄地区后，可查看日出、黄金时刻和日落。</p>';
   }
   document.getElementById('tabBody').innerHTML='<div class="card"><h2>拍摄日流程 · 时间轴</h2>'
     +sunHtml
     +dayTabsHtml(p)
     +'<div class="row" style="margin-bottom:14px"><input type="date" id="sc_date" style="max-width:170px" value="'+schedDate+'" data-change="choose-sched-date">'
-    +'<span class="muted">点上方 Day 切换日期；在下方选任意日期只查看，不会登记为拍摄日（在该日新增分镜或环节时才登记）。集合、收工自动生成，新增环节会顺延其后环节并重排分镜</span></div>'
+    +'<span class="muted">切换日期仅预览。新增环节后，分镜自动顺延。</span></div>'
     +'<div class="row" style="margin-bottom:6px">'
     +'<select id="n_type" style="max-width:120px">'+NODE_TYPES.map(t=>'<option>'+t+'</option>').join('')+'</select>'
     +'<input id="n_title" class="grow" placeholder="环节内容，如：化妆师到场妆造" '+enterAttrs('add-node')+'>'
@@ -461,7 +472,7 @@ function dayItems(p,date){
   });
   out.sort((a,b)=>a._start-b._start||a._end-b._end);
   let prevEnd=-1;
-  out.forEach(it=>{ it._conflict=it._start<prevEnd; if(it._end>prevEnd) prevEnd=it._end; });
+  out.forEach(it=>{ if(!date||!it._time){it._conflict=false;return;} it._conflict=it._start<prevEnd; if(it._end>prevEnd) prevEnd=it._end; });
   return out;
 }
 function timelineHtml(p,date){

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
-const target = new URL('../shotflow.html', import.meta.url);
+const target = new URL('../Stillmark.html', import.meta.url);
 const html = fs.readFileSync(target, 'utf8');
 const src = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function fn(name) {
@@ -945,7 +945,7 @@ ctx.__archiveMap=new Map([['image-1','archive-image-1']]);
 check('ZIP v1 适配器将外部数据收敛到当前项目并过滤追加范围',vm.runInContext(`(()=>{
   const source=JSON.stringify(__archiveInput),target={id:'target'};
   const p=adaptArchiveEntryV1ToProject(__archiveInput,{target,needed:new Set(['image-1']),imageMap:__archiveMap,createId:(()=>{let i=0;return()=>\`new-\${++i}\`;})()});
-  return JSON.stringify(__archiveInput)===source&&p.name==='外部策划（导入）'&&!p.client&&!p.notes.length&&p.demo===false&&p.assetPack===false
+  return JSON.stringify(__archiveInput)===source&&p.name==='外部策划'&&!p.client&&!p.notes.length&&p.demo===false&&p.assetPack===false
     &&p.shots.length===1&&p.shots[0].done&&p.shots[0].refIds[0]==='archive-image-1'
     &&p.scenes.length===1&&p.scenes[0].name==='窗边'&&p.refs.length===1&&p.refs[0].key==='archive-image-1';
 })()`,ctx));
@@ -985,58 +985,24 @@ check('T0-6 单镜编辑面板含拍摄日输入', /esh_date/.test(editPanelSrc)
 check('T0-6 单镜改期与批量共用 shootDates 口径',
   /esh_date/.test(saveEditSrc) && /addShootDate\(p,date\)/.test(saveEditSrc) && /applyDay\(p,oldDate/.test(saveEditSrc));
 
-/* 两段式提示词文档：真源存在且关键标记未被误改（sync:check 已覆盖部署副本一致性） */
-const docDir = new URL('../docs/agent-tasks/', import.meta.url);
-const ideaPrompt = fs.readFileSync(new URL('idea-exploration-prompt.md', docDir), 'utf8');
-const v4Prompt = fs.readFileSync(new URL('generate-shoot-plan-v4.md', docDir), 'utf8');
-check('创意挖掘提示词含四步方法与创作简报',
-  /idea-exploration/.test(ideaPrompt) && /挖掘/.test(ideaPrompt) && /适配/.test(ideaPrompt)
-  && /展开/.test(ideaPrompt) && /创作简报/.test(ideaPrompt) && /不调用工具/.test(ideaPrompt));
-check('v4 合并提示词含灵感转化与 6–8 条门槛且保留资产包契约',
-  /Task version: `4`/.test(v4Prompt) && /6–8 条分镜/.test(v4Prompt)
-  && /asset-pack/.test(v4Prompt) && /SHA-256/.test(v4Prompt) && /权限边界/.test(v4Prompt));
-/* v3 仍是应用内嵌与 E2E 断言的真源，未被本批改动 */
-check('应用内嵌提示词真源仍为 v3',
-  /generate-shoot-plan-v3\.md/.test(fs.readFileSync(new URL('../scripts/assemble.mjs', import.meta.url), 'utf8')));
+/* 外部交换只暴露 stillmark/1；原生归档由独立用例覆盖。 */
+const contractText = fs.readFileSync(new URL('../kit/AI-CONVERT.txt', import.meta.url),'utf8');
+const samples = contractText.split(/\r?\n/).filter(line=>line.startsWith('{')).map(line=>JSON.parse(line));
+check('提示词给出可解析的项目与灵感示例',samples.length===2 && samples.every(x=>x.format==='stillmark/1') && samples.some(x=>x.ideas?.[0]?.name) && samples.some(x=>x.project?.shots?.[0]?.name));
+const description = JSON.parse(fs.readFileSync(new URL('../capabilities.json',import.meta.url),'utf8'));
+check('对外声明区分文字与带图交换文件',description.ui.importAccept.includes('.json') && description.ui.importAccept.includes('.zip') && description.formats['stillmark/1']?.kinds.join(',')==='ideas,project');
+/* Studio 05 默认使用交换格式提示词 */
+check('应用默认使用交换文件提示词',
+  /AI-CONVERT\.txt/.test(fs.readFileSync(new URL('../scripts/assemble.mjs', import.meta.url), 'utf8')));
 
-/* P0 隐私回归：字段级白名单脱敏必须清空全部自由文本，避免客户隐私随「已脱敏」包外发 */
-vm.runInContext(fn('redactForAgentPack'), ctx);
-const SENSITIVE={
-  id:'p1',name:'张三的婚纱策划',status:'策划中',workspaceCustom:['shots','schedule','proposal'],client:'张三 13800138000',studio:'私密工作室',
-  location:'朝阳区XX路88号',lat:'39.9',lng:'116.4',timeZone:'Asia/Shanghai',
-  tagVocab:['张三','门禁1234'],
-  concept:{theme:'婚外关系',model:'李四',style:'私房',audience:'仅本人',usage:'私人',note:'住址朝阳区XX路88号'},
-  mood:[{id:'m1',type:'text',content:'电话13800138000',tag:'张三',tags:['门禁1234'],autoTags:[],fav:false},
-        {id:'m2',type:'image',content:'img-key-1',tag:'',tags:[],autoTags:[],fav:false}],
-  refs:[{id:'r1',key:'img-key-1',name:'张三私密照',tags:['门禁1234'],createdAt:0,fav:false}],
-  scenes:[{id:'sc1',name:'张三家卧室',note:'门禁密码1234',done:false,fav:false}],
-  shots:[{id:'s1',name:'张三特写',date:'2026-12-01',slot:'10:00',duration:10,sceneId:'sc1',
-    refIds:['img-key-1'],position:'平视',light:'窗光',note:'住址XX路88号',done:false,mustShoot:false,
-    skipped:false,deferred:false,ord:0,fav:false}],
-  schedule:[{id:'n1',type:'集合',title:'张三到达',start:'09:30',end:'10:00',note:'电话13800138000',
-    date:'2026-12-01',done:false,fav:false,timeLocked:false,auto:'call'}],
-  items:[{id:'i1',kind:'器材',name:'张三的灯',note:'借用张三',done:false,fav:false}],
-  budget:[{id:'b1',item:'给张三 fees',cat:'杂项',amount:5000,paid:false,fav:false}],
-  notes:[{id:'nt1',kind:'risk',content:'门禁1234',ts:0,fav:false}],
-  todos:[{id:'t1',title:'联系张三',owner:'张三',due:'2026-12-01',done:false,fav:false}]
-};
-vm.runInContext('globalThis.__S = '+JSON.stringify(SENSITIVE)+';',ctx);
-const R=vm.runInContext('redactForAgentPack(__S)',ctx);
-check('脱敏后的工作区配置符合数组契约', JSON.stringify(R.workspaceCustom)===JSON.stringify(['shots','schedule']));
-let redactedShapeError='';
-try{ctx.validatePortableShape(R,ctx.portablePackSchema().properties.entries.items,'entry');}catch(e){redactedShapeError=e.message;}
-check('脱敏后的项目符合资产包字段契约', !redactedShapeError, redactedShapeError);
-const blob=JSON.stringify(R);
-const leaks=['张三','13800138000','私密工作室','朝阳区XX路88号','婚外关系','李四','门禁1234','张三家卧室','张三特写','住址XX路88号','张三到达','给张三','联系张三'];
-check('P0 脱敏：客户/私人信息未进入已脱敏包',
-  !leaks.some(x=>blob.includes(x)), leaks.filter(x=>blob.includes(x)).join(','));
-check('P0 脱敏：清空清单/概念文案/标签词表',
-  R&&R.budget.length===0&&R.notes.length===0&&R.todos.length===0&&R.items.length===0
-  &&R.concept.theme===''&&R.tagVocab.length===0&&R.name.indexOf('脱敏')>=0);
-check('P0 脱敏：保留结构、排程与图片依赖',
-  R&&R.shots.length===1&&R.shots[0].id==='s1'&&R.shots[0].date==='2026-12-01'&&R.shots[0].slot==='10:00'
-  &&R.shots[0].refIds[0]==='img-key-1'&&R.mood[1].type==='image'&&R.mood[1].content==='img-key-1'
-  &&R.refs[0].key==='img-key-1'&&R.schedule.length===1&&R.schedule[0].type==='集合');
+const originalPlan={id:'p1',name:'北岸',client:'书店',shots:[{id:'s',name:'日落',note:'逆光'}],studioTakes:{s:{key:'private',note:'复盘'}}};
+const portablePlan=ctx.buildPortableProjects([originalPlan],['p1'])[0];
+check('项目归档保留项目和委托名称',portablePlan.name===originalPlan.name&&portablePlan.client===originalPlan.client);
+check('归档保留分镜内容',JSON.stringify(portablePlan.shots)===JSON.stringify(originalPlan.shots));
+check('实拍与短评留给整库备份',!('studioTakes' in portablePlan));
+check('打包不会移除本地实拍',originalPlan.studioTakes.s.key==='private');
+portablePlan.shots[0].name='副本';
+check('归档快照与原项目独立',originalPlan.shots[0].name==='日落');
 
 console.log('RESULT pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);

@@ -46,6 +46,8 @@ function renderProject(){
     +(p.shootDate?'<span class="muted" style="font-size:12px">拍摄日 '+esc(p.shootDate)+'</span>':'')
     +'</div></div>'
     +'<div class="pactions">'
+    +(canRemoveProject(p)?'<button class="btn btn-ghost btn-sm" data-do="ai-desk" title="Ctrl / ⌘ + Shift + K">AI 协作</button>':'')
+    +(canRemoveProject(p)?'<button class="btn btn-danger btn-sm" '+doAttrs('delete-project',[p.id])+'>删除项目</button>':'')
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('export-project',[p.id])+'>导出此案</button>'
     +(p.demo?'<button class="btn btn-primary" '+doAttrs('copy-demo',[p.id])+'>复制为我的项目</button>'
             :(modules.includes('shootday')?'<button class="btn btn-primary" '+doAttrs('open-shoot-day')+'>进入拍摄日模式</button>':''))
@@ -56,27 +58,23 @@ function renderProject(){
     +'<div class="fld"><label>客户</label><input value="'+esc(p.client)+'" data-change="project-field" data-field="client"'+dis+'></div>'
     +'<div class="fld"><label>工作室署名 · 封面落款</label><input value="'+esc(p.studio||'')+'" data-change="project-field" data-field="studio" placeholder="如：瞬刻摄影工作室"'+dis+'></div>'
     +'<div class="fld"><label>项目阶段</label><select data-change="project-field" data-field="status"'+dis+'>'+STATUSES.map(s=>'<option '+(p.status===s?'selected':'')+'>'+s+'</option>').join('')+'</select></div>'
-    +'<div class="fld"><label>Day 1 · 首个拍摄日</label><input type="date" id="p_shootdate" value="'+esc(p.shootDate)+'" data-change="shoot-date"'+dis+'></div>'
-    +'<div class="fld"><label>拍摄地点</label><input value="'+esc(p.location||'')+'" data-change="project-field" data-field="location" placeholder="如：南京 · 老门东"'+dis+'></div>'
-    /* 经纬度合并为一格（消除第三行单列空洞）；标签中文化并说明用途。
-       width:0 + flex:1 让 flexbox 完全接管宽度，避免 input intrinsic 尺寸把 grid 列 min-content 撑爆（移动端溢出） */
-    +'<div class="fld"><label>经纬度 · 用于估算日落</label><div class="row" style="gap:8px;flex-wrap:nowrap">'
-      +'<input id="p_lat" style="min-width:0;width:0;flex:1" value="'+esc(p.lat==null?'':p.lat)+'" data-change="project-field" data-field="lat" placeholder="纬度 32.06"'+dis+'>'
-      +'<input id="p_lng" style="min-width:0;width:0;flex:1" value="'+esc(p.lng==null?'':p.lng)+'" data-change="project-field" data-field="lng" placeholder="经度 118.78"'+dis+'></div></div>'
-    +'<div class="fld"><label>拍摄地点时区 · IANA（可选）</label><input id="p_timezone" value="'+esc(p.timeZone||'')+'" placeholder="'+esc(projectTimeZone(p))+'" data-change="project-time-zone"'+dis+'></div>'
-    +'</div><div class="cityrow">'
-    +CITIES.map(c=>'<button class="chip" title="'+c[0]+'（'+c[1]+', '+c[2]+'）" '+doAttrs('set-coordinates',[String(c[1]),String(c[2])])+''+dis+'>'+c[0]+'</button>').join('')
-    /* 城市下拉：全部省会/直辖市/港澳/主要二线（按大区分组）+ 自定义地点；回显当前坐标匹配项 */
+    +'<div class="fld"><label for="p_shootdate">首个拍摄日'+(!p.shootDate&&p.shots.length?' · 选择后自动排程':'')+'</label><input type="date" id="p_shootdate" value="'+esc(p.shootDate)+'" data-change="shoot-date"'+dis+'></div>'
+    +'<div class="fld"><label>具体地点</label><input value="'+esc(p.location||'')+'" data-change="project-field" data-field="location" placeholder="如：老门东入口"'+dis+'></div>'
+    +'<div class="fld"><label for="cityPick">拍摄地区</label>'
     +(function(){
       const m=cityMatch(p);
       const sel=m?m[0]:((String(p.lat==null?'':p.lat).trim()!==''||String(p.lng==null?'':p.lng).trim()!=='')?'__custom':'');
-      return '<select id="cityPick" style="max-width:150px;height:34px;font-size:12.5px;padding:4px 8px" data-change="pick-city" title="选择城市自动填入坐标，或选自定义地点后手输经纬度"'+dis+'>'
-        +'<option value="" disabled hidden>'+(m?'城市 ▾':'选择城市…')+'</option>'
-        +CITY_GROUPS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(c=>'<option value="'+c[0]+'" '+(sel===c[0]?'selected':'')+'>'+c[0]+' '+c[1]+'</option>').join('')+'</optgroup>').join('')
+      return '<select id="cityPick"  data-change="pick-city" title="选择城市自动填入坐标，或选自定义地点后手输经纬度"'+dis+'>'
+        +'<option value="" disabled hidden '+(!sel?'selected':'')+'>'+(m?'城市 ▾':'选择城市…')+'</option>'
+        +CITY_GROUPS.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(c=>'<option value="'+c[0]+'" '+(sel===c[0]?'selected':'')+'>'+c[0]+'</option>').join('')+'</optgroup>').join('')
         +'<option value="__custom" '+(sel==='__custom'?'selected':'')+'>自定义地点 · 手输经纬度</option>'
         +'</select>';
     })()
-    +'<span class="muted" style="margin-left:4px">常用城市一键填入；更多城市从下拉选择；任意坐标均会按 NOAA 近似算法计算日出日落</span></div></div>'
+    +'</div></div><details class="region-detail"><summary>精确坐标 · 估算日出日落</summary>'
+    +'<div class="fld"><label>经纬度 · 用于估算日落</label><div class="row" style="gap:8px;flex-wrap:nowrap">'
+      +'<input id="p_lat" style="min-width:0;width:0;flex:1" value="'+esc(p.lat==null?'':p.lat)+'" data-change="project-field" data-field="lat" placeholder="纬度 32.06"'+dis+'>'
+      +'<input id="p_lng" style="min-width:0;width:0;flex:1" value="'+esc(p.lng==null?'':p.lng)+'" data-change="project-field" data-field="lng" placeholder="经度 118.78"'+dis+'></div></div>'
+    +'</details></div>'
     +'<div class="ptabs">'
     +visibleTabs.reduce(function(segs,tb){                 /* 按 TABS 顺序聚成分组段：组词眉题在上，组内页签在下 */
       let g=segs[segs.length-1];
@@ -94,6 +92,12 @@ function renderProject(){
     +[['proposal','客户提案'],['callsheet','拍摄通告单'],['manual','执行手册']].filter(x=>modules.includes(x[0])).map(x=>'<button class="btn btn-ghost btn-sm" '+doAttrs('open-doc',[x[0]])+'>'+x[1]+'</button>').join('')+'</div>':'')
     +'<div id="tabBody"></div>';
   document.getElementById('app').innerHTML=h;
+  const region=document.getElementById('cityPick');
+  region.value=cityMatch(p)?.[0]||(p.lat||p.lng?'__custom':'');
+  if(!p.demo&&!p.assetPack&&p.status!=='已归档'){
+    const pick=document.createElement('button');pick.className='btn btn-ghost btn-sm';pick.textContent='从灵感簿选';pick.onclick=()=>libraryFrom(p);
+    document.querySelector('#app .pactions').prepend(pick,outboundButton(p),takeButton(p));
+  }
   ({concept:renderConcept,mood:renderMood,shots:renderShots,schedule:renderSchedule,stuff:renderStuff,budget:renderBudget,notes:renderNotes})[view.tab](p);
 }
 function switchProjectTab(tab){
@@ -111,12 +115,8 @@ function switchProjectTab(tab){
   body.replaceChildren();renderers[tab](p);
 }
 function setP(k,v){ updateCur(p=>p[k]=v); }
-function setLL(lat,lng){ updateCur(p=>{p.lat=lat;p.lng=lng;p.timeZone='';p.timeZone=projectTimeZone(p);}); renderProject(); }
-function setProjectTimeZone(zone){
-  const z=String(zone||'').trim();
-  if(z&&!validTimeZone(z)){toast('请输入有效 IANA 时区，如 Asia/Tokyo');renderProject();return;}
-  updateCur(p=>{p.timeZone=z;});renderProject();
-}
+function setLL(lat,lng){ updateCur(p=>{const old=cityMatch(p);p.lat=lat;p.lng=lng;const city=cityMatch(p);if(city&&(!p.location||p.location===old?.[0]))p.location=city[0];p.timeZone='';p.timeZone=projectTimeZone(p);}); renderProject(); }
+
 function fld(l,id,v,ph){return '<div class="fld"><label>'+l+'</label><input id="'+id+'" value="'+esc(v)+'" placeholder="'+ph+'"></div>';}
 function gv(id){return document.getElementById(id).value;}
 /* v9 行内编辑：同一时刻只开一行 */
@@ -426,4 +426,3 @@ function selectRefToMood(refId){
   if(ok) toast('已加入情绪板');
   renderProject();
 }
-

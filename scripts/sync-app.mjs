@@ -11,7 +11,22 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TARGET = path.join(ROOT, 'shotflow-app');
 const FILES = [
-  'shotflow.html',
+  'kit/AI-CONVERT.txt',
+  'kit/commands.json',
+  'docs/commands.md',
+  'kit/example.zip',
+  'kit/ideas.json',
+  'kit/night-ideas.json',
+  'kit/night-plan.json',
+  'kit/Pack.html',
+  'kit/pack.json',
+  'kit/pier.jpg',
+  'kit/project.json',
+  'kit/schema.json',
+  'docs/ai-contract.md',
+  'docs/privacy.md',
+
+  'Stillmark.html',
   'shotflow-manifest.json',
   'shotflow-sw.js',
   'icon-192.png',
@@ -19,30 +34,12 @@ const FILES = [
   'capabilities.json',
   'docs/agent-guide.md',
   'docs/agent-guide.en.md',
-  'docs/agent-blind-test.md',
-  'docs/agent-blind-test.en.md',
-  'docs/agent-blind-test-prompt.md',
-  'docs/agent-blind-test-prompt.en.md',
-  'docs/agent-tasks/generate-shoot-plan-v1.md',
-  'docs/agent-tasks/generate-shoot-plan-v2.md',
-  'docs/agent-tasks/generate-shoot-plan-v3.md',
-  'docs/agent-tasks/generate-shoot-plan-v3.en.md',
-  'docs/agent-tasks/generate-shoot-plan-v4.md',
-  'docs/agent-tasks/idea-exploration-prompt.md',
   'docs/asset-pack-format.md',
-  'docs/asset-pack-format.en.md',
-  'schemas/project-pack-v1.schema.json',
-  'schemas/asset-archive-manifest-v1.schema.json',
-  'schemas/asset-archive-data-v1.schema.json',
-  'examples/agent-shot-data-v1.json',
-  'examples/agent-project-data-v1.json',
-  'examples/agent-shot-with-image-v1.stillmark.zip',
-  'examples/agent-project-v1.stillmark.zip',
-  'examples/fixtures/reference-2x2.png'
+  'docs/asset-pack-format.en.md'
 ];
 // Retired v5 JSON examples were copied by older syncs and are no longer the
 // public interchange examples. Remove only these known obsolete files.
-const STALE_FILES = ['examples/agent-shot.json', 'examples/agent-project.json'];
+const STALE_FILES = ['shotflow.html', 'examples/agent-shot.json', 'examples/agent-project.json'];
 const checkOnly = process.argv.includes('--check');
 
 if (!fs.existsSync(TARGET)) {

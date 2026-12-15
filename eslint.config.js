@@ -4,7 +4,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['shotflow.html', 'shotflow-app/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'] },
+  { ignores: ['Stillmark.html', 'shotflow-app/**', 'node_modules/**', 'playwright-report/**', 'test-results/**'] },
   js.configs.recommended,
   {
     files: ['src/js/**/*.js'],

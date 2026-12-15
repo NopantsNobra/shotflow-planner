@@ -1,52 +1,274 @@
 {
   "format": "stillmark.agent-capabilities",
   "version": 1,
-  "appVersion": "11.1.9",
-  "swCache": "shotflow-v11-1-9-fix2",
+  "appVersion": "12.0.0",
+  "swCache": "shotflow-v12-0-0-studio12",
+  "commands": {
+    "format": "stillmark.commands/1",
+    "maxOps": 20,
+    "maxBytes": 65536,
+    "modules": {
+      "ideas": {
+        "label": "灵感簿",
+        "tab": "home",
+        "task": "保留原句的观察角度，另补一个可以当场拍到的变化。扩展用新增，不覆盖原句。",
+        "ops": {
+          "idea.add": {
+            "name": "渡口的风",
+            "tags?": [
+              "夜色"
+            ],
+            "note?": "等船灯划过"
+          },
+          "idea.edit": {
+            "id": "ID",
+            "name?": "远处的渡轮",
+            "tags?": [
+              "蓝调"
+            ],
+            "note?": "保留倒影"
+          }
+        }
+      },
+      "create": {
+        "label": "新建项目",
+        "tab": "board",
+        "task": "从一句拍摄意图起一个具体的项目名。只新建一个项目，不虚构委托方。",
+        "ops": {
+          "project.create": {
+            "name": "晚渡",
+            "theme?": "最后一班船"
+          }
+        }
+      },
+      "project": {
+        "label": "项目与阶段",
+        "tab": "shots",
+        "task": "梳理项目名称、拍摄地点或所处阶段。只修改明确要求的字段。",
+        "ops": {
+          "project.edit": {
+            "name?": "最后一班船",
+            "location?": "南岸",
+            "status?": "策划中"
+          }
+        }
+      },
+      "concept": {
+        "label": "概念与文案",
+        "tab": "concept",
+        "task": "将创作意图整理成一句主题、可执行的光色情绪与提案文字。",
+        "ops": {
+          "concept.edit": {
+            "theme?": "离岸",
+            "style?": "冷蓝环境光与暖色船灯",
+            "note?": "让倒影先于人出现。",
+            "usage?": "摄影小册"
+          }
+        }
+      },
+      "shots": {
+        "label": "分镜",
+        "tab": "shots",
+        "task": "按远中近检查重复镜头，补缺镜或改写动作。先保留已拍镜头。只交换未排期镜头顺序。",
+        "ops": {
+          "shot.add": {
+            "name": "空船离岸",
+            "note?": "等涟漪散开",
+            "position?": "平视",
+            "light?": "侧光",
+            "mustShoot?": true
+          },
+          "shot.edit": {
+            "id": "ID",
+            "name?": "船尾消失",
+            "note?": "留白",
+            "position?": "低机位",
+            "light?": "自然光",
+            "mustShoot?": false
+          },
+          "shot.swap": {
+            "id": "ID",
+            "other": "另一条ID"
+          }
+        }
+      },
+      "refs": {
+        "label": "参考图与分镜关联",
+        "tab": "mood",
+        "task": "只依据图名和标签整理参考图、调整分镜配图。不要声称看过像素。refIds 使用参考图 id，不是文件路径。",
+        "ops": {
+          "ref.edit": {
+            "id": "ID",
+            "name?": "雾中的灯",
+            "tags?": [
+              "蓝调"
+            ]
+          },
+          "shot.refs": {
+            "id": "分镜ID",
+            "refIds": [
+              "参考图ID"
+            ]
+          }
+        }
+      },
+      "mood": {
+        "label": "情绪板",
+        "tab": "mood",
+        "task": "把抽象情绪翻译成光线、色彩和动作，写一张情绪卡。",
+        "ops": {
+          "mood.add": {
+            "content": "雾蓝背景，一点橘色光落在手背。",
+            "tags?": [
+              "光线"
+            ]
+          },
+          "mood.edit": {
+            "id": "ID",
+            "content?": "暗部留一点蓝。",
+            "tags?": [
+              "色调"
+            ]
+          }
+        }
+      },
+      "scenes": {
+        "label": "场景",
+        "tab": "stuff",
+        "task": "记录候选机位和现场限制，未经核实的开放时间或许可写成待确认。",
+        "ops": {
+          "scene.add": {
+            "name": "南岸台阶",
+            "note?": "核实开放时间"
+          },
+          "scene.edit": {
+            "id": "ID",
+            "name?": "东侧台阶",
+            "note?": "留意潮位"
+          }
+        }
+      },
+      "schedule": {
+        "label": "行程与排期",
+        "tab": "schedule",
+        "task": "按已知日期添加转场、休息等固定行程，留出缓冲。没有可靠日期时先问，不推测交通时间。",
+        "ops": {
+          "event.add": {
+            "date": "2027-06-21",
+            "start": "16:00",
+            "end": "16:30",
+            "title": "赴渡口",
+            "type?": "转场",
+            "note?": "车程待核实"
+          },
+          "event.edit": {
+            "id": "ID",
+            "start?": "16:10",
+            "end?": "16:40",
+            "title?": "步行至码头",
+            "note?": "备雨具"
+          },
+          "shot.plan": {
+            "id": "分镜ID",
+            "date": "2027-06-21",
+            "duration?": 15
+          }
+        }
+      },
+      "items": {
+        "label": "物料与采购准备",
+        "tab": "stuff",
+        "task": "核对已有物品，列缺件、数量、规格、租借替代和询价问题。只给采购草案，不下单。",
+        "ops": {
+          "item.add": {
+            "name": "白色反光板",
+            "kind?": "器材",
+            "note?": "1 块，先询租金"
+          },
+          "item.edit": {
+            "id": "ID",
+            "name?": "折叠反光板",
+            "note?": "直径 80 cm"
+          }
+        }
+      },
+      "budget": {
+        "label": "预算估算",
+        "tab": "budget",
+        "task": "只根据用户提供的报价记录估算，注明估算性质。未知价格先问，不标记付款。",
+        "ops": {
+          "budget.add": {
+            "item": "反光板租金（估）",
+            "amount": 30,
+            "cat?": "器材"
+          },
+          "budget.edit": {
+            "id": "ID",
+            "item?": "反光板租金",
+            "amount?": 25
+          }
+        }
+      },
+      "notes": {
+        "label": "沟通与待办",
+        "tab": "notes",
+        "task": "把沟通记录拆成行动项和待确认问题。可以写询价草稿，不代发消息、不承诺交易。",
+        "ops": {
+          "note.add": {
+            "content": "询价草案：请问可否按天出租？"
+          },
+          "todo.add": {
+            "title": "确认租金",
+            "due?": "2027-06-20"
+          },
+          "todo.edit": {
+            "id": "ID",
+            "title?": "核实库存",
+            "due?": "2027-06-19"
+          }
+        }
+      }
+    },
+    "api": "window.Stillmark",
+    "methods": [
+      "describe",
+      "open",
+      "read",
+      "propose"
+    ],
+    "guidePath": "docs/commands.md",
+    "requiresHumanConfirmation": true
+  },
   "formats": {
-    "stillmark.asset-pack": {
-      "containerVersion": 1,
-      "dataVersion": 1,
+    "stillmark/1": {
       "kinds": [
-        "projects",
-        "shots"
+        "ideas",
+        "project"
       ],
       "schemaPaths": [
-        "schemas/asset-archive-manifest-v1.schema.json",
-        "schemas/asset-archive-data-v1.schema.json",
-        "schemas/project-pack-v1.schema.json"
+        "kit/schema.json"
       ],
       "guidePath": "docs/agent-guide.md",
       "specPath": "docs/asset-pack-format.md",
       "examplePaths": [
-        "examples/agent-shot-data-v1.json",
-        "examples/agent-shot-with-image-v1.stillmark.zip",
-        "examples/agent-project-data-v1.json",
-        "examples/agent-project-v1.stillmark.zip"
+        "kit/ideas.json",
+        "kit/project.json",
+        "kit/example.zip"
       ],
       "limits": {
-        "maxArchiveBytes": 134217728,
-        "maxManifestBytes": 4194304,
-        "maxDataBytes": 16777216,
-        "maxImageBytes": 16777216,
-        "maxUniqueFiles": 10000,
-        "maxImageRefs": 20000,
-        "maxExpandedBytes": 134217728,
-        "maxLogicalImageBytes": 134217728,
-        "maxMetadataReadBytes": 8388608,
-        "maxImagePixels": 40000000,
-        "maxImageDimension": 16384
+        "maxArchiveBytes": 67108864,
+        "maxJsonBytes": 2097152,
+        "maxImageBytes": 12582912,
+        "maxImages": 100
       }
     }
   },
   "ui": {
-    "entry": "shotflow.html",
+    "entry": "Stillmark.html",
     "importAccept": [
-      ".zip",
-      ".stillmark.zip"
+      ".json",
+      ".zip"
     ],
-    "previewAndConfirm": true,
-    "validateOnly": true,
-    "receipt": true
+    "previewAndConfirm": true
   }
 }

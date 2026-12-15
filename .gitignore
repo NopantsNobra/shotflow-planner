@@ -8,4 +8,6 @@ Thumbs.db
 *.log
 playwright-report/
 test-results/
+test-results-*/
+artifacts/
 blob-report/

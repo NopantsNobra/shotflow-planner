@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const script = path.join(root, 'scripts/deploy-inject.mjs');
-const sources = ['shotflow.html', 'shotflow-manifest.json', 'shotflow-sw.js'];
+const sources = ['Stillmark.html', 'shotflow-manifest.json', 'shotflow-sw.js'];
 const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'shotflow-deploy-inject-'));
 
 function fixture(name) {
@@ -25,7 +25,7 @@ try {
   const result = spawnSync(process.execPath, [script, token], { cwd, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr || result.stdout);
 
-  const html = fs.readFileSync(path.join(app, 'shotflow.html'), 'utf8');
+  const html = fs.readFileSync(path.join(app, 'Stillmark.html'), 'utf8');
   const encoded = encodeURIComponent(token).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
   assert.ok(html.includes('?sharecode=' + encoded), 'sharecode must be encoded as one URL component');
   const body = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
@@ -36,7 +36,7 @@ try {
   assert.doesNotThrow(() => JSON.parse(fs.readFileSync(path.join(app, 'shotflow-manifest.json'), 'utf8')));
 
   const broken = fixture('atomic');
-  const htmlPath = path.join(broken.app, 'shotflow.html');
+  const htmlPath = path.join(broken.app, 'Stillmark.html');
   const manifestPath = path.join(broken.app, 'shotflow-manifest.json');
   const originalHtml = fs.readFileSync(htmlPath, 'utf8');
   fs.writeFileSync(manifestPath, '{}');

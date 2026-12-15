@@ -3,7 +3,7 @@
   "short_name": "瞬刻",
   "description": "瞬刻摄影工作台 Stillmark —— 给独立摄影师和小团队用的轻量摄影策划小工具。从灵感、分镜到提案与实拍，把一瞬间刻成永恒画面。",
   "id": "shotflow-planner",
-  "start_url": "./shotflow.html",
+  "start_url": "./Stillmark.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",

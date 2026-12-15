@@ -1,5 +1,5 @@
 /* 生成外部 Agent 可读取的能力声明。
-   真源：package.json（应用版本）、src/js/02-core.js 的 assetArchiveLimits()、SW 文件与公开契约清单。
+   真源：应用版本、SW 及 kit/ 交换文件。
    用法：node scripts/export-capabilities.mjs [--check] */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,19 +10,6 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const checkOnly = process.argv.includes('--check');
 
 const pkg = JSON.parse(read('package.json'));
-const core = read('src/js/02-core.js');
-const limitsMatch = core.match(/function assetArchiveLimits\(\)\{[\s\S]*?return (\{[\s\S]*?\});\s*\}/);
-if (!limitsMatch) {
-  console.error('[capabilities] 无法从 src/js/02-core.js 读取 assetArchiveLimits()');
-  process.exit(1);
-}
-let limits;
-try {
-  limits = new Function('return ' + limitsMatch[1])();
-} catch (err) {
-  console.error('[capabilities] 解析上传上限失败：' + err.message);
-  process.exit(1);
-}
 const swCache = (read('shotflow-sw.js').match(/const CACHE\s*=\s*'([^']+)'/) || [])[1];
 if (!swCache) {
   console.error('[capabilities] 无法读取 SW 缓存版本');
@@ -34,34 +21,24 @@ const capabilities = {
   version: 1,
   appVersion: pkg.version,
   swCache,
+  commands: {
+    ...JSON.parse(read('kit/commands.json')),
+    api: 'window.Stillmark',
+    methods: ['describe', 'open', 'read', 'propose'],
+    guidePath: 'docs/commands.md',
+    requiresHumanConfirmation: true
+  },
   formats: {
-    'stillmark.asset-pack': {
-      containerVersion: 1,
-      dataVersion: 1,
-      kinds: ['projects', 'shots'],
-      schemaPaths: [
-        'schemas/asset-archive-manifest-v1.schema.json',
-        'schemas/asset-archive-data-v1.schema.json',
-        'schemas/project-pack-v1.schema.json'
-      ],
+    'stillmark/1': {
+      kinds: ['ideas', 'project'],
+      schemaPaths: ['kit/schema.json'],
       guidePath: 'docs/agent-guide.md',
       specPath: 'docs/asset-pack-format.md',
-      examplePaths: [
-        'examples/agent-shot-data-v1.json',
-        'examples/agent-shot-with-image-v1.stillmark.zip',
-        'examples/agent-project-data-v1.json',
-        'examples/agent-project-v1.stillmark.zip'
-      ],
-      limits
+      examplePaths: ['kit/ideas.json', 'kit/project.json', 'kit/example.zip'],
+      limits: { maxArchiveBytes: 67108864, maxJsonBytes: 2097152, maxImageBytes: 12582912, maxImages: 100 }
     }
   },
-  ui: {
-    entry: 'shotflow.html',
-    importAccept: ['.zip', '.stillmark.zip'],
-    previewAndConfirm: true,
-    validateOnly: true,
-    receipt: true
-  }
+  ui: { entry: 'Stillmark.html', importAccept: ['.json', '.zip'], previewAndConfirm: true }
 };
 
 const target = path.join(ROOT, 'capabilities.json');
