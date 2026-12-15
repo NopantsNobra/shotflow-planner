@@ -19,10 +19,10 @@ try {
   console.log(await p.innerText('#statusText'));
   const down = p.waitForEvent('download');
   await p.click('#save');
-  await (await down).saveAs('kit/example.zip');
+  await (await down).saveAs('artifacts/example.zip');
   await go('shotflow.html');
   await p.click('#openGather');
-  await p.setInputFiles('#exchangeFile', 'kit/example.zip');
+  await p.setInputFiles('#exchangeFile', 'artifacts/example.zip');
   await p.click('#exchangePreview button');
   await p.waitForSelector('#s_name');
   await p.reload();

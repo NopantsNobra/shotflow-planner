@@ -70,6 +70,10 @@ function compareTake(p) {
       photo = '';
     body.innerHTML = `<div class="compare"><div><small>最初的想法</small>${studioPic(s.refIds[0]) || `<strong>${esc(s.name)}</strong>`}<p>${esc(s.note || [s.position, s.light].filter(Boolean).join(' · '))}</p></div><div><small>我的实拍</small><div id="resultPhoto">${studioPic(key) || '<p>还没有成片</p>'}</div><label class="btn btn-ghost">选一张照片<input id="takePhoto" hidden type="file" accept="image/*"></label><button id="dropTake" ${key ? '' : 'hidden'}>移除</button></div></div><textarea id="takeNote" maxlength="300" placeholder="跟设想哪里不一样？（选填）">${esc(take.note)}</textarea><p id="takeTip">只存缩略图和短评，随整库备份保存，不进入客户文档或项目包。</p><button class="btn btn-primary" id="writeTake">保存对照</button>`;
     hydrateStudio(body);
+    if(take.key){const ask=document.createElement('button');ask.className='btn btn-ghost';ask.textContent='准备复盘';ask.onclick=()=>{
+    if(dirty||busy){body.querySelector('#takeTip').textContent='请先保存本次修改，再准备复盘。';return}
+    outDialog([{name:'设想 · '+s.name.slice(0,194),note:s.note,refIds:s.refIds.slice(0,1)},{name:'实拍 · '+s.name.slice(0,194),note:take.note,refIds:[take.key]}],null,true);
+    };body.append(ask)}
     const result = body.querySelector('#resultPhoto'),
       save = body.querySelector('#writeTake'),
       input = body.querySelector('#takePhoto'),

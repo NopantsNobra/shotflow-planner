@@ -96,7 +96,7 @@ function renderProject(){
   document.getElementById('app').innerHTML=h;
   if(!p.demo&&!p.assetPack&&p.status!=='已归档'){
     const pick=document.createElement('button');pick.className='btn btn-ghost btn-sm';pick.textContent='从灵感簿选';pick.onclick=()=>libraryFrom(p);
-    document.querySelector('#app .pactions').prepend(pick,takeButton(p));
+    document.querySelector('#app .pactions').prepend(pick,outboundButton(p),takeButton(p));
   }
   ({concept:renderConcept,mood:renderMood,shots:renderShots,schedule:renderSchedule,stuff:renderStuff,budget:renderBudget,notes:renderNotes})[view.tab](p);
 }

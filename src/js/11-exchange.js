@@ -320,7 +320,7 @@ async function exchangePreview(file, d) {
     const { x, images } = await readExchange(file);
     if (!d.open) return;
     const p = x.project;
-    stage.innerHTML = `<div id="exchangePreview"><strong>${p ? esc(p.name) : '灵感簿'}</strong><p>${p ? `${p.scenes?.length || 0} 个场景 · ${p.shots.length} 条分镜 · ${p.items?.length || 0} 件物品 · ${p.schedule?.length || 0} 条日程` : `${x.ideas.length} 条灵感`} · ${images.size} 张图片</p><p>只追加，不覆盖。再次导入会新增副本。</p><button class="btn btn-primary">${p ? '追加项目' : '追加灵感'}</button></div>`;
+    stage.innerHTML = `<div id="exchangePreview"><strong>${p ? esc(p.name) : '灵感簿'}</strong><p>${p ? `${p.scenes?.length || 0} 个场景 · ${p.shots.length} 条分镜 · ${p.items?.length || 0} 件物品 · ${p.schedule?.length || 0} 条日程` : `${x.ideas.length} 条灵感`} · ${images.size} 张图片</p><details><summary>核对画面与字段</summary><ol>${(p?.shots||x.ideas).map(row=>`<li>${esc(row.name)}</li>`).join('')}</ol><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(x,null,2))}</pre></details><p>只追加，不覆盖。再次导入会新增副本。</p><button class="btn btn-primary">${p ? '追加项目' : '追加灵感'}</button></div>`;
     const btn = stage.querySelector('button');
     btn.onclick = async () => {
       if (btn.disabled) return;

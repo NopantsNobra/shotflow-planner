@@ -21,7 +21,8 @@
     "test:e2e": "playwright test",
     "test:perf": "node tests/perf.mjs",
     "sync": "node scripts/sync-app.mjs",
-    "sync:check": "node scripts/sync-app.mjs --check"
+    "sync:check": "node scripts/sync-app.mjs --check",
+    "test:studio": "node -e \"require('node:fs').mkdirSync('artifacts',{recursive:true})\" && node tests/studio.mjs && node tests/contrast.mjs && node tests/exchange.mjs && node tests/pack.mjs && node tests/outbound.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

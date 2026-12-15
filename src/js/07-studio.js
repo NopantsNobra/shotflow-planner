@@ -139,7 +139,7 @@ function studioHome(target = null) {
        : `<section class="sample"><img src="${studioPhoto}" alt="蓝紫色霓虹灯下的空街"><div><small>拍摄练习 / 夜色</small><h2>等一个人走进光里</h2><p>先留一张空街。固定机位，再等一个路人走进霓虹的倒影。</p><button id="tryIt" class="btn btn-ghost">试拍这组</button><small>示例照片 · Unsplash</small></div></section>`
  }
  ${projects.length ? `<h2 id="recentWork" tabindex="-1">继续创作</h2><section class="stgrid">${projects.map((p) => `<button class="stproject">${studioPic(p.shots.find((s) => s.refIds.length)?.refIds[0] || p.refs?.[0]?.key)}<strong>${esc(p.name)}</strong><small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍 ${esc(p.shootDate || '自由拍摄')}</small></button>`).join('')}</section>` : ''}
- <div class="bar" hidden><span></span><button id="tagMany">打标签</button><button id="send">加入项目</button><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
+ <div class="bar" hidden><span></span><button id="outIdeas">导出所选</button><button id="tagMany">打标签</button><button id="send">加入项目</button><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
   hydrateStudio(el);
   const resume = el.querySelector('#resumeStudio');
   if (resume)
@@ -184,6 +184,7 @@ function studioHome(target = null) {
       })
   );
   el.querySelector('#blank').onclick = () => studioNew([]);
+  el.querySelector('#outIdeas').onclick=()=>outDialog([...chosen]);
   el.querySelector('#combine').onclick = () => studioNew([...chosen]);
   libraryWire(el, box, items, chosen);
   if (target) {
@@ -371,7 +372,7 @@ function studioSeries(p) {
   );
   hydrateStudio(el);
   studioBind(el, 'frame', p);
-  if(p.shots.length)el.querySelector('h2').append(takeButton(p));
+  if(p.shots.length)el.querySelector('h2').after(outboundButton(p),takeButton(p));
   el.querySelector('#sthome').onclick = () => {
     studioHome();
     window.scrollTo(0, 0);
