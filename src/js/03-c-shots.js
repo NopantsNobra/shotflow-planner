@@ -159,6 +159,7 @@ function batchShotControls(p){
     +'<button class="btn btn-primary btn-sm" '+doAttrs('apply-batch-shots')+'>应用</button>'
     +'<span id="batchNewDateRow" hidden><input type="date" id="batchNewDate" value="'+esc(addDays(shootDatesOf(p).slice(-1)[0]||p.shootDate||todayStr(),1))+'">'
       +'<span class="muted">新日期会随本次应用加入项目并重排</span></span>'
+    +'<span class="muted">分镜包含项目名、分镜与场景原文、参考图及标签，分享前请核对。</span>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('export-batch-shots')+'>导出所选分镜</button>'
     +(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-batch-shots-direct')+'>直接保存到文件</button>':'')+'</div>';
 }

@@ -73,17 +73,12 @@ async function exportArchiveProjects(entries,scope,direct=false){
       catch(err){if(err.name==='AbortError'){toast('已取消保存');return;}throw err;}
     }
     op=startArchiveOperation('导出 ZIP 资产包');
-    /* 交给外部 Agent 的包默认脱敏；完整备份仍保留原数据。打包时可单独选择保留原文，读取失败时按脱敏处理。
-       脱敏用字段级白名单 redactForAgentPack：清空所有可能夹带客户/私人信息的自由文本，
-       只保留结构、排程与图片依赖。绝不再用「删几个字段」的黑名单（会漏掉分镜/场景/日程备注等）。 */
-    const original=scope==='projects'&&document.getElementById('packOriginal');
-    const sanitize=original?!original.checked:document.getElementById('packSanitize')?.checked!==false;
     const data={dataVersion:1,kind:scope,
-      entries:entries.map(p=>sanitize?redactForAgentPack(p):JSON.parse(JSON.stringify(p))),
+      entries:JSON.parse(JSON.stringify(entries)),
       packId:crypto.randomUUID()};
     if(scope==='shots'&&data.entries.length===1&&data.entries[0]&&!data.entries[0].assetPack){
       const hintSource=data.entries[0];
-      // 去标识化：脱敏后不再外发项目名与客户名，targetHint 只保留 id 供预览选择
+      // targetHint 只保留 id 供预览选择
       data.targetHint={id:String(hintSource.id||'')};
     }
     const poseKeys=new Map();
@@ -112,8 +107,7 @@ async function exportArchiveProjects(entries,scope,direct=false){
       if(op.controller.signal.aborted)throw Error('已取消资产包导出');
       downloadBlob(new Blob(chunks,{type:'application/zip'}),filename);
     }
-    toast((sanitize?'[已脱敏] ':'[未脱敏·原文] ')+'已导出 '+result.projects+' 个策划案 · '+result.uniqueImages+' 张唯一图片'
-      +(sanitize?'（文字已清空，仍含排程日期与授权图片）':''),6500);
+    toast('已导出 '+result.projects+' 个项目 · '+result.uniqueImages+' 张唯一图片 · 保留原文',6500);
   }catch(err){toast('项目包未完成：'+String(err.message||err),6000);}
   finally{
     // The writer already aborts incomplete output; also cover failures before
@@ -192,7 +186,8 @@ async function previewArchiveImport(file){
       :'分镜包只包含所选分镜及依赖；追加到现有项目时，不会覆盖其他项目资料或日程。';
     const duplicate=seen?'⚠ 该资产包 ID 已于 '+seen.at+' 导入过；如确需重复写入，请在下方确认。':'';
     const vocab=archiveVocabNotice(session.data.entries);
-    const baseDesc='将新增 '+s.projects+' 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'')+vocab;
+    const warning=session.data.entries.some(p=>p.name==='未命名策划案（已脱敏）')?'旧包已清空策划文字，无法还原。请从原项目重新打包。\n':'';
+    const baseDesc=warning+'将新增 '+s.projects+' 个策划案：'+names+'；'+summary+' 保留现有数据与收藏。'+privacy+(duplicate?'\n'+duplicate:'')+vocab;
     const cancel=()=>{controller.abort();session.close().catch(()=>{});};
     askConfirm('导入 ZIP 资产包？',baseDesc,()=>{
       const target=document.getElementById('archiveImportTarget').value;
@@ -231,7 +226,7 @@ function adaptArchiveEntryV1ToProject(raw,options){
   }
   const project=sanitizeProject(input,createId);
   if(!project)throw Error('文件中有非法项目');
-  migrate(project);project.demo=false;project.assetPack=false;project.name=project.name.slice(0,116)+'（导入）';
+  migrate(project);project.demo=false;project.assetPack=false;
   const remap=key=>{
     if(!imageMap.has(key))throw Error('图片依赖缺失');
     return imageMap.get(key);
@@ -260,6 +255,16 @@ async function applyArchiveImport(opened,controller,targetId='',file=null){
     const needed=target?new Set(opened.data.entries[0].shots.flatMap(s=>s.refIds||[])):null;
     const map=new Map(opened.manifest.images.filter(m=>!needed||needed.has(m.key)).map(m=>[m.key,'archive-'+crypto.randomUUID()]));
     const imported=opened.data.entries.map(raw=>adaptArchiveEntryV1ToProject(raw,{target,needed,imageMap:map}));
+    const existingNames=new Set(all.map(p=>p.name));
+    if(!target)for(const p of imported){
+      const name=p.name;
+      let i=1;
+      while(existingNames.has(p.name)){
+        const suffix=i===1?'（导入）':'（导入 '+i+'）';
+        p.name=name.slice(0,120-suffix.length)+suffix;i++;
+      }
+      existingNames.add(p.name);
+    }
     const arr=target?all.map(p=>p.id===targetId?appendArchiveShots(p,imported[0]):p):all.concat(imported),staged=[];
     const check=()=>{if(op.controller.signal.aborted)throw Error('已取消资产包导入');if(persistConflict||generation!==persistGeneration)throw Error('现有项目已变化，请刷新后重试');};
     check();

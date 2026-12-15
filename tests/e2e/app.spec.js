@@ -971,18 +971,6 @@ test('v5 项目包追加多个策划案且拒绝歧义类型，保留原项目',
 });
 
 
-// Only synthetic round-trip fixtures need their original text in the ZIP.
-async function disableZipRedactionFromBoard(page){
-  await page.getByRole('button',{name:'⚙ 设置'}).click();
-  const settings=page.locator('#settingsModal');
-  const option=settings.locator('#packSanitize');
-  await expect(option).toBeChecked();
-  await option.uncheck();
-  await settings.getByRole('button',{name:'关闭'}).click();
-  await expect(settings).not.toBeVisible();
-  await expect(option).not.toBeChecked();
-}
-
 test('看板选择两个完整项目打包，保留各自执行状态',async({page})=>{
   await setupV108Project(page);
   await page.evaluate(()=>{updateCur(p=>p.shots[0].done=true);});
@@ -990,7 +978,6 @@ test('看板选择两个完整项目打包，保留各自执行状态',async({pa
   await createProject(page,'第二策划');
   await page.keyboard.press('Escape');
   await expect(page.locator('#app [onclick],#app [onchange]')).toHaveCount(0);
-  await disableZipRedactionFromBoard(page);
   await page.getByRole('button',{name:'打包项目'}).click();
   await page.getByRole('button',{name:'选择项目 V108 测试案'}).click();
   await page.getByRole('button',{name:'选择项目 第二策划'}).click();
@@ -1009,7 +996,6 @@ test('看板选择两个完整项目打包，保留各自执行状态',async({pa
 test('非收藏分镜精确导出并导入新项目，保留原始项目和图片',async({page})=>{
   await setupV108Project(page);
   await page.keyboard.press('Escape');
-  await disableZipRedactionFromBoard(page);
   await page.locator('.pcard',{hasText:'V108 测试案'}).click();
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOck23AwMDAxMDAwMDAAAAPKgE7rCeNpwAAAABJRU5ErkJggg==';
   await page.evaluate(async(image)=>{
@@ -1018,7 +1004,8 @@ test('非收藏分镜精确导出并导入新项目，保留原始项目和图�
     updateCur(p=>{
       p.client='不应进入分镜包的客户';
       p.refs.push({id:'portable-meta',key:'portable-ref',name:'参考图',tags:['参考']});
-      p.scenes.push({id:'portable-scene',name:'选中场景'});
+      p.scenes.push({id:'portable-scene',name:'选中场景',note:'场景备注'});
+      p.notes.push({id:'other-note',content:'项目笔记不随分镜导出'});
       Object.assign(p.shots[0],{refIds:['portable-ref'],sceneId:'portable-scene',done:true,fav:false});
       p.shots.push({...p.shots[0],id:'not-selected',name:'未选择分镜',done:false});
     });
@@ -1043,8 +1030,12 @@ test('非收藏分镜精确导出并导入新项目，保留原始项目和图�
   expect(entry.shots[0].done).toBe(true);
   expect(entry.shots[0].note).toBe('原备注');
   expect(entry.client).toBeUndefined();
-  expect(entry.scenes).toHaveLength(1);
+  expect(entry.name).toBe('V108 测试案（分镜选集）');
+  expect(entry.notes).toEqual([]);
+  expect(entry.scenes).toMatchObject([{name:'选中场景',note:'场景备注'}]);
+  expect(entry.refs).toMatchObject([{name:'参考图',tags:['参考']}]);
   expect(pack.images['portable-ref']).toBe(image);
+  await expect(page.locator('.batch-bar')).toContainText('含项目名、分镜与场景原文、参考图及标签');
   await page.keyboard.press('Escape');
   await page.locator('#importFile').setInputFiles({name:'shots.stillmark.zip',mimeType:'application/zip',buffer:zipBytes});
   await expect(page.locator('#confirmModal')).toHaveClass(/show/);
@@ -1061,7 +1052,7 @@ test('非收藏分镜精确导出并导入新项目，保留原始项目和图�
 });
 
 
-test('默认脱敏 ZIP：移除合成私密文字，保留模块数组、排程与引用图片',async({page})=>{
+test('项目归档 ZIP：保留原文，保留模块数组、排程与引用图片',async({page})=>{
   await setupV108Project(page);
   const image='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGOck23AwMDAxMDAwMDAAAAPKgE7rCeNpwAAAABJRU5ErkJggg==';
   await page.evaluate(async(image)=>{
@@ -1083,7 +1074,7 @@ test('默认脱敏 ZIP：移除合成私密文字，保留模块数组、排程�
   await page.getByRole('button',{name:'选择项目 V108 测试案'}).click();
   const [download]=await Promise.all([page.waitForEvent('download'),(async()=>{
     await page.getByRole('button',{name:'导出所选项目'}).click();
-    await expect(page.locator('#toast')).toContainText('[已脱敏]');
+    await expect(page.locator('#toast')).toContainText('保留原文');
   })()]);
   const pack=await page.evaluate(async bytes=>{
     const archive=await openAssetArchive(new Blob([Uint8Array.from(bytes)]),globalThis.zip);
@@ -1096,13 +1087,13 @@ test('默认脱敏 ZIP：移除合成私密文字，保留模块数组、排程�
   expect(pack.data.kind).toBe('projects');
   expect(pack.data.entries).toHaveLength(1);
   const entry=pack.data.entries[0];
-  expect(entry.name).toBe('未命名策划案（已脱敏）');
-  expect(entry.client).toBe('');
+  expect(entry.name).toBe('V108 测试案');
+  expect(entry.client).toBe('合成客户名称');
   expect(entry.workspaceCustom).toEqual(['shots','schedule']);
   expect(entry.shots).toHaveLength(1);
-  expect(entry.shots[0]).toMatchObject({name:'未命名分镜',note:'',date:'2026-11-24',sceneId:'redaction-scene',refIds:['redaction-ref']});
-  expect(entry.scenes.find(x=>x.id==='redaction-scene')).toMatchObject({name:'未命名场景',note:''});
-  expect(entry.schedule.find(x=>x.id==='redaction-event')).toMatchObject({title:'未命名日程',start:'09:00',end:'09:05'});
+  expect(entry.shots[0]).toMatchObject({name:'原始分镜',note:'合成分镜备注',date:'2026-11-24',sceneId:'redaction-scene',refIds:['redaction-ref']});
+  expect(entry.scenes.find(x=>x.id==='redaction-scene')).toMatchObject({name:'合成场景名'});
+  expect(entry.schedule.find(x=>x.id==='redaction-event')).toMatchObject({title:'合成日程名',start:'09:00',end:'09:05'});
   expect(pack.images['redaction-ref']).toBe(image);
 });
 
@@ -1203,7 +1194,6 @@ test('ZIP 导入确认前不写入，取消暂存时项目及图片均不改变'
 
 test('ZIP 直接保存：特性检测、分块写出、取消选择与写入失败不降级下载',async({page})=>{
   await openFreshApp(page);
-  await disableZipRedactionFromBoard(page);
   const result=await page.evaluate(async()=>{
     const original=globalThis.showSaveFilePicker,parts=[];let closed=0,aborts=0,picks=0,downloads=0,writeCount=0;
     const download=downloadBlob;downloadBlob=()=>{downloads++;};

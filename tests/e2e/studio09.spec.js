@@ -12,13 +12,38 @@ async function setup(p, names) {
     await p.click('.crumb');
   }
 }
-for (const full of [true, false])
-  test('多项目回导 ' + (full ? '保留原文' : '脱敏'), async ({ page, browser }) => {
-    const names = ['海风', '山间'];
+for (const names of [['海风'], ['海风', '山间']])
+  test(`默认回导 ${names.length} 个项目，原文和场景关联不丢`, async ({ page, browser }) => {
     await setup(page, names);
+    await page.evaluate(async (names) => {
+      for (const name of names) {
+        const p = loadP().find((x) => x.name === name);
+        p.client = name + '委托';
+        p.location = '北岸';
+        p.concept.theme = '潮汐';
+        p.scenes.push({ id: 'coast', name: '沙滩', note: '看潮位' });
+        p.shots.push({
+          id: 'wave',
+          sceneId: 'coast',
+          name: name + '远景',
+          note: '等浪花',
+          duration: 10,
+          refIds: [],
+          done: true
+        });
+        p.budget.push({ id: 'fee', item: '车费', amount: 80 });
+        p.notes.push({ id: 'note', content: '日落前' });
+        p.items.push({ id: 'bag', name: '三脚架' });
+        p.todos.push({ id: 'call', title: '确认时间' });
+        p.schedule.push({ id: 'meet', title: '集合', date: '2027-03-01', start: '08:00', end: '08:15' });
+        p.mood.push({ id: 'blue', type: 'text', content: '蓝调' });
+      }
+      saveP(loadP());
+      await flushPersist();
+    }, names);
     await hit(page, '打包项目');
     for (const n of names) await hit(page, '选择项目 ' + n);
-    if (full) await page.check('#packOriginal');
+
     const wait = page.waitForEvent('download');
     await hit(page, '导出所选项目');
     const file = test.info().outputPath('renamed.zip');
@@ -29,19 +54,29 @@ for (const full of [true, false])
       await fresh.click('#manage');
       await hit(fresh, '导入交换包');
       await fresh.setInputFiles('#exchangeFile', file);
-      await expect(fresh.locator('#confirmDesc')).toContainText('新增 2 个策划案');
+      await expect(fresh.locator('#confirmDesc')).toContainText(`新增 ${names.length} 个策划案`);
       await fresh.click('#confirmOk');
       await expect(fresh.locator('#packResultModal')).toHaveClass(/show/);
       await fresh.reload();
       await fresh.click('#manage');
-      expect(
-        await fresh.evaluate(() =>
-          loadP()
-            .filter((p) => !p.demo && p.id !== STUDIO_BOX)
-            .map((p) => p.name)
-            .sort()
-        )
-      ).toEqual(names.sort().map((n) => (full ? n : '未命名策划案（已脱敏）') + '（导入）'));
+      const rows = await fresh.evaluate(() => loadP().filter((p) => !p.demo && p.id !== STUDIO_BOX));
+      expect(rows).toHaveLength(names.length);
+      for (const name of names) {
+        const row = rows.find((p) => p.name === name);
+        expect(row).toMatchObject({
+          client: name + '委托',
+          location: '北岸',
+          concept: { theme: '潮汐' },
+          shots: [{ name: name + '远景', note: '等浪花', done: true }],
+          budget: [{ item: '车费', amount: 80 }],
+          notes: [{ content: '日落前' }],
+          items: [{ name: '三脚架' }],
+          todos: [{ title: '确认时间' }],
+          mood: [{ content: '蓝调' }]
+        });
+        expect(row.schedule.some((s) => s.title === '集合')).toBe(true);
+        expect(row.scenes.find((s) => s.id === row.shots[0].sceneId)).toMatchObject({ name: '沙滩', note: '看潮位' });
+      }
     } finally {
       await fresh.close();
     }

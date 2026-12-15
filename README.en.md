@@ -1,10 +1,10 @@
 # Stillmark · A photography workbench
 
-Base version **v11.1.9** (current) · Studio 09 preview
+Base version **v11.1.9** (current) · Studio 10 preview
 
 Write down the picture you want to take. A date and a location can wait.
 
-Open [Stillmark.html](Stillmark.html) in a desktop browser after extracting the Studio 09 preview. The interface is in Chinese. Type a line and press **记下** to save it. Select frames in order and choose **组成随拍** to make a shot list, or **加入项目** to add them to a project.
+Open [Stillmark.html](Stillmark.html) in a desktop browser after extracting the Studio 10 preview. The interface is in Chinese. Type a line and press **记下** to save it. Select frames in order and choose **组成随拍** to make a shot list, or **加入项目** to add them to a project.
 
 ![Select two ideas, inspect the export and preview a returned plan](docs/images/workflow.jpg)
 
