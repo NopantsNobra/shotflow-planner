@@ -125,6 +125,7 @@ async function renderShots(p){
 /* 分镜搜索：防抖 + 只重绘 #shotListWrap，表单与搜索框不动，焦点不丢 */
 let shotFilterTimer=null;
 function setShotFilter(v){
+  if(view.batchMode){view.batchShots=[];const count=document.getElementById('batchCount');if(count)count.textContent='已选 0 条';}
   view.shotFilter=v;
   clearTimeout(shotFilterTimer);
   shotFilterTimer=setTimeout(function(){
@@ -159,6 +160,7 @@ function batchShotControls(p){
     +'<button class="btn btn-primary btn-sm" '+doAttrs('apply-batch-shots')+'>应用</button>'
     +'<span id="batchNewDateRow" hidden><input type="date" id="batchNewDate" value="'+esc(addDays(shootDatesOf(p).slice(-1)[0]||p.shootDate||todayStr(),1))+'">'
       +'<span class="muted">新日期会随本次应用加入项目并重排</span></span>'
+    +'<button class="btn btn-danger btn-sm" '+doAttrs('delete-selected-shots')+'>删除所选分镜</button>'
     +'<span class="muted">分镜包含项目名、分镜与场景原文、参考图及标签，分享前请核对。</span>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('export-batch-shots')+'>导出所选分镜</button>'
     +(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-batch-shots-direct')+'>直接保存到文件</button>':'')+'</div>';
@@ -658,3 +660,23 @@ function delShot(id){
   renderProject();
 }
 
+
+function removeSelectedShots(){
+  const p=cur();if(!p||p.demo||!view.batchMode)return;
+  const visible=new Set([...document.querySelectorAll('#shotList .shot')].map(el=>el.dataset.id));
+  const ids=new Set(view.batchShots.filter(id=>visible.has(id))),rows=p.shots.filter(s=>ids.has(s.id));
+  if(!rows.length){toast('请先勾选分镜');return;}
+  const generation=persistGeneration;
+  askConfirm('删除选中的 '+rows.length+' 条分镜？','「'+p.name+'」\n'+rows.map(s=>s.name).join('、')+'\n关联的成片对照也会移除，参考图库保留。',()=>{
+    if(cur()!==p||generation!==persistGeneration){toast('项目已变化，请重新确认');return;}
+    const copy=JSON.parse(JSON.stringify(p));
+    copy.shots=copy.shots.filter(s=>!ids.has(s.id));
+    if(copy.studioTakes)for(const id of ids)delete copy.studioTakes[id];
+    for(const day of new Set(rows.map(s=>s.date).filter(Boolean)))applyDay(copy,day,null);
+    copy.updatedAt=Date.now();
+    removalWithUndo(loadP().map(x=>x===p?copy:x),'已删除 '+rows.length+' 条分镜',()=>{
+      if(view.mode==='project'&&view.pid===p.id){view.batchShots=[];view.batchMode=false;view.editingShotId=null;view.editingShotEditId=null;renderProject();}
+      else if(view.mode==='board')renderBoard();
+    });
+  });
+}

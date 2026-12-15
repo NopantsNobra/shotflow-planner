@@ -2,17 +2,20 @@
 let boardQueryTimer=null;
 /* 搜索输入走防抖 + 局部重绘（只刷新表格区），输入框不重建，焦点不丢 */
 function setBoardQuery(v){
-  view.boardQuery=v;
+  if(view.boardDeleteMode)clearBoardPackSelection();
+  view.stageFocus=null;view.boardQuery=v;
   clearTimeout(boardQueryTimer);
   boardQueryTimer=setTimeout(refreshBoardGrid,160);
 }
 /* 看板列区（空状态 + 六列看板）：renderBoard 全量绘与 setBoardQuery 局部刷新共用 */
 function boardGridHtml(all,ps,t){
-  let g='';
+  if(view.boardDeleteMode)ps=ps.filter(canRemoveProject);
+  const active=STATUSES.includes(view.stageFocus)?view.stageFocus:STATUSES.find(stage=>ps.some(p=>!p.demo&&p.status===stage))||STATUSES.find(stage=>ps.some(p=>p.status===stage))||STATUSES[0];
+  let g='<nav class="stage-nav" aria-label="项目阶段">'+STATUSES.map(stage=>'<button aria-pressed="'+(stage===active)+'" '+doAttrs('focus-stage',[stage])+'>'+stage+'<small>'+ps.filter(p=>p.status===stage).length+'</small></button>').join('')+'</nav>';
   if(!ps.length){ g+='<div class="card board-empty" style="text-align:center;padding:56px 24px"><p class="muted">'+(all.length?'没有匹配的策划案，换个关键词或切换筛选。':'还没有策划案。点击右上角「新建策划案」，从一缕灵感开始。')+'</p></div>'; }
   g+='<div class="board">'+STATUSES.map((s,i)=>{
     const col=ps.filter(p=>p.status===s);
-    return '<section class="bcol" data-stage="'+s+'"><div class="bcol-head"><span class="dot st-'+i+'"></span><h3>'+s+'</h3><span class="count">'+col.length+'</span></div>'
+    return '<section class="bcol" data-active="'+(s===active)+'" data-stage="'+s+'"><div class="bcol-head"><span class="dot st-'+i+'"></span><h3>'+s+'</h3><span class="count">'+col.length+'</span></div>'
       + (col.length ? col.map(p=>projectCardHtml(p,i,t)).join('') : '<div class="bempty">暂无项目</div>')
       +'</section>';
   }).join('')+'</div>';
@@ -26,6 +29,7 @@ function projectCardHtml(p,i,t){
   const overdue=p.todos.filter(x=>!x.done&&x.due&&x.due<t).length;
   const cd=shootCountdown(p,t);
   const selecting=!!view.boardPackMode,selected=selecting&&(view.boardPackIds||[]).includes(p.id);
+  if(view.boardDeleteMode&&p.demo)return '';
   const movable=!selecting&&!p.demo;
   const attrs=movable?' draggable="true" data-move="'+esc(p.id)+'"':'';
   return '<article'+attrs+' class="pcard st-'+i+(selected?' selected':'')+'" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+esc((selecting?'选择项目 ':'打开项目 ')+p.name)+'" '+doAttrs(selecting?'select-board-pack':'open-project',[p.id])+'>'
@@ -35,6 +39,7 @@ function projectCardHtml(p,i,t){
     +'<div class="pbar"><i style="width:'+pct+'%"></i></div>'
     +'<div class="pfoot"><span class="pct">'+pct+'% 完成</span>'+(overdue?'<span class="tag red">逾期 '+overdue+'</span>':'')+'</div>'
     +(movable?'<select class="stage-pick" aria-label="移动项目阶段">'+STATUSES.map(stage=>'<option '+(stage===p.status?'selected':'')+'>'+stage+'</option>').join('')+'</select>':'')
+    +(movable?'<button class="remove-one" aria-label="删除项目" title="删除项目" '+doAttrs('delete-project',[p.id])+'>删除</button>':'')
     +'</article>';
 }
 /* 拍摄倒计时文案（看板卡 / 项目页头部共用；活动阶段才有意义） */
@@ -55,8 +60,8 @@ function renderBoard(){
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('open-settings')+'>⚙ 设置</button>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('open-exchange')+'>导入交换包</button>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-validate')+'>校验原生归档</button>'
-    +'<button class="btn btn-danger btn-sm" '+doAttrs('clear-all')+'>清空</button>'
-    +'<button class="btn btn-ghost btn-sm" '+doAttrs('toggle-board-pack-mode')+'>'+(view.boardPackMode?'退出打包':'打包项目')+'</button>'
+    +'<button class="btn btn-ghost btn-sm" '+doAttrs('toggle-cleanup')+'>'+(view.boardDeleteMode?'退出删除':'批量删除')+'</button>'
+    +'<button class="btn btn-ghost btn-sm" '+doAttrs('toggle-board-pack-mode')+'>'+(view.boardPackMode&&!view.boardDeleteMode?'退出打包':'打包项目')+'</button>'
     +'<button class="btn btn-primary" '+doAttrs('new-project')+'>新建策划案</button>'
     +'<input type="file" id="importFile" accept=".json,.zip,.stillmark.zip" style="display:none" data-change="import-backup">'
     +'<input type="file" id="validateFile" accept=".zip,.stillmark.zip" style="display:none" data-change="validate-pack"></div></header>'
@@ -79,7 +84,7 @@ function renderBoard(){
     +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>'
     +'<input id="boardSearch" placeholder="搜索策划案、客户、主题、分镜或沟通记录…" value="'+esc(view.boardQuery)+'" data-input="board-query">'
     +'</div><div class="seg">'+['全部','进行中','已归档'].map(s=>'<button class="'+(view.boardScope===s?'on':'')+'" '+doAttrs('board-scope',[s])+'>'+s+'</button>').join('')+'</div></div>'
-    +(view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><p class="muted">保留策划原文、客户信息、预算和关联图片。回导新增副本，不覆盖原件。实拍与短评请用完整备份。</p></div>':'')
+    +(view.boardDeleteMode?'<div class="card cleanup row"><b id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</b><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-danger btn-sm" '+doAttrs('delete-selected-projects')+'>删除所选项目</button></div>':view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><p class="muted">保留策划原文、客户信息、预算和关联图片。回导新增副本，不覆盖原件。实拍与短评请用完整备份。</p></div>':'')
     +'<div id="boardGrid">'+boardGridHtml(all,ps,t)+'</div>';
   document.getElementById('app').innerHTML=h;
   bindBoardMoves(document.getElementById('boardGrid'));
@@ -96,7 +101,7 @@ function refreshBoardGrid(){
   const ps=all.filter(p=>matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   host.innerHTML=boardGridHtml(all,ps,todayStr());
 }
-function toggleBoardPackMode(){view.boardPackMode=!view.boardPackMode;view.boardPackIds=[];renderBoard();}
+function toggleBoardPackMode(){view.boardPackMode=view.boardDeleteMode||!view.boardPackMode;view.boardDeleteMode=false;view.boardPackIds=[];renderBoard();}
 function refreshBoardPackSelection(){
   document.querySelectorAll('#boardGrid .pcard').forEach(el=>{
     const selected=(view.boardPackIds||[]).includes(el.dataset.a0?JSON.parse(el.dataset.a0):'');
@@ -113,7 +118,9 @@ function toggleBoardPackProject(id){
 function selectVisibleBoardPacks(){
   if(!view.boardPackMode)return;
   const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX),q=(view.boardQuery||'').trim().toLowerCase();
-  const visible=all.filter(p=>!p.demo&&matchBoardScope(p,view.boardScope)&&searchHit(p,q));
+  if(view.boardDeleteMode){clearTimeout(boardQueryTimer);refreshBoardGrid();}
+  const stage=matchMedia('(max-width:1050px)').matches?document.querySelector('.bcol[data-active="true"]')?.dataset.stage:null;
+  const visible=all.filter(p=>(!stage||p.status===stage)&&!p.demo&&matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   view.boardPackIds=[...new Set(view.boardPackIds.concat(visible.map(p=>p.id)))];refreshBoardPackSelection();
 }
 function clearBoardPackSelection(){view.boardPackIds=[];refreshBoardPackSelection();}
@@ -302,6 +309,7 @@ async function moveBoardProject(id, status, expected, undo=false){
   const projects=loadP(), p=projects.find(row=>row.id===id);
   if(!document.getElementById('boardGrid')||!p||p.demo||p.assetPack||id===STUDIO_BOX||view.mode!=='board'||view.boardPackMode||!STATUSES.includes(status)||p.status!==expected||status===expected)return;
   if(persistConflict||persistClearing||persistFailed){refreshBoardGrid();toast('请先处理保存问题');return;}
+  view.stageFocus=status;
   p.status=status;p.updatedAt=Date.now();saveP(projects);
   // Only display the destination once the move survives a reload.
   const grid=document.getElementById('boardGrid');
@@ -343,4 +351,68 @@ function bindBoardMoves(grid){
     e.preventDefault();const {card,from}=drag,col=e.target.closest('.bcol');reset();
     if(col&&grid.contains(card))moveBoardProject(card.dataset.move,col.dataset.stage,from);
   });
+}
+
+// Commit only against the exact library the user saw. Never remove shared image blobs here.
+async function commitRemoval(next, generation, onSaved){
+  if(persistClearing||persistConflict||persistFailed||!idb.ready()||generation!==persistGeneration){toast('数据已变化或未保存，请检查后重试');return;}
+  const app=document.getElementById('app'), baseline=JSON.stringify(loadP());
+  app.inert=true;
+  try{
+    await flushPersist();
+    if(generation!==persistGeneration||persistConflict||persistFailed||persistClearing||!projectDataEqual(JSON.parse(baseline),JSON.parse(persistExpected))){toast('内容已变化，请重新选择');return;}
+    persistClearing=true;
+    try{
+      if(!await idb.putProjects(next,persistExpected)){markPersistConflict();return;}
+      persistExpected=JSON.stringify(next);
+      if(generation!==persistGeneration){markPersistConflict();return;}
+      projectsCache=next;persistGeneration++;notifyProjectChange();
+    }finally{persistClearing=false;}
+  }catch{toast('写入失败，未完成操作');return;}
+  finally{app.inert=false;}
+  onSaved();
+}
+function removalWithUndo(next,message,refresh){
+  const before=loadP().slice();
+  commitRemoval(next,persistGeneration,()=>{
+    const revision=persistGeneration,expected=persistExpected;
+    refresh();
+    toast(message,10000,{label:'撤销',fn:()=>{
+      if(revision!==persistGeneration||expected!==persistExpected){toast('项目已更改，不能覆盖新的编辑');return;}
+      commitRemoval(before,revision,()=>{refresh();toast('已撤销删除');});
+    }});
+  });
+}
+function canRemoveProject(p){return !p.demo&&!p.assetPack&&p.id!==STUDIO_BOX;}
+function askProjectRemoval(id){
+  const batch=!id;
+  if(batch&&!view.boardDeleteMode)return;
+  const ids=new Set(batch?view.boardPackIds:[id]);
+  if(batch){
+    const shown=new Set([...document.querySelectorAll('#boardGrid .pcard')].filter(el=>el.getClientRects().length).map(el=>JSON.parse(el.dataset.a0)));
+    if([...ids].some(key=>!shown.has(key))){clearBoardPackSelection();toast('显示范围已变化，请重新选择');return;}
+  }
+  const rows=loadP().filter(p=>ids.has(p.id)&&canRemoveProject(p));
+  if(!rows.length||rows.length!==ids.size){toast('请选择要删除的项目');return;}
+  const generation=persistGeneration;
+  const count=rows.reduce((sum,p)=>sum+p.shots.length,0);
+  askConfirm(batch?'删除选中的 '+rows.length+' 个项目？':'删除项目？',
+    rows.map(p=>'「'+p.name+'」').join('、')+'\n将一并删除 '+count+' 条分镜及这些项目的策划资料和成片对照。不会删除灵感簿或其他项目。',()=>{
+      if(generation!==persistGeneration){toast('项目已变化，请重新确认');return;}
+      const board=view.mode==='board'?{boardQuery:view.boardQuery,boardScope:view.boardScope,stageFocus:view.stageFocus}:{};
+      removalWithUndo(loadP().filter(p=>!ids.has(p.id)),'已删除 '+rows.length+' 个项目',()=>{
+        view=freshView(board);renderBoard();
+      });
+    });
+}
+function toggleProjectCleanup(){
+  view.boardDeleteMode=!view.boardDeleteMode;view.boardPackMode=view.boardDeleteMode;view.boardPackIds=[];renderBoard();
+}
+function focusBoardStage(stage){
+  if(!STATUSES.includes(stage))return;
+  view.stageFocus=stage;
+  if(view.boardDeleteMode)clearBoardPackSelection();
+  refreshBoardGrid();
+  document.querySelector('.stage-nav [aria-pressed="true"]')?.focus({preventScroll:true});
+  document.getElementById('boardGrid').scrollIntoView({block:'start'});
 }

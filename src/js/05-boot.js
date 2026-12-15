@@ -157,7 +157,12 @@ const ACTIONS=Object.freeze({
   'pick-backup':{fn:(id)=>(['importFile','assetImportFile','settingsImportFile'].includes(id)&&document.getElementById(id)?.click()),argc:1,types:["s"]},
   'open-exchange':{fn:()=>gatherDialog(),argc:0,types:[]},
   'pick-validate':{fn:()=>document.getElementById('validateFile')?.click(),argc:0,types:[]},
-  'clear-all':{fn:()=>clearAll(),argc:0,types:[]},
+  'toggle-cleanup':{fn:()=>toggleProjectCleanup(),argc:0,types:[]},
+  'delete-project':{fn:(id)=>askProjectRemoval(id),argc:1,types:["s"]},
+  'delete-selected-projects':{fn:()=>askProjectRemoval(),argc:0,types:[]},
+  'delete-selected-shots':{fn:()=>removeSelectedShots(),argc:0,types:[]},
+  'focus-stage':{fn:(s)=>focusBoardStage(s),argc:1,types:["s"]},
+  'clear-all':{fn:()=>{closeSettings();clearAll();},argc:0,types:[]},
   'new-project':{fn:()=>newProject(),argc:0,types:[]},
   'board-scope':{fn:(scope)=>setDelegatedBoardScope(scope),argc:1,types:["s"]},
   'toggle-board-pack-mode':{fn:()=>toggleBoardPackMode(),argc:0,types:[]},
@@ -281,7 +286,8 @@ document.addEventListener('change',e=>{
 
 function setDelegatedBoardScope(scope){
   if(!['全部','进行中','已归档'].includes(scope))return;
-  view.boardScope=scope;renderBoard();
+  if(view.boardDeleteMode)clearBoardPackSelection();
+  view.stageFocus=null;view.boardScope=scope;renderBoard();
 }
 function returnDelegatedBoard(){view=freshView();renderBoard();}
 document.addEventListener('input',e=>{

@@ -565,3 +565,25 @@ body:has(.studio .bar:not([hidden])) .toast{bottom:calc(132px + env(safe-area-in
 .ideaPicker .btn-primary{width:100%}.ideaPicker .strow{flex:1 0 165px}
 #docModal .doc-bar .row{flex-wrap:wrap}#coverStyle,#coverImage{width:auto;min-height:36px;font-size:14px}
 @media(max-width:640px){#docModal .doc-bar-title{display:none}#docModal .doc-bar{padding:8px}#docModal .doc-bar .row{gap:5px}.ideaPicker .strow{flex-basis:100%}}
+
+/* The full board fits without horizontal scrolling. Small screens use the same six stages as tabs. */
+#app:has(#boardGrid){max-width:1680px;padding-inline:clamp(12px,2vw,32px)}
+#boardGrid .board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;overflow:visible;scroll-snap-type:none}
+#boardGrid .bcol{max-width:none;min-width:0;padding:5px;margin:0}
+#boardGrid .bcol-head{position:sticky;top:0;z-index:2;background:var(--bg);padding:12px 5px;margin-bottom:8px}
+#boardGrid .pcard{padding:12px 10px;overflow-wrap:anywhere}
+.pcard .remove-one{float:right;margin-top:9px;min-height:30px;font-size:12px;padding:0 6px;color:var(--ink3);background:none}
+.pcard .remove-one:hover,.pcard .remove-one:focus{color:var(--red)}
+#confirmDesc{max-height:48vh;overflow:auto;white-space:pre-line;overflow-wrap:anywhere}
+.stage-nav{display:none}
+.cleanup{flex-wrap:wrap;background:var(--surface)}
+@media(max-width:1050px){
+ #boardGrid .board{display:block}#boardGrid .bcol:not([data-active=true]){display:none}
+ #boardGrid .bcol-head{display:none}
+ #boardGrid .bcol[data-active=true]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;align-content:start}
+ .stage-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:3;border-bottom:1px solid var(--line)}
+ .stage-nav button{padding:7px 0;background:transparent;color:var(--ink2);font-size:clamp(11px,3.1vw,14px);border-radius:8px}
+ .stage-nav small{display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+ .stage-nav button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+ .pcard .remove-one{min-height:42px}
+}

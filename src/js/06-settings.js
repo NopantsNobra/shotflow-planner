@@ -196,6 +196,7 @@ function settingsDataHtml(){
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-backup',['settingsImportFile'])+'>导入备份</button>'
     +'</div>'
     +'<input type="file" id="settingsImportFile" accept=".json,.zip,.stillmark.zip" style="display:none" data-change="import-backup">'
+    +'<button class="btn btn-danger btn-sm" '+doAttrs('clear-all')+'>清空全部数据</button>'
     +'<p class="src-note">打包项目保留策划原文和图片，适合本人迁移。分享部分内容请用「导出所选」，发送前核对预览。</p>'
     +'<p class="src-note" style="margin-top:10px">标签词表为项目级数据：在各策划案的「情绪板」页编辑（改词 / 删词入口在标签云上），不设全局词表。</p>'
     +'</div>';
