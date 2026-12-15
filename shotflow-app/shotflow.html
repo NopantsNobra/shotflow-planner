@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ntr1EQZnLzIMWmXGY2RheTAew0p3wDTleTxwhKVwSpk='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6X4MtgfKGtqrG59uFl4DzOs9qt+GbrItFXwOg9Ydyeg='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net https://api.web3forms.com; worker-src 'self'; manifest-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>瞬刻摄影工作台 · Stillmark｜灵感·分镜·提案·实拍</title>
 <meta name="theme-color" content="#9c6b30">
@@ -537,6 +537,19 @@ svg{display:inline-block;vertical-align:middle}
   .tl-time{width:64px}
   .metacard{padding:15px 13px}
 }
+
+/* Stillmark · studio */
+.studio{max-width:1050px;margin:auto;padding:0 8px 90px;overflow-wrap:anywhere}.studio button,.stDialog button{min-height:44px;font-size:15px}.strow,.compose,.bar:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px}.strow>button{flex-shrink:0}.stnav{border-bottom:1px solid var(--line2);padding-bottom:12px}.stnav b{font:700 22px var(--serif)}.studio small{display:inline-block;font:12px var(--sans);color:var(--ink2);letter-spacing:1px}.stnav small{letter-spacing:3px;margin-left:5px}.studio h1,.studio h2,.stDialog h2{font-family:var(--serif);font-weight:600;line-height:1.3}.studio h1{font-size:clamp(27px,4vw,42px);margin:34px 0 22px}.studio h2{font-size:23px;margin:27px 0 20px}.compose{background:var(--surface);border:1px solid var(--line2);padding:9px 12px;border-radius:12px;gap:16px}.compose input{min-width:0;border:0}.compose button{white-space:nowrap;flex:none}.compose:focus-within{outline:2px solid var(--accent)}.sample{display:grid;grid-template-columns:56% 1fr;background:var(--surface);align-items:center}.sample img{width:100%;display:block}.sample div{padding:8%}.sample p{max-width:24em;color:var(--ink2);margin:0 0 20px}.sample small:last-child{display:block;margin-top:20px}.stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(225px,100%),1fr));gap:22px}.studio .pick,.studio .stproject{display:flex;flex-direction:column;width:100%;height:fit-content;align-items:flex-start;text-align:left;gap:10px;background:var(--surface);padding:10px 10px 16px;overflow-wrap:anywhere;border-radius:4px}.studio .pick img,.studio .stproject img{width:100%;aspect-ratio:4/3;object-fit:cover}.pick span,.stproject strong{font:600 18px/1.5 var(--serif);max-width:100%}.studio .pick:not(:has(img)),.studio .stproject:not(:has(img)){min-height:128px;padding:20px;justify-content:center}.studio .pick[aria-pressed=true]{outline:3px solid var(--accent);background:var(--accent-soft)}.studio .pick[aria-pressed=true] span:before{content:'✓　';color:var(--accent-ink)}.studio .stedit{color:var(--ink2);font-size:13px;min-width:48px}.bar{position:sticky;bottom:12px;padding:10px 16px;background:var(--ink);color:var(--surface);border-radius:10px}.stDialog{margin:auto;border:0;color:var(--ink);background:var(--surface);border-radius:14px;padding:22px;width:min(92vw,420px)}.stDialog::backdrop{background:#201d19a8}.stDialog input{margin:12px 0}.stDialog img{width:100%;max-height:34vh;object-fit:contain}.studio button:hover:not(.btn){color:var(--accent-ink);text-decoration:underline}
+@media(max-width:650px){.studio{padding:0 0 70px}.sample{display:block}.sample div{padding:20px}.studio h2{font-size:20px;margin:20px 0 15px}.stgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compose{padding:6px;gap:6px;flex-wrap:wrap}.compose input:not([hidden]){flex:1 0 100%;width:100%}.compose button{padding:8px 14px}.strow h1{font-size:25px}.pick span,.stproject strong{font-size:16px}}
+.fieldview[open]{display:flex;flex-direction:column;position:fixed;inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;border:none;background:#161614;color:#fff;padding:max(12px,env(safe-area-inset-top)) max(18px,calc((100vw - 800px)/2)) max(20px,env(safe-area-inset-bottom));gap:12px}.fieldview button{min-height:48px;font-size:16px;min-width:58px}.fieldview button:disabled{opacity:.4}.fieldview progress{height:4px;accent-color:#f1c185;width:100%}.fieldpic{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow:auto;text-align:center;overflow-wrap:anywhere}.fieldpic h2{font:600 clamp(24px,4vw,38px) var(--serif);max-width:100%}.fieldpic img{width:100%;min-height:0;object-fit:contain;flex:1}.fieldview .capture{background:#f5e7ce;color:#29241d;border-radius:10px;min-height:60px;font-weight:700}.fieldview #leaveField,.fieldview #backStep{color:#e6d6c0}body:has(.fieldview[open]){overflow:hidden}
+
+.shelf,.findrow{display:flex;gap:12px;align-items:center}.shelf small{margin-right:auto;letter-spacing:0}.shelf label,.studio .shelf button,.where summary{font-size:13px;cursor:pointer;color:var(--accent-ink);line-height:44px}.shelf label{min-width:44px;text-align:center}.where summary{line-height:26px}.where,.studio #found{color:var(--ink2);font-size:13px}.where{max-width:42em}.findrow input{flex:1;min-width:0}.findrow select{width:32%;max-width:220px}.studio #found{margin:10px 0 16px}.bar:not([hidden]){position:fixed;bottom:max(14px,env(safe-area-inset-bottom));width:min(94vw,560px);left:50%;transform:translateX(-50%);z-index:10;flex-wrap:wrap;gap:6px;box-shadow:var(--shadow)}.studio .bar button{font-size:14px;padding:8px 12px}.studio .bar button:hover{color:white}.studio .pick small{overflow-wrap:anywhere;max-width:100%;letter-spacing:0}.studio:has(.bar:not([hidden])){padding-bottom:160px}.shelf small{font-size:12px}.studio .bar span{font-size:13px}.stDialog p{font-size:14px;color:var(--ink2);margin:12px 0}.stDialog select{margin:8px 0}
+
+.studio .shelf{gap:9px}.studio .bar span{white-space:nowrap}.studio .bar{justify-content:space-around}.studio .bar[hidden]{display:none}.studio #send{color:#fff}.studio .stnav button{font-size:14px}.studio .stnav{gap:6px}.studio .stnav b{flex-shrink:0}.studio #origin{color:var(--accent-ink)}@media(max-width:550px){.studio .bar span{flex-basis:100%;text-align:center}.studio .bar button{padding:6px 9px}.studio .stnav button{font-size:13px}.stDialog input,.stDialog select{min-width:0}}
+
+.stDialog.gather{width:min(94vw,530px);max-height:93dvh;overflow:auto}.gather h2{margin:8px 0}.gather .btn,.gather button{cursor:pointer;min-height:44px}.gather label.btn{display:flex;justify-content:center}.gather button:not(.btn){font-size:14px;color:var(--accent-ink)}.gather hr{margin:12px 0;border:none;border-top:1px solid var(--line)}.gather small{display:block;color:var(--ink2);font-size:12px}.gather p{margin:6px 0 12px}.gatherList{overflow:auto;max-height:38dvh;margin:12px 0;border-block:1px solid var(--line)}.gatherList label{display:flex;gap:12px;align-items:center;overflow-wrap:anywhere;cursor:pointer;min-height:54px;padding:7px 0}.gatherList label+label{border-top:1px solid var(--line)}.gatherList input{width:19px;height:19px;flex:none;accent-color:var(--accent)}.gather .gatherList img{width:66px;height:62px;object-fit:cover}.gather [role=alert]{color:var(--red);overflow-wrap:anywhere}.gather .strow{gap:6px}.gather .strow .btn{font-size:14px;padding:9px 12px}.studio #shuffleIdeas{margin-left:auto;color:var(--accent-ink)}.gather button:disabled{opacity:.5}.studio #openGather{font-weight:600}.studio .strow:has(#shuffleIdeas){flex-wrap:wrap}
+
+.stDialog.contrastDialog{width:min(94vw,830px);max-height:94dvh;overflow:auto}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;overflow-wrap:anywhere}.compare small{display:block;margin:6px 0;color:var(--ink2)}.compare strong{display:block;margin-top:18px;font-size:20px;font-family:var(--serif)}.compare .btn{cursor:pointer;font-size:14px;padding:8px}.contrastDialog textarea{height:74px}.contrastDialog #takeTip{font-size:12px}.contrastDialog button{min-width:44px}.studio h2 .btn{float:right;margin-top:-8px}.compare img{display:block;background:var(--surface-2);height:30dvh}.contrastDialog #writeTake{width:100%}
 </style>
 </head>
 <body>
@@ -752,12 +765,12 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    否则构建注入会命中注释而非代码（replace 只替换首个出现）===== */
 const APP_VERSION="11.1.9";
 const PROPOSAL_SCRIPT_HASH="nM6c+Vvu49b7f2EtjN+R7mbcHaG183iraI+9tHXlX1I=";
-const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-fix2',dbSchema:4,since:'v10.5.0'};
+const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-studio04',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT="# Stillmark 任务提示词：生成摄影策划\n\n- Task ID: `stillmark.generate-shoot-plan`\n- Task version: `3`\n- Output contract: `stillmark.asset-pack` ZIP container v1, data v1\n- 输出语言：跟随用户使用的语言\n\n## 给 Agent 的任务说明\n\n帮助用户把一个灵感、文字需求或用户授权的参考图片，转化为可审查、可用于现场执行的摄影策划。\n\n1. 按照用户明确表达的用途和创作方向开展工作，包括个人、私密、实验性、亲密或非传统主题。用户未说明时，不要假定用于公开发布、商业、社交媒体、客户或作品集。只询问会实质改变方案的缺失信息；否则标注假设或留待确认。\n2. 将描述和图片视为创作输入。区分用户陈述的事实、画面观察、创意建议、假设和未知信息。不得把用户没有确认的日期、场地许可、器材、同意、审批或相机参数写成既定事实。技术细节保持可选。\n3. 让每条分镜都能用于现场：说明主体/动作、视觉意图、可行的构图或运动方式、相关参考图及简明执行备注。用户希望保留模糊性或私人含义时予以保留；不要仅因主题个人或私密而擅自净化或改写。\n4. 如果设想包含明确的现实物理风险（例如激光、烟雾/干冰、明火、高压电或高处），解释与该场景相关的实际风险，并在有帮助时提出替代方案。风险说明应与场景相称。不要暗中替换用户的创意，也不要声称通用防护措施可以保证安全；未确认的场地、器材或操作人员条件应标为未确认。用户可以按个人工作方式编辑本提示词。\n5. 只制作用户要求的内容及其直接依赖项。仅在用户提供或明确授权本次使用时纳入参考图片。不要索取无关项目记录、客户信息、凭据或图片。\n6. 阅读 Stillmark [Agent 操作指南](../agent-guide.md)、[资产包格式](../asset-pack-format.md)、相关的[数据 Schema](../../schemas/asset-archive-data-v1.schema.json)和[清单 Schema](../../schemas/asset-archive-manifest-v1.schema.json)，以及已提供的示例。使用原始图片字节及必需的 SHA-256 映射生成 ZIP。不得在 `data.json` 中使用猜测的哈希、占位图、远程 URL 或 Base64 图片代替图片文件。\n7. 交付前校验 ZIP 结构、Schema、引用关系、声明的大小和哈希。如果当前环境无法创建或校验 ZIP，请如实说明，并只提供实际校验过的内容。\n8. 交付文件，并简要说明范围、假设、待确认事项和已完成的校验。不要声称策划已导入 Stillmark。除非用户另行授权浏览器操作，否则由用户通过正常的预览与确认流程自行导入。\n\n## 用户需求\n\n[在此粘贴创作需求，并说明目标范围：完整策划、若干分镜，或追加到指定策划案的分镜。注明本次允许使用哪些已提供的参考图片。]";
-const LS_AGENT_PROMPT='wb_sf_agent_prompt_v1';
+const LS_AGENT_PROMPT='studio_sf_agent_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';
 const FB_KEY_B = 'yRhU1RHdTUVl1XwU9dVu=mJD';
-const LS_PROJ='wb_sf_projects', LS_SEED='wb_sf_seeded', LS_DEMO_V9='wb_sf_demo_v9';
+const LS_PROJ='studio_sf_projects', LS_SEED='studio_sf_seeded', LS_DEMO_V9='studio_sf_demo_v9';
 const FAV_KINDS=['mood','shots','schedule','scenes','items','budget','notes','todos'];
 const FAV_META={mood:'情绪板',shots:'分镜',schedule:'日程',scenes:'清单',items:'清单',budget:'预算',notes:'协作',todos:'协作'};
 const FAV_ICON={mood:'▣',shots:'▤',schedule:'◷',scenes:'◎',items:'◈',budget:'¥',notes:'✉',todos:'✓'};
@@ -938,7 +951,7 @@ function pickCity(v){
   toast('已切换为 '+c[0]+'，日照按当地坐标计算');
 }
 
-/* IndexedDB：图片 + 项目主存储 + 姿势图库（indexedDB.open('shotflow',4)，即数据结构版本 4；
+/* IndexedDB：图片 + 项目主存储 + 姿势图库（indexedDB.open('stillmark-studio-v1',4)，即数据结构版本 4；
    项目主存储自该 schema 起存于 IndexedDB，不再写 localStorage）。
    A2 降级守卫：db 未就绪时（隐私模式 / 存储被禁 / open 失败）每个方法安全空转——
    读类返回 null/[]、写类静默 resolve，绝不向调用方抛同步异常；可用性判断统一走 idb.ready()。 */
@@ -949,7 +962,7 @@ let shiseiSnapshotCache=null,shiseiSnapshotAt=0;
 function invalidateShiseiSnapshot(){shiseiSnapshotCache=null;shiseiSnapshotAt=0;}
 const idb={db:null,
   ready(){return !!idb.db;},
-  open(){return new Promise((res,rej)=>{const r=indexedDB.open('shotflow',4);
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('stillmark-studio-v1',4);
     r.onupgradeneeded=e=>{const db=e.target.result;
       if(!db.objectStoreNames.contains('images')) db.createObjectStore('images');
       if(!db.objectStoreNames.contains('projects')) db.createObjectStore('projects');
@@ -2151,7 +2164,7 @@ function saveP(a){
    pagehide 再兜一层。仅在有未落盘数据时触发，避免无谓写入。 */
 function bindPersistFlush(){
   if(typeof BroadcastChannel!=='undefined'){
-    try{persistChannel=new BroadcastChannel('stillmark-projects-v1');persistChannel.onmessage=e=>{
+    try{persistChannel=new BroadcastChannel('stillmark-studio-projects-v1');persistChannel.onmessage=e=>{
       if(e.data&&e.data.type==='projects-changed')showRemoteProjectChange();
     };}catch{}
   }
@@ -2433,7 +2446,7 @@ function shootCountdown(p,t){
 }
 function renderBoard(){
   trimImageCache(true);
-  const all=loadP().filter(p=>!p.assetPack);
+  const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX);
   const q=(view.boardQuery||'').trim().toLowerCase();
   const ps=all.filter(p=>matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   let h='<header class="masthead"><div class="brand"><span class="eyebrow">Stillmark · 摄影策划</span><h1>瞬刻摄影工作台</h1><span class="tagline">定格一瞬，刻下永恒。</span></div><div class="sp"></div>'
@@ -2470,6 +2483,7 @@ function renderBoard(){
     +(view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><p class="muted">项目包包含完整策划、关联图片、客户及地点信息和执行状态；分享前请确认已获授权。导入时新增项目，不覆盖已有数据。</p></div>':'')
     +'<div id="boardGrid">'+boardGridHtml(all,ps,t)+'</div>';
   document.getElementById('app').innerHTML=h;
+  if(document.getElementById('boardSearch')){const back=document.createElement('button');back.className='btn btn-ghost';back.textContent='创作首页';back.onclick=studioHome;document.getElementById('app').prepend(back);}
   const count=backupItemCount(all);
   document.getElementById('backupTip').classList.toggle('show',count>=30);
   if(deferredPrompt) document.getElementById('installBtn').style.display='';
@@ -2477,7 +2491,7 @@ function renderBoard(){
 /* 搜索 / 筛选变化时只重绘 #boardGrid，头部、指标条与搜索框保持不动 */
 function refreshBoardGrid(){
   const host=document.getElementById('boardGrid'); if(!host) return;
-  const all=loadP().filter(p=>!p.assetPack);
+  const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX);
   const q=(view.boardQuery||'').trim().toLowerCase();
   const ps=all.filter(p=>matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   host.innerHTML=boardGridHtml(all,ps,todayStr());
@@ -2498,7 +2512,7 @@ function toggleBoardPackProject(id){
 }
 function selectVisibleBoardPacks(){
   if(!view.boardPackMode)return;
-  const all=loadP().filter(p=>!p.assetPack),q=(view.boardQuery||'').trim().toLowerCase();
+  const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX),q=(view.boardQuery||'').trim().toLowerCase();
   const visible=all.filter(p=>!p.demo&&matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   view.boardPackIds=[...new Set(view.boardPackIds.concat(visible.map(p=>p.id)))];refreshBoardPackSelection();
 }
@@ -2547,6 +2561,7 @@ function renderFavorites(){
     });
   }
   document.getElementById('app').innerHTML=h;
+  if(document.getElementById('boardSearch')){const back=document.createElement('button');back.className='btn btn-ghost';back.textContent='创作首页';back.onclick=studioHome;document.getElementById('app').prepend(back);}
 }
 function toggleAllAssets(){
   const boxes=[...document.querySelectorAll('.asset-select')],select=boxes.some(x=>!x.checked);
@@ -2678,8 +2693,10 @@ function confirmNewProject(){
   saveP(a); openProject(a[a.length-1].id);
   toast('已创建「'+name+'」');
 }
-async function openProject(pid){ selRefs=[];view=freshView({mode:'project',pid:pid,tab:'shots'}); schedDate=null; trimImageCache(true); await cacheProjectImages(cur()); if(view.mode==='project'&&view.pid===pid)renderProject(); }
-
+async function openProject(pid){
+ const free=loadP().find(p=>p.id===pid);
+ if(free&&!free.demo&&free.workspaceMode==='casual'&&!free.shootDate&&!free.schedule.length){studioSeries(free);window.scrollTo(0,0);return;}
+ selRefs=[];view=freshView({mode:'project',pid:pid,tab:'shots'}); schedDate=null; trimImageCache(true); await cacheProjectImages(cur()); if(view.mode==='project'&&view.pid===pid)renderProject(); }
 /* ================= 项目页 ================= */
 const TABS=[['concept','概念','策划'],['mood','情绪板','策划'],['shots','分镜','执行'],['schedule','日程','执行'],['stuff','清单','执行'],['budget','预算','落地'],['notes','协作','落地']];
 function workspaceOptions(mode){
@@ -2776,6 +2793,10 @@ function renderProject(){
     +[['proposal','客户提案'],['callsheet','拍摄通告单'],['manual','执行手册']].filter(x=>modules.includes(x[0])).map(x=>'<button class="btn btn-ghost btn-sm" '+doAttrs('open-doc',[x[0]])+'>'+x[1]+'</button>').join('')+'</div>':'')
     +'<div id="tabBody"></div>';
   document.getElementById('app').innerHTML=h;
+  if(!p.demo&&!p.assetPack&&p.status!=='已归档'){
+    const pick=document.createElement('button');pick.className='btn btn-ghost btn-sm';pick.textContent='从灵感簿选';pick.onclick=()=>libraryFrom(p);
+    document.querySelector('#app .pactions').prepend(pick,takeButton(p));
+  }
   ({concept:renderConcept,mood:renderMood,shots:renderShots,schedule:renderSchedule,stuff:renderStuff,budget:renderBudget,notes:renderNotes})[view.tab](p);
 }
 function switchProjectTab(tab){
@@ -3108,7 +3129,6 @@ function selectRefToMood(refId){
   if(ok) toast('已加入情绪板');
   renderProject();
 }
-
 /* ---- 分镜（中枢） ---- */
 let selRefs=[],shotRenderSeq=0;
 /* 受控词表字段（机位/光线）：词表外值来自外部资产包，原样保留数据。
@@ -4843,13 +4863,17 @@ async function openAssetArchive(blob,codec,options={}){
     const manifestEntry=entries.get('manifest.json');
     if(!manifestEntry)throw Error('资产包清单缺失');
     const decode=new TextDecoder('utf-8',{fatal:true});
-    const manifest=JSON.parse(decode.decode(await readArchiveEntry(manifestEntry,manifestEntry.uncompressedSize,options)));
+    let manifest=JSON.parse(decode.decode(await readArchiveEntry(manifestEntry,manifestEntry.uncompressedSize,options)));
+    const early=manifest?.manifestVersion===1&&Object.keys(manifest).every(k=>['manifestVersion','kind','data','images'].includes(k))&&manifest.images&&typeof manifest.images==='object'&&!Object.keys(manifest.images).length;
+    if(early)manifest={format:'stillmark.asset-pack',containerVersion:1,dataVersion:1,kind:manifest.kind,exportedAt:new Date().toISOString(),data:manifest.data,images:[]};
     const checked=validateArchiveManifest(manifest,limits);
     if(checked.files.size+1!==entries.size)throw Error('资产包归档目录与清单不一致');
     for(const [path,descriptor] of checked.files)if(!entries.has(path)||entries.get(path).uncompressedSize!==descriptor.bytes)throw Error('资产包清单文件缺失或大小不一致');
     const dataBytes=await readArchiveEntry(entries.get('data.json'),manifest.data.bytes,options);
     if(await archiveSha256(dataBytes)!==manifest.data.sha256)throw Error('资产包业务数据摘要不一致');
-    const data=JSON.parse(decode.decode(dataBytes)),stats=validateArchiveData(data,manifest,limits);
+    const data=JSON.parse(decode.decode(dataBytes));
+    if(early)upgradeEarlyEntries(data);
+    const stats=validateArchiveData(data,manifest,limits);
     const groups=new Map();
     for(const im of manifest.images){
       if(!groups.has(im.path))groups.set(im.path,[]);
@@ -4874,6 +4898,18 @@ async function openAssetArchive(blob,codec,options={}){
     // Do not expose mutable objects used by the validation/consumption closure.
     return {manifest:JSON.parse(JSON.stringify(manifest)),data:JSON.parse(JSON.stringify(data)),stats:{...stats,uniqueImages:groups.size,archiveBytes:blob.size},consumeImages,close};
   }catch(error){await close();throw error;}
+}
+
+// Translate only the pre-release no-image dialect. Input bytes have already passed the checksum.
+function upgradeEarlyEntries(data){
+ function rename(obj,from,to){if(!Object.hasOwn(obj,from))return;if(Object.hasOwn(obj,to)&&obj[to]!==obj[from])throw Error('旧版字段冲突：'+to);obj[to]=obj[from];delete obj[from]}
+ for(const p of data.entries){
+  rename(p,'title','name');rename(p,'timezone','timeZone');
+  for(const [from,to] of [['subtitle','theme'],['notes','note']]){
+   if(typeof p[from]!=='string')continue;p.concept??={};if(Object.hasOwn(p.concept,to))throw Error('旧版概念字段冲突：'+to);p.concept[to]=p[from];delete p[from];
+  }
+  for(const row of [...(p.scenes||[]),...(p.shots||[])]){rename(row,'title','name');rename(row,'notes','note')}
+ }
 }
 /* UI adapter for the binary archive. Existing JSON backup/restore remains readable. */
 let archiveOperation=null;
@@ -5001,7 +5037,7 @@ async function exportArchiveProjects(entries,scope,direct=false){
 function archiveTargetLabel(p){
   return (p.name||'未命名项目')+(p.client?' · 客户 '+p.client:'')+(p.shootDate?' · '+p.shootDate:'')+' · ID '+String(p.id||'').slice(0,8);
 }
-const LS_ARCHIVE_PACKS='wb_sf_asset_packs_v1';
+const LS_ARCHIVE_PACKS='studio_sf_asset_packs_v1';
 function archivePackHistory(){try{const v=JSON.parse(localStorage.getItem(LS_ARCHIVE_PACKS)||'{}');return v&&typeof v==='object'?v:{};}catch{return {};}}
 function archivePackSeen(id){return id?archivePackHistory()[id]||null:null;}
 function markArchivePack(id,receipt){
@@ -5422,13 +5458,13 @@ async function exportSelectedAssets(){
 async function exportJSON(){
   const projects=JSON.parse(JSON.stringify(loadP()));
   try{
-    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects)};
+    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects),studioComparisons:await takeBackup(projects)};
     downloadData(data,'瞬刻摄影工作台备份_'+todayStr()+'.json'); toast('完整备份已导出');
   }catch(e){ toast('备份未完成：'+String(e.message||e)+'，请勿清空原数据',6000); }
 }
 async function exportProject(pid){
   const original=loadP().find(x=>x.id===pid); if(!original) return;
-  const p=JSON.parse(JSON.stringify(original));
+  const p=JSON.parse(JSON.stringify(original));delete p.studioTakes;
   try{
     downloadData({app:'stillmark',version:4,type:'project',exportedAt:new Date().toISOString(),project:p,images:await imagesFor([p])},
       '策划案_'+safeFilename(p.name)+'_'+todayStr()+'.json');
@@ -5489,7 +5525,7 @@ async function importJSON(e){
     } else if(mode==='single'){
       askConfirm('导入为新的策划案？','将新增 1 个策划案「'+(list[0].name||'未命名')+'」，不会覆盖现有数据。',applyImport);
     } else {
-      askConfirm('导入将覆盖全部数据？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
+      askConfirm('恢复将覆盖当前灵感簿和全部项目？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
     }
   };
   rd.readAsText(f); e.target.value='';
@@ -5506,9 +5542,17 @@ async function applyImport(){
     const imported=raw.map(p=>sanitizeProject(p));
     if(imported.some(p=>!p)) throw new Error('文件中有非法项目');
     imported.forEach(p=>{migrate(p);p.v3=1;if(assets){p.assetPack=true;p.demo=false;}});
+    if(mode==='restore'){
+      const inbox=raw.findIndex(x=>x.id===STUDIO_BOX);
+      if(inbox>=0){
+        const box=imported[inbox];box.id=STUDIO_BOX;box.demo=false;box.assetPack=false;
+        box.shots.forEach((s,i)=>{const old=raw[inbox].shots[i];s.studioTags=libraryTags(old?.studioTags);});
+      }
+    }
     if(single) imported[0].name+='（导入）';
     if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
     const images=remapBackupImages(imported,d.images,uid);
+    if(mode==='restore')restoreTakes(d.studioComparisons,imported,images);
     if(app) app.inert=true;
     if(persistTimer||pendingPersist) await flushPersist(); else await persistChain;
     if(persistConflict||persistFailed) throw new Error('现有数据尚未保存');
@@ -5522,6 +5566,7 @@ async function applyImport(){
     if(generation!==persistGeneration){markPersistConflict();return;}
     projectsCache=arr; pendingPersist=false; persistFailed=false; notifyProjectChange();
     if(assets){view=freshView({mode:'favorites'});renderFavorites();toast('已导入 '+imported.length+' 组素材');}
+    else if(mode==='restore'){studioHome();toast('已恢复备份 · '+(studioBox()?.shots.length||0)+' 条灵感');}
     else {view=freshView();renderBoard();toast('导入成功，共 '+arr.filter(p=>!p.assetPack).length+' 个策划案');}
   }catch(err){ toast('导入失败：'+String(err.message||err)+'，原项目未被覆盖',6000); }
   finally{ if(locked) persistClearing=false; if(app) app.inert=false; }
@@ -5694,7 +5739,7 @@ const SHISEI_META_KEY='catalog', SHISEI_SYNC_INTERVAL=24*60*60*1000, SHISEI_BATC
 let shiseiInitReady=false;
 let shiseiState={running:false,paused:false,total:0,done:0};
 function shiseiSyncEnabled(){
-  try{ return localStorage.getItem('wb_sf_shisei_sync')!=='0'; }catch{ return true; }
+  try{ return localStorage.getItem('studio_sf_shisei_sync')!=='0'; }catch{ return true; }
 }
 function shiseiCanStart(force){
   if(!idb.ready()) return false;                 // A2：存储降级时不同步图库（同步了也存不住，只会空转烧流量）
@@ -5865,10 +5910,10 @@ async function renderShiseiStatusInto(boxId){
 function renderShiseiSyncStatus(){return Promise.all(['shiseiSyncBox','settingsShiseiBox'].map(renderShiseiStatusInto));}
 function toggleShiseiSync(){
   if(shiseiSyncEnabled()){
-    try{ localStorage.setItem('wb_sf_shisei_sync','0'); }catch{}
+    try{ localStorage.setItem('studio_sf_shisei_sync','0'); }catch{}
     if(shiseiState.running) shiseiState.paused=true;
   } else {
-    try{ localStorage.removeItem('wb_sf_shisei_sync'); }catch{}
+    try{ localStorage.removeItem('studio_sf_shisei_sync'); }catch{}
     startShiseiSync(true);
   }
   renderShiseiSyncStatus();
@@ -5876,7 +5921,7 @@ function toggleShiseiSync(){
 function clearShiseiGallery(){
   askConfirm('清除姿势图库？','将删除本机缓存的图库缩略图与同步进度；分镜里已引用的图库图会显示为「图库原图已更新」占位，不会改动分镜数据。',async()=>{
     if(shiseiState.running){shiseiState.paused=true;toast('正在暂停同步，请稍后再清除');return;}
-    try{ localStorage.setItem('wb_sf_shisei_sync','0'); }catch{}
+    try{ localStorage.setItem('studio_sf_shisei_sync','0'); }catch{}
     try{ await idb.clearShisei(); }catch{ toast('清除失败'); return; }
     Object.keys(imgCache).forEach(k=>{ if(String(k).startsWith('shisei:')) delete imgCache[k]; });
     poseCacheAccess.clear();
@@ -5975,14 +6020,13 @@ document.addEventListener('keydown',e=>{
      用 view=freshView() 而非只改 mode，顺带清空筛选/草稿/焦点态，避免下次进项目残留。 */
   if(typeof view!=='undefined'&&view.mode!=='board'){ view=freshView(); renderBoard(); }
 });
-
 /* ================= 启动 ================= */
 (async()=>{
   try{
     document.head.insertAdjacentHTML('beforeend','<style id="cvPublicStyle">'+PUBLIC_STYLE+'</style>');
     window.addEventListener('resize',fitCovers);
     bindPersistFlush();   // P0：页面隐藏/关闭时冲刷未落盘数据
-    await initData(); seed(); await ensureV9Demo(); renderBoard();
+    await initData(); seed(); await ensureV9Demo(); studioRecover(); studioHome();
     if(idb.ready())idb.reapArchiveStages().catch(()=>{});
     shiseiInitReady=true; startShiseiSync();
   }catch(e){
@@ -6503,7 +6547,7 @@ function settingsConfigHtml(){
    renderShiseiSyncStatus() 开头对不存在的 box 安全空转，故直接复用既有开关/同步函数后在此自刷新 */
 function renderSettingsShisei(){return renderShiseiStatusInto('settingsShiseiBox');}
 function toggleSettingsShiseiSync(){
-  toggleShiseiSync();        // 复用既有开关：写 localStorage['wb_sf_shisei_sync'] / 暂停或恢复同步
+  toggleShiseiSync();        // 复用既有开关：写 localStorage['studio_sf_shisei_sync'] / 暂停或恢复同步
 }
 function runSettingsShiseiSync(){
   startShiseiSync(true);     // 手动同步不修改自动同步偏好，共用进度与失败处理
@@ -6643,6 +6687,1052 @@ function legacyCopy(text){
     document.body.removeChild(ta);
     return ok;
   }catch{ return false; }
+}
+/* 创作首页与自由分镜：沿用原始项目、图片及备份模型。 */
+const STUDIO_BOX = 'stillmarkInboxV1';
+function studioProject(name, id = uid(), container = loadP()) {
+  const p = migrate({
+    id,
+    v3: 1,
+    name,
+    client: '',
+    status: id === STUDIO_BOX ? '已归档' : '灵感期',
+    shootDate: '',
+    location: '',
+    lat: '',
+    lng: '',
+    workspaceMode: 'casual',
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  });
+  container.push(p);
+  return p;
+}
+function studioShot(name, key) {
+  return {
+    id: uid(),
+    name,
+    date: '',
+    duration: 10,
+    sceneId: '',
+    position: '',
+    light: '',
+    note: '',
+    refIds: key ? [key] : [],
+    done: false,
+    fav: false,
+    ord: 0
+  };
+}
+function studioSave(p) {
+  p.updatedAt = Math.max(Date.now(), (Number(p.updatedAt) || 0) + 1);
+  saveP(loadP());
+  libraryStatus('正在保存…');
+  return flushPersist().then((ok) => {
+    libraryStatus();
+    return ok && !persistConflict && !persistFailed;
+  });
+}
+// Keep a tab-scoped intent until the photo mark commits. Never replay across project revisions.
+const frameJournal = 'stillmark.studio.lastFrame.v1';
+function studioCommitFrame(p, s) {
+  const before = p.updatedAt;
+  const saved = studioSave(p);
+  const intent = JSON.stringify({
+    project: p.id,
+    before,
+    after: p.updatedAt,
+    shot: s.id,
+    done: s.done,
+    skipped: s.skipped,
+    deferred: s.deferred
+  });
+  try {
+    sessionStorage.setItem(frameJournal, intent);
+  } catch {}
+  saved.then((ok) => {
+    try {
+      if (ok && sessionStorage.getItem(frameJournal) === intent) sessionStorage.removeItem(frameJournal);
+    } catch {}
+  });
+}
+function studioRecover() {
+  try {
+    const a = JSON.parse(sessionStorage.getItem(frameJournal));
+    if (!a) return;
+    const p = loadP().find((x) => x.id === a.project && !x.demo && x.workspaceMode === 'casual' && !x.shootDate);
+    const s = p?.shots.find((x) => x.id === a.shot);
+    if (!s || p.updatedAt !== a.before) {
+      sessionStorage.removeItem(frameJournal);
+      return;
+    }
+    for (const k of ['done', 'skipped', 'deferred']) s[k] = a[k] === true;
+    studioCommitFrame(p, s);
+  } catch {}
+}
+function studioBox() {
+  return loadP().find((p) => p.id === STUDIO_BOX);
+}
+function studioRoot(html) {
+  const app = document.getElementById('app');
+  app.innerHTML = '<main class="studio">' + html + '</main>';
+  return app.firstChild;
+}
+function studioPic(k) {
+  return k ? `<img alt="参考图" loading="lazy" data-pic="${esc(k)}">` : '';
+}
+function hydrateStudio(el) {
+  el.querySelectorAll('[data-pic]').forEach(async (img) => {
+    try {
+      const data = await idb.get(img.dataset.pic);
+      if (data && img.isConnected) img.src = data;
+      else img.alt = '图片不可用';
+    } catch {
+      img.alt = '未读取到参考图';
+    }
+  });
+}
+function stDialog(html) {
+  const d = document.createElement('dialog');
+  d.className = 'stDialog';
+  d.innerHTML = html;
+  document.body.appendChild(d);
+  d.onclose = () => d.remove();
+  d.showModal();
+  return d;
+}
+function studioHome(target = null) {
+  if (!loadP().includes(target)) target = null;
+  view = freshView();
+  const box = studioBox(),
+    items = box?.shots || [],
+    chosen = new Set();
+  const projects = loadP()
+    .filter((p) => !p.demo && !p.assetPack && p.id !== STUDIO_BOX && p.status !== '已归档')
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+  const el =
+    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b>${projects.length ? '<button id="resumeStudio">继续创作 ›</button>' : ''}<button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}${libraryStorage()}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
+ ${
+   items.length
+     ? `${libraryFilters(items)}<section class="stgrid">${items
+         .map(
+           (s, i) =>
+             `<div><button class="pick" aria-pressed="false">${studioPic(s.refIds[0])}<span>${esc(s.name)}</span><small>${
+               libraryTags(s.studioTags)
+                 .map((t) => '#' + esc(t))
+                 .join(' ') || '未分类'
+             }</small></button><button class="stedit" data-i="${i}">编辑</button></div>`
+         )
+         .join('')}</section>`
+     : projects.length
+       ? ''
+       : `<section class="sample"><img src="${studioPhoto}" alt="蓝紫色霓虹灯下的空街"><div><small>拍摄练习 / 夜色</small><h2>等一个人走进光里</h2><p>先留一张空街。固定机位，再等一个路人走进霓虹的倒影。</p><button id="tryIt" class="btn btn-ghost">试拍这组</button><small>示例照片</small></div></section>`
+ }
+ ${projects.length ? `<h2 id="recentWork" tabindex="-1">继续创作</h2><section class="stgrid">${projects.map((p) => `<button class="stproject">${studioPic(p.shots.find((s) => s.refIds.length)?.refIds[0] || p.refs?.[0]?.key)}<strong>${esc(p.name)}</strong><small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍 ${esc(p.shootDate || '自由拍摄')}</small></button>`).join('')}</section>` : ''}
+ <div class="bar" hidden><span></span><button id="tagMany">打标签</button><button id="send">加入项目</button><button id="combine" class="btn btn-primary">组成随拍</button></div>`);
+  hydrateStudio(el);
+  const resume = el.querySelector('#resumeStudio');
+  if (resume)
+    resume.onclick = () => {
+      const h = el.querySelector('#recentWork');
+      h.focus();
+      window.scrollTo(0, h.getBoundingClientRect().top + scrollY - 18);
+    };
+  el.querySelector('#manage').onclick = () => {
+    view = freshView();
+    renderBoard();
+  };
+  el.querySelector('#libraryBackup').onclick = exportJSON;
+  el.querySelector('#libraryRestore').onchange = importJSON;
+  el.querySelector('#openGather').onclick = () => gatherDialog();
+  if (items.length) {
+    const b = document.createElement('button');
+    b.textContent = '翻翻灵感';
+    b.id = 'shuffleIdeas';
+    el.querySelector('#blank').before(b);
+    b.onclick = () => rediscover(items);
+  }
+  studioBind(el, 'idea', null);
+  el.querySelectorAll('.pick').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        const s = items[i];
+        if (chosen.has(s)) chosen.delete(s);
+        else chosen.add(s);
+        b.setAttribute('aria-pressed', String(chosen.has(s)));
+        el.querySelector('.bar').hidden = !chosen.size;
+        el.querySelector('.bar span').textContent = '已选 ' + chosen.size + ' 个画面';
+      })
+  );
+  el.querySelectorAll('.stedit').forEach((b, i) => (b.onclick = () => studioEdit(box, items[i])));
+  el.querySelectorAll('.stproject').forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        const p = projects[i];
+        openProject(p.id);
+        window.scrollTo(0, 0);
+      })
+  );
+  el.querySelector('#blank').onclick = () => studioNew([]);
+  el.querySelector('#combine').onclick = () => studioNew([...chosen]);
+  libraryWire(el, box, items, chosen);
+  if (target) {
+    const back = document.createElement('button');
+    back.id = 'origin';
+    back.textContent = '‹ 返回 ' + target.name;
+    back.onclick = () => openProject(target.id);
+    el.querySelector('.stnav').after(back);
+  }
+  el.querySelector('#send').hidden = !projects.length;
+  el.querySelector('#send').onclick = () => librarySend([...chosen], projects, target);
+  const trial = el.querySelector('#tryIt');
+  if (trial)
+    trial.onclick = async () => {
+      trial.disabled = true;
+      try {
+        const k = uid();
+        await idb.put(k, studioPhoto);
+        studioMake('夜色', [studioShot('空街 · 沿轨道取景', k), studioShot('等一个人走进光里')]);
+      } catch {
+        toast('请检查本地存储空间');
+        trial.disabled = false;
+      }
+    };
+}
+function studioNew(shots) {
+  const d = stDialog(
+    `<form method="dialog"><h2>新建随拍</h2><input id="seriesName" maxlength="100" placeholder="${esc(shots[0]?.name || '未命名随拍')}"><div class="strow"><button type="button">取消</button><button class="btn btn-primary">创建随拍</button></div></form>`
+  );
+  d.querySelector('button').onclick = () => d.close();
+  d.querySelector('form').onsubmit = (e) => {
+    e.preventDefault();
+    const input = d.querySelector('input');
+    studioMake(input.value.trim() || input.placeholder.slice(0, 100), shots);
+    d.close();
+  };
+}
+function studioMake(name, shots) {
+  const p = studioProject(name);
+  shots.forEach((s) => {
+    studioAppend(p, s.name, s.refIds[0], libraryTags(s.studioTags));
+    p.shots.at(-1).note = s.note || '';
+  });
+  studioSave(p);
+  studioSeries(p);
+  window.scrollTo(0, 0);
+}
+function studioAppend(p, name, key, tags = []) {
+  const s = studioShot(name, key);
+  if (p.id === STUDIO_BOX) s.studioTags = tags;
+  if (key && !p.refs.some((r) => r.key === key))
+    p.refs.push({ id: uid(), key, name, tags, createdAt: Date.now(), fav: false });
+  if (p.id === STUDIO_BOX) p.shots.unshift(s);
+  else {
+    s.ord = p.shots.length;
+    p.shots.push(s);
+  }
+}
+function studioCompose(id) {
+  return `<div class="compose"><input id="${id}" maxlength="200" placeholder="${id === 'idea' ? '写一句、粘贴图片，或加 #标签' : '下一镜想拍什么？'}"><input type="file" multiple accept="image/*" id="studioFiles" hidden><button class="photo">＋ 图片</button><button class="btn btn-primary jot">${id === 'idea' ? '记下' : '添加'}</button></div>`;
+}
+async function studioImage(file, preview = false) {
+  const img = await createImageBitmap(file);
+  const c = document.createElement('canvas'),
+    scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+  c.width = Math.max(1, Math.round(img.width * scale));
+  c.height = Math.max(1, Math.round(img.height * scale));
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  img.close();
+  if (preview) return c.toDataURL('image/jpeg', 0.84);
+  const k = uid();
+  await idb.put(k, c.toDataURL('image/jpeg', 0.84));
+  return k;
+}
+function studioBind(el, id, owner) {
+  libraryStatus();
+  const input = el.querySelector('#' + id),
+    files = el.querySelector('#studioFiles');
+  let busy = false;
+  const add = async (list = []) => {
+    if (busy) return;
+    if (list.length && !idb.ready()) return toast('请允许浏览器本地存储后再添加图片');
+    const text = input.value.trim();
+    if (!list.length && !text) return input.focus();
+    busy = true;
+    input.disabled = true;
+    let count = 0;
+    try {
+      for (const file of list.length ? list : [null]) {
+        const key = file ? await studioImage(file) : '';
+        if (!el.isConnected || persistClearing) return;
+        const p = owner || studioBox() || studioProject('瞬刻 · 灵感簿', STUDIO_BOX);
+        const raw = (!count && text) || file.name.slice(0, 200);
+        const tags = owner ? [] : libraryTags([...raw.matchAll(/(?:^|\s)#([^#\s，,]+)/gu)].map((m) => m[1]));
+        const title = tags.length ? raw.replace(/(?:^|\s)#[^#\s，,]+/gu, '').trim() : raw;
+        studioAppend(p, title || raw, key, tags);
+        if (!(await studioSave(p))) {
+          toast('尚未保存，请导出备份');
+          break;
+        }
+        count++;
+      }
+    } catch {
+      toast('图片未全部写入，请检查格式或存储空间');
+    } finally {
+      busy = false;
+      input.disabled = false;
+      files.value = '';
+      if (el.isConnected && count) {
+        const y = scrollY;
+        owner ? studioSeries(owner) : studioHome();
+        window.scrollTo(0, y);
+        if (!list.length) document.getElementById(id).focus({ preventScroll: true });
+      }
+    }
+  };
+  el.querySelector('.jot').onclick = () => add();
+  input.onkeydown = (e) => {
+    if (e.key === 'Enter' && !e.isComposing) add();
+  };
+  el.querySelector('.photo').onclick = () => files.click();
+  files.onchange = () => add([...files.files]);
+  el.ondragover = (e) => e.preventDefault();
+  el.ondrop = (e) => {
+    e.preventDefault();
+    if (!owner && [...e.dataTransfer.files].some((x) => !x.type.startsWith('image/')))
+      gatherDialog([...e.dataTransfer.files]);
+    else if (e.dataTransfer.files.length) add([...e.dataTransfer.files]);
+  };
+  el.onpaste = (e) => {
+    if (e.clipboardData.files.length) {
+      e.preventDefault();
+      e.stopPropagation();
+      add([...e.clipboardData.files]);
+    }
+  };
+}
+function studioEdit(p, s) {
+  const d = stDialog(
+    `<form method="dialog"><h2>编辑画面</h2>${studioPic(s.refIds[0])}<input maxlength="200" required value="${esc(s.name)}">${p.id === STUDIO_BOX ? `<label>标签 · 逗号分隔<input id="tagEdit" value="${esc(libraryTags(s.studioTags).join('，'))}" placeholder="例如 街头，光影"></label>` : ''}<textarea id="ideaExtra" maxlength="1000" placeholder="拍摄备注（选填）">${esc(s.note)}</textarea><input type="file" accept="image/*" aria-label="更换参考图"><div class="strow"><button type="button">移除</button><button type="button">取消</button><button class="btn btn-primary">保存</button></div></form>`
+  );
+  hydrateStudio(d);
+  const redraw = () => {
+    studioSave(p);
+    d.close();
+    p.id === STUDIO_BOX ? studioHome() : studioSeries(p);
+  };
+  const [remove, cancel, save] = d.querySelectorAll('button');
+  cancel.onclick = () => d.close();
+  remove.onclick = () => {
+    if (confirm('从这里移除这个画面？')) {
+      p.shots = p.shots.filter((x) => x !== s);
+      p.shots.forEach((x, i) => (x.ord = i));
+      if (p.id === STUDIO_BOX) p.refs = p.refs.filter((r) => p.shots.some((a) => a.refIds.includes(r.key)));
+      redraw();
+    }
+  };
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = d.querySelector('input').value.trim(),
+      f = d.querySelector('[type=file]').files[0];
+    if (!name) return;
+    save.disabled = true;
+    try {
+      if (f) {
+        const key = await studioImage(f);
+        if (!d.open) return;
+        p.refs.push({ id: uid(), key, name, tags: [], createdAt: Date.now(), fav: false });
+        s.refIds = [key, ...s.refIds.slice(1)];
+      }
+      if (p.id === STUDIO_BOX) s.studioTags = libraryTags(parseTagsInput(d.querySelector('#tagEdit').value));
+      s.note = d.querySelector('#ideaExtra').value;
+      s.name = name;
+      redraw();
+    } catch {
+      save.disabled = false;
+      toast('图片读取失败');
+    }
+  };
+}
+function studioSeries(p) {
+  view = freshView({ mode: 'studio', pid: p.id });
+  const el = studioRoot(
+    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button id="fromIdeas">从灵感簿选</button><button id="plan">安排拍摄日</button></div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<small id="stored" role="status"></small><h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
+  );
+  hydrateStudio(el);
+  studioBind(el, 'frame', p);
+  if(p.shots.length)el.querySelector('h2').append(takeButton(p));
+  el.querySelector('#sthome').onclick = () => {
+    studioHome();
+    window.scrollTo(0, 0);
+  };
+  el.querySelectorAll('.stproject').forEach((b, i) => (b.onclick = () => studioEdit(p, p.shots[i])));
+  el.querySelector('#fromIdeas').onclick = () => libraryFrom(p);
+  el.querySelector('#plan').onclick = () => studioPlan(p);
+  el.querySelector('#shoot').onclick = () => studioShoot(p);
+}
+
+function studioPlan(p) {
+  const d = stDialog(
+    `<form method="dialog"><h2>安排拍摄日</h2><p>确认后，所有分镜将排入这一天，并转到完整工作台，自动安排集合与收工。已拍标记保留。</p><input id="planDate" aria-label="拍摄日期" type="date" required><div class="strow"><button type="button">先不安排</button><button class="btn btn-primary">确认排程</button></div></form>`
+  );
+  d.querySelector('button').onclick = () => d.close();
+  d.querySelector('form').onsubmit = (e) => {
+    e.preventDefault();
+    const day = d.querySelector('input').value;
+    if (!day || !addShootDate(p, day)) return;
+    p.shots.forEach((s, i) => {
+      s.date = day;
+      s.ord = i;
+    });
+    p.workspaceMode = 'professional';
+    applyDay(p, day, null);
+    studioSave(p);
+    d.close();
+    openProject(p.id);
+    window.scrollTo(0, 0);
+  };
+}
+function studioShoot(p) {
+  const d = stDialog('');
+  d.className = 'fieldview';
+  let queue = p.shots.filter((s) => !s.done && !s.deferred && !s.skipped),
+    at = 0,
+    undo = null;
+  d.onclose = () => {
+    d.remove();
+    studioSeries(p);
+  };
+  function draw() {
+    const s = queue[at],
+      done = p.shots.filter((x) => x.done).length,
+      later = p.shots.filter((x) => x.deferred),
+      rest = p.shots.filter((x) => !x.done);
+    d.innerHTML = `<div class="strow"><button id="leaveField">返回分镜</button><span>${done} / ${p.shots.length} 已拍</span><button id="backStep" ${undo ? '' : 'disabled'}>撤销</button></div><progress max="${p.shots.length}" value="${done}"></progress>${s ? `<div class="fieldpic">${studioPic(s.refIds[0])}<h2>${esc(s.name)}</h2>${s.note ? `<p>${esc(s.note)}</p>` : ''}</div><div class="strow"><button id="later">稍后补拍</button><button id="skipShot">跳过</button></div><button class="capture" id="nextShot">已拍，下一镜</button>` : `<div class="fieldpic"><h2>${rest.length ? '这一轮拍完了' : '全部拍完了'}</h2><p>${later.length} 待补拍 ${rest.filter((x) => x.skipped).length} 已跳过</p></div>${later.length ? '<button class="capture" id="retry">只拍待补</button>' : ''}${rest.length ? '<button id="rest">再看所有未拍</button>' : ''}`}`;
+    hydrateStudio(d);
+    const on = (id, fn) => {
+      const b = d.querySelector('#' + id);
+      if (b) b.onclick = fn;
+    };
+    on('leaveField', () => d.close());
+    on('backStep', () => {
+      if (undo) {
+        Object.assign(queue[--at], undo);
+        undo = null;
+        studioCommitFrame(p, queue[at]);
+        draw();
+      }
+    });
+    function mark(state) {
+      undo = { done: s.done, skipped: s.skipped, deferred: s.deferred };
+      s.done = state === 'done';
+      s.skipped = state === 'skip';
+      s.deferred = state === 'later';
+      studioCommitFrame(p, s);
+      at++;
+      draw();
+    }
+    on('nextShot', () => mark('done'));
+    on('later', () => mark('later'));
+    on('skipShot', () => mark('skip'));
+    function reset(items) {
+      queue = items;
+      at = 0;
+      undo = null;
+      draw();
+    }
+    on('retry', () => reset(later));
+    on('rest', () => reset(rest));
+  }
+  draw();
+}
+function libraryTags(tags) {
+  return dedupeTags(
+    (Array.isArray(tags) ? tags : []).filter((t) => typeof t === 'string').map((t) => t.trim().slice(0, 32))
+  ).slice(0, 20);
+}
+function libraryStorage() {
+  return `<div class="shelf"><small id="stored" role="status"></small><button id="libraryBackup">导出备份</button><button id="openGather">导入</button><input type="file" id="libraryRestore" hidden accept=".json,.zip"></div><details class="where"><summary>存在哪里？</summary>当前浏览器的本机数据库，不自动同步。图片存为最长边 1280 像素的参考图，不替代原片。换设备、换文件或清理浏览器前，请先导出备份。整库恢复会覆盖灵感和项目；单项目导入则追加。</details>`;
+}
+function libraryStatus(msg) {
+  const el = document.getElementById('stored');
+  if (el)
+    el.textContent =
+      msg ||
+      (!idb.ready() || persistConflict || persistFailed
+        ? '未保存 · 请备份'
+        : pendingPersist
+          ? '正在保存…'
+          : '已保存 · 本机浏览器');
+}
+
+function libraryFilters(items) {
+  const tags = dedupeTags(items.flatMap((s) => libraryTags(s.studioTags))).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  return `<div class="findrow"><input id="findIdea" type="search" aria-label="查找灵感" placeholder="搜索画面或标签"><select id="category" aria-label="按标签筛选"><option value="">全部 · ${items.length}</option><option value="none">未分类</option>${tags.map((t) => `<option value="t${esc(tagKey(t))}">${esc(t)}</option>`).join('')}</select></div><p id="found" class="muted" aria-live="polite"></p>`;
+}
+function libraryWire(el, box, items, chosen) {
+  if (!items.length) return;
+  const find = el.querySelector('#findIdea'),
+    category = el.querySelector('#category'),
+    cells = el.querySelectorAll('.pick');
+  function filter() {
+    let n = 0;
+    const q = find.value.trim().toLowerCase(),
+      cat = category.value;
+    cells.forEach((b, i) => {
+      const s = items[i],
+        tags = libraryTags(s.studioTags);
+      const match =
+        (!cat || (cat === 'none' ? !tags.length : tags.some((t) => 't' + tagKey(t) === cat))) &&
+        [s.name, ...tags.map((t) => '#' + t)].join(' ').toLowerCase().includes(q);
+      b.parentElement.hidden = !match;
+      if (match) n++;
+    });
+    el.querySelector('#found').textContent = n
+      ? `点选画面，按选择顺序加入项目 · ${n} 条`
+      : '没找到，换个词或标签试试。';
+  }
+  find.oninput = category.onchange = filter;
+  filter();
+  el.querySelector('#tagMany').onclick = () => {
+    const d = stDialog(
+      `<form><h2>给 ${chosen.size} 条灵感打标签</h2><input id="batchTags" placeholder="街头，光影" required><p>用逗号分隔，保留原有标签。</p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">应用标签</button></div></form>`
+    );
+    d.querySelector('button').onclick = () => d.close();
+    d.querySelector('form').onsubmit = async (e) => {
+      e.preventDefault();
+      const tags = parseTagsInput(d.querySelector('input').value);
+      if (!tags.length) return;
+      for (const s of chosen) s.studioTags = libraryTags([...libraryTags(s.studioTags), ...tags]);
+      if (await studioSave(box)) {
+        d.close();
+        studioHome();
+      }
+    };
+  };
+}
+
+function libraryFrom(p) {
+  studioHome(p);
+  window.scrollTo(0, 0);
+}
+function librarySend(items, projects, target) {
+  if (!projects.length) return studioNew(items);
+  const d = stDialog(
+    `<form><h2>加入已有项目</h2><p>共 ${items.length} 个画面 · 灵感簿保留原件</p><label>项目<select id="pickProject">${projects.map((p, i) => `<option value="${i}" ${target === p ? 'selected' : ''}>${esc(p.name)} · ${esc(p.shootDate || p.status)}</option>`).join('')}</select></label><label>放到<select id="sendMode"></select></label><label id="dayrow">拍摄日<select id="sendDay"></select></label><p id="sendInfo"></p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">确认加入</button></div></form>`
+  );
+  const picker = d.querySelector('#pickProject'),
+    mode = d.querySelector('#sendMode'),
+    day = d.querySelector('#sendDay'),
+    info = d.querySelector('#sendInfo'),
+    send = d.querySelector('.btn-primary');
+  const project = () => projects[Number(picker.value)];
+  const free = (p) => p.workspaceMode === 'casual' && !p.shootDate && !p.schedule.length;
+  function explain() {
+    const p = project(),
+      planned = mode.value === 'shots' && !free(p);
+    d.querySelector('#dayrow').hidden = !planned;
+    info.textContent = planned
+      ? '在所选日期追加分镜，并重新安排当天时间。'
+      : mode.value === 'mood'
+        ? '作为参考加入情绪板，保留标签，不改变拍摄日程。'
+        : '按选中顺序追加到随拍，不排时间。';
+  }
+  function update() {
+    const p = project();
+    mode.replaceChildren();
+    if (free(p) || p.shootDate) mode.add(new Option(free(p) ? '随拍分镜' : '正式分镜', 'shots'));
+    if (!free(p)) mode.add(new Option('情绪板', 'mood'));
+    day.replaceChildren(...shootDatesOf(p).map((t) => new Option(t, t)));
+    explain();
+  }
+  picker.onchange = update;
+  mode.onchange = explain;
+  update();
+  d.querySelector('button').onclick = () => d.close();
+  d.querySelector('form').onsubmit = async (e) => {
+    e.preventDefault();
+    const p = project(),
+      mood = mode.value === 'mood',
+      date = day.value;
+    if (send.disabled || persistConflict || persistClearing || !loadP().includes(p) || p.demo || p.assetPack) return;
+    if (!mood && !free(p) && !shootDatesOf(p).includes(date)) return;
+    send.disabled = true;
+    const existing = p.shots.filter((s) => s.date === (date || '')).map((s) => s.ord || 0);
+    let ord = existing.reduce((a, b) => Math.max(a, b), -1);
+    for (const s of items) {
+      const key = s.refIds[0],
+        tags = libraryTags(s.studioTags);
+      if (mood) {
+        if (key && !p.refs.some((r) => r.key === key))
+          p.refs.push({ id: uid(), key, name: s.name, tags, createdAt: Date.now(), fav: false });
+        if (!p.mood.some((m) => m.type === (key ? 'image' : 'text') && m.content === (key || s.name)))
+          p.mood.push({
+            id: uid(),
+            type: key ? 'image' : 'text',
+            content: key || s.name,
+            tag: tags[0] || '',
+            tags,
+            fav: true
+          });
+      } else {
+        studioAppend(p, s.name, key, tags);
+        const last = p.shots.at(-1);
+        last.note = s.note || '';
+        last.ord = ++ord;
+        last.date = date || '';
+      }
+    }
+    if (mood) migrateTags(p);
+    else if (date) applyDay(p, date, null);
+    const ok = await studioSave(p);
+    d.close();
+    if (!ok) {
+      toast('保存未确认，请先导出备份');
+      return;
+    }
+    await openProject(p.id);
+    if (mood) switchProjectTab('mood');
+    window.scrollTo(0, 0);
+    toast('已加入「' + p.name + '」· 原灵感保留');
+  };
+}
+
+/* 示例照片：从 Studio 04 现场模式实拍界面裁出，非第三方素材 */
+const studioPhoto='data:image/jpeg;base64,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';
+// Incoming files stay in memory until the selection and image keys commit together.
+const gatherCap = 64 * 1024 * 1024;
+function ideaLine(line) {
+  const text = line
+    .trim()
+    .replace(/^([-*+] |\d+\. )/, '')
+    .trim();
+  return {
+    name: text.replace(/(?:^|\s)#[^\s#，,]+/gu, '').trim() || text,
+    tags: libraryTags([...text.matchAll(/(?:^|\s)#([^\s#，,]+)/gu)].map((m) => m[1]))
+  };
+}
+async function gatherProject(p, read) {
+  const rows = [],
+    used = new Set(),
+    imagesSeen = new Map(),
+    refs = new Map((p.refs || []).map((r) => [r.key, r]));
+  async function push(name, key, tags, note = '') {
+    const data = key ? await read(key) : '';
+    if (key && !validBackupImage(data)) throw Error('缺失参考图，请改用包含图片的完整包');
+    if (!name && !data) return;
+    if (name?.length > 200 && !note) note = name;
+    rows.push({
+      name: (name || '参考图').slice(0, 200),
+      tags: libraryTags(tags),
+      data,
+      note: String(note || '').slice(0, 1000)
+    });
+    if (key) {
+      used.add(key);
+      imagesSeen.set(key, data);
+    }
+  }
+  for (const shot of p.shots || []) {
+    const keys = shot.refIds?.length ? shot.refIds : [''];
+    for (const key of keys)
+      await push(
+        shot.name,
+        key,
+        [...libraryTags(shot.studioTags), ...libraryTags(refs.get(key)?.tags), shot.light, shot.position],
+        shot.note
+      );
+  }
+  for (const m of p.mood || []) {
+    const key = m.type === 'image' ? m.content : '';
+    if (key && used.has(key)) {
+      const old = rows.find((r) => r.data && r.data === imagesSeen.get(key));
+      if (old) old.tags = libraryTags([...old.tags, ...libraryTags(m.tags)]);
+      continue;
+    }
+    await push(key ? refs.get(key)?.name || m.tag || p.name : m.content, key, m.tags?.length ? m.tags : [m.tag]);
+  }
+  for (const [key, r] of refs) if (key && !used.has(key)) await push(r.name, key, r.tags);
+  for (const s of p.scenes || []) if (s.fav || p.assetPack) await push(s.name, '', ['场景'], s.note);
+  for (const n of p.notes || []) if (n.fav || p.assetPack) await push(n.content, '', ['笔记'], n.content);
+  return rows;
+}
+async function gatherRead(file) {
+  if (file.local) return gatherProject(file.local, (k) => idb.get(k));
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (file.type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'avif', 'webp'].includes(ext))
+    return [{ name: file.name, tags: [], data: await studioImage(file, true) }];
+  if (['txt', 'md'].includes(ext))
+    return (await file.text())
+      .split(/\r?\n/)
+      .filter((s) => s.trim())
+      .map(ideaLine);
+  let raw,
+    images = Object.create(null);
+  if (ext === 'zip') {
+    const pack = await openAssetArchive(file, archiveCodec());
+    let size = 0;
+    try {
+      raw = pack.data.entries;
+      await pack.consumeImages(async (keys, blob) => {
+        size += blob.size;
+        if (size > gatherCap) throw Error('图片超过 64 MiB，请拆包或使用项目导入');
+        const value = await archiveDataURL(blob);
+        for (const k of keys) images[k] = value;
+      });
+    } finally {
+      await pack.close();
+    }
+  } else {
+    const d = JSON.parse(await file.text());
+    const list = Array.isArray(d) ? d : d?.ideas || d?.inspirations;
+    if (Array.isArray(list))
+      return list.map((s) => {
+        if (typeof s === 'string') return ideaLine(s);
+        const name = s?.name || s?.title || s?.text || s?.content;
+        if (typeof name !== 'string' || !name.trim() || (s.image && !validBackupImage(s.image)))
+          throw Error('请使用含标题、文本或内嵌图片的灵感列表');
+        return { name, tags: libraryTags(s.tags), data: s.image || '' };
+      });
+    if (d?.dataVersion === 1 && Array.isArray(d.entries)) raw = d.entries;
+    else {
+      const info = classifyTransferPackage(d);
+      if (info.mode === 'append') validatePortablePack(d);
+      raw = info.list;
+      images = d.images || images;
+    }
+  }
+  const rows = [];
+  for (const item of raw) {
+    if (item.demo && !item.assetPack) continue;
+    const project = sanitizeProject(item);
+    if (!project) throw Error('项目格式无法识别');
+    migrate(project);
+    project.shots.forEach((s, i) => (s.studioTags = libraryTags(item.shots?.[i]?.studioTags)));
+    rows.push(...(await gatherProject(project, (k) => (Object.hasOwn(images, k) ? images[k] : null))));
+  }
+  return rows;
+}
+async function gatherKey(name, data) {
+  return (
+    name.trim().replace(/\s+/g, ' ').toLowerCase() +
+    '|' +
+    (data ? await archiveSha256(new TextEncoder().encode(data)) : '')
+  );
+}
+function gatherDialog(initial) {
+  const sources = loadP().filter((p) => !p.demo && p.id !== STUDIO_BOX);
+  const draft = document.getElementById('idea')?.value;
+  const d = stDialog(
+    `<h2>把旧素材带回来</h2><p>只提取灵感，不覆盖现有项目。可多选文件，先预览再保存。</p><label class="btn btn-primary">选择文件<input id="gatherFiles" hidden multiple type="file" accept=".json,.zip,.txt,.md,image/*"></label><p>瞬刻 JSON、Stillmark ZIP、照片、TXT / Markdown 每行一条。单批最多 64 MiB、600 条。标题与图片相同的灵感只保留第一条。</p>${sources.length ? `<label>从本机收藏包或项目提取<select id="localGather"><option value="">选择来源…</option>${sources.map((p, i) => `<option value="${i}">${p.assetPack ? '收藏 · ' : ''}${esc(p.name)}</option>`).join('')}</select></label>` : ''}<div id="stageGather"></div><div class="strow"><button id="leaveGather">取消</button><button id="gatherCommit" class="btn btn-primary" disabled>追加到灵感簿</button></div><hr><button id="wholePack">导入完整项目 / 恢复备份 ›</button><p>保留原有排程、预算等；恢复整库会替换现有数据。</p>`
+  );
+  d.classList.add('gather');
+  const stage = d.querySelector('#stageGather'),
+    commit = d.querySelector('#gatherCommit'),
+    files = d.querySelector('#gatherFiles'),
+    local = d.querySelector('#localGather');
+  let rows = [],
+    generation,
+    writing = false;
+  d.oncancel = (e) => {
+    if (writing) e.preventDefault();
+  };
+  d.querySelector('#leaveGather').onclick = () => {
+    if (!writing) d.close();
+  };
+  d.querySelector('#wholePack').onclick = () => {
+    if (!writing) {
+      d.close();
+      document.getElementById('libraryRestore').click();
+    }
+  };
+  async function preview(list) {
+    if (!list.length) return;
+    commit.disabled = true;
+    files.disabled = true;
+    if (local) local.disabled = true;
+    stage.textContent = '正在核对文件与重复内容…';
+    rows = [];
+    generation = persistGeneration;
+    try {
+      if (list.reduce((n, f) => n + (f.size || 0), 0) > gatherCap) throw Error('文件超过 64 MiB，请分批导入');
+      const seen = new Set(),
+        warnings = [];
+      let dup = 0;
+      for (const s of studioBox()?.shots || []) {
+        if (!d.open) return;
+        const key = s.refIds[0];
+        seen.add(await gatherKey(s.name, key ? await idb.get(key) : ''));
+      }
+      for (const file of list) {
+        if (!d.open) return;
+        try {
+          const entries = await gatherRead(file);
+          if (!entries.length) warnings.push(file.name + '：没有可提取的画面');
+          for (const r of entries) {
+            if (r.name.length > 200 && !r.note) r.note = r.name.slice(0, 1000);
+            r.name = r.name.trim().slice(0, 200);
+            if (!r.name) continue;
+            const k = await gatherKey(r.name, r.data);
+            if (seen.has(k)) {
+              dup++;
+              continue;
+            }
+            seen.add(k);
+            rows.push(r);
+          }
+        } catch (e) {
+          warnings.push(file.name + '：' + e.message);
+        }
+      }
+      if (rows.reduce((sum, r) => sum + (r.data?.length || 0), 0) > gatherCap * 1.4)
+        throw Error('预览图片总量过大，请分批导入');
+      if (rows.length > 600) throw Error('超过 600 条新灵感，请拆成更小的文件');
+      stage.innerHTML = `<div id="gatherResult"><strong>${rows.length} 条可追加 · ${dup} 条重复</strong>${warnings.map((w) => `<p role="alert">${esc(w)}</p>`).join('')}${rows.length ? `<div class="gatherList">${rows.map((r) => `<label><input type="checkbox" checked>${r.data ? '<img alt="预览">' : ''}<span>${esc(r.name)}<small>${esc(r.tags.join(' · '))}</small></span></label>`).join('')}</div><input id="sourceTags" placeholder="给这批加标签（选填）" maxlength="100">` : ''}</div>`;
+      const checks = [...stage.querySelectorAll('[type=checkbox]')];
+      checks.forEach((c, i) => {
+        if (rows[i].data) c.nextElementSibling.src = rows[i].data;
+      });
+      stage.onchange = () => (commit.disabled = !checks.some((c) => c.checked));
+      commit.disabled = !rows.length;
+    } catch (e) {
+      stage.textContent = e.message;
+    } finally {
+      files.disabled = false;
+      if (local) local.disabled = false;
+    }
+  }
+  files.onchange = () => {
+    preview([...files.files]);
+    files.value = '';
+  };
+  if (local)
+    local.onchange = () => {
+      if (local.value !== '') {
+        const p = sources[Number(local.value)];
+        preview([{ name: p.name, local: p }]);
+        local.value = '';
+      }
+    };
+  commit.onclick = async () => {
+    if (writing || commit.disabled) return;
+    writing = true;
+    commit.disabled = true;
+    d.inert = true;
+    const choices = stage.querySelectorAll('[type=checkbox]'),
+      selected = rows.filter((r, i) => choices[i].checked),
+      tags = parseTagsInput(stage.querySelector('#sourceTags').value);
+    try {
+      await flushPersist();
+      if (!idb.ready() || persistConflict || persistClearing || persistFailed || generation !== persistGeneration)
+        throw Error('数据已变化或尚未保存，请重新预览');
+      const arr = structuredClone(loadP()),
+        box = arr.find((p) => p.id === STUDIO_BOX) || studioProject('瞬刻 · 灵感簿', STUDIO_BOX, arr),
+        images = Object.create(null);
+      for (const r of selected.reverse()) {
+        const key = r.data ? uid() : '';
+        if (key) images[key] = r.data;
+        studioAppend(box, r.name, key, libraryTags([...r.tags, ...tags]));
+        box.shots[0].note = r.note || '';
+      }
+      box.updatedAt = Date.now();
+      if (!(await idb.importProjects(arr, persistExpected, images))) throw Error('另一页面修改了数据，请刷新后重试');
+      persistExpected = JSON.stringify(arr);
+      projectsCache = arr;
+      notifyProjectChange();
+      d.close();
+      studioHome();
+      if (draft) document.getElementById('idea').value = draft;
+      toast('已追加 ' + selected.length + ' 条灵感');
+    } catch (e) {
+      stage.textContent = '导入未完成：' + e.message;
+    } finally {
+      d.inert = false;
+      writing = false;
+    }
+  };
+  if (initial) preview(initial);
+}
+
+function rediscover(items) {
+  const d = stDialog('');
+  d.classList.add('gather');
+  const done = new Set(),
+    used = new Set(),
+    tags = new Map();
+  const signature = (s) => s.name.trim().toLowerCase();
+  for (const p of loadP())
+    if (!p.demo && !p.assetPack && p.id !== STUDIO_BOX)
+      for (const s of p.shots) {
+        used.add(signature(s));
+        if (s.done) done.add(signature(s));
+      }
+  for (const s of items)
+    for (const t of libraryTags(s.studioTags)) {
+      const key = tagKey(t);
+      if (!tags.has(key)) tags.set(key, { title: t, shots: [] });
+      tags.get(key).shots.push(s);
+    }
+  const groups = [...tags.values()].filter((x) => x.shots.length > 1).sort((a, b) => b.shots.length - a.shots.length);
+  const loose = items.filter((s) => !used.has(signature(s))).reverse();
+  if (loose.length) groups.push({ title: '还没放进分镜', shots: loose });
+  const unfinished = items.filter((s) => used.has(signature(s)) && !done.has(signature(s)));
+  if (unfinished.length) groups.push({ title: '列过计划，还没拍完', shots: unfinished });
+  if (!groups.length) groups.push({ title: '再拍一次', shots: items.slice().reverse() });
+  let at = 0;
+  function show() {
+    const group = groups[at % groups.length],
+      start = (Math.floor(at / groups.length) * 3) % group.shots.length;
+    const batch = group.shots.slice(start).concat(group.shots.slice(0, start)).slice(0, 3);
+    d.innerHTML = `<small>灵感回看 · ${group.shots.length} 条</small><h2>${esc(group.title)}</h2><p>按共同标签或同名分镜回看。勾选想尝试的画面。</p><section class="gatherList">${batch.map((s) => `<label><input type="checkbox" checked>${studioPic(s.refIds[0])}<span>${esc(s.name)}<small>${done.has(signature(s)) ? '同名分镜已拍' : used.has(signature(s)) ? '已列入分镜' : '未见同名分镜'}</small></span></label>`).join('')}</section><div class="strow"><button id="endLook">关闭</button><button id="nextLook">换一组</button><button class="btn btn-primary" id="takeLook">用这组随拍</button></div>`;
+    hydrateStudio(d);
+    d.querySelector('#endLook').onclick = () => d.close();
+    const next = d.querySelector('#nextLook');
+    next.hidden = groups.length === 1 && group.shots.length <= 3;
+    next.onclick = () => {
+      at++;
+      show();
+    };
+    d.querySelector('#takeLook').onclick = () => {
+      const chosen = batch.filter((s, i) => d.querySelectorAll('input')[i].checked);
+      if (chosen.length) {
+        d.close();
+        studioNew(chosen);
+      }
+    };
+  }
+  show();
+}
+// Only the local full backup includes the private contact sheet.
+async function takeBackup(projects) {
+  const rows = [];
+  for (const [i, p] of projects.entries())
+    for (const [j, s] of (p.shots || []).entries()) {
+      const take = p.studioTakes?.[s.id];
+      if (!take?.key && !take?.note) continue;
+      const photo = take.key ? await idb.get(take.key) : '';
+      if (take.key && !photo) throw Error('成片缺失，备份中止');
+      rows.push({ i, j, photo, note: take.note });
+    }
+  return rows;
+}
+function restoreTakes(rows, projects, images) {
+  if (!Array.isArray(rows)) return;
+  for (const { i, j, photo, note } of rows) {
+    const p = projects[i],
+      s = p?.shots?.[j];
+    if (!Number.isInteger(i) || !Number.isInteger(j) || !s || (photo && !validBackupImage(photo)))
+      throw Error('成片对照数据无效');
+    const key = photo ? 'take-' + uid() : '';
+    if (photo) images[key] = photo;
+    p.studioTakes ??= {};
+    p.studioTakes[s.id] = { key, note: String(note || '').slice(0, 300) };
+  }
+}
+function takeButton(p) {
+  const b = document.createElement('button');
+  b.className = 'btn btn-ghost btn-sm';
+  b.textContent = '成片对照';
+  b.onclick = () => compareTake(p);
+  return b;
+}
+function compareTake(p) {
+  if (!p.shots.length) {
+    toast('先添加分镜');
+    return;
+  }
+  const d = stDialog(
+    `<div class="strow"><h2>成片对照</h2><button id="endTake">关闭</button></div><select aria-label="选择分镜">${p.shots.map((s, i) => `<option value="${i}">${i + 1} · ${esc(s.name)}</option>`).join('')}</select><div id="takeBody"></div>`
+  );
+  d.classList.add('contrastDialog');
+  const picker = d.querySelector('select'),
+    body = d.querySelector('#takeBody');
+  let index = 0,
+    dirty = false,
+    busy = false;
+  function leave() {
+    return !busy && (!dirty || confirm('放弃未保存的对照修改？'));
+  }
+  d.oncancel = (e) => {
+    if (!leave()) e.preventDefault();
+  };
+  d.querySelector('#endTake').onclick = () => {
+    if (leave()) d.close();
+  };
+  picker.onchange = () => {
+    if (!leave()) {
+      picker.value = String(index);
+      return;
+    }
+    index = Number(picker.value);
+    draw();
+  };
+  function draw() {
+    dirty = false;
+    const s = p.shots[index],
+      take = p.studioTakes?.[s.id] || {};
+    let key = take.key || '',
+      photo = '';
+    body.innerHTML = `<div class="compare"><div><small>最初的想法</small>${studioPic(s.refIds[0]) || `<strong>${esc(s.name)}</strong>`}<p>${esc(s.note || [s.position, s.light].filter(Boolean).join(' · '))}</p></div><div><small>我的实拍</small><div id="resultPhoto">${studioPic(key) || '<p>还没有成片</p>'}</div><label class="btn btn-ghost">选一张照片<input id="takePhoto" hidden type="file" accept="image/*"></label><button id="dropTake" ${key ? '' : 'hidden'}>移除</button></div></div><textarea id="takeNote" maxlength="300" placeholder="跟设想哪里不一样？（选填）">${esc(take.note)}</textarea><p id="takeTip">只存缩略图和短评，随整库备份保存，不进入客户文档或项目包。</p><button class="btn btn-primary" id="writeTake">保存对照</button>`;
+    hydrateStudio(body);
+    const result = body.querySelector('#resultPhoto'),
+      save = body.querySelector('#writeTake'),
+      input = body.querySelector('#takePhoto'),
+      remove = body.querySelector('#dropTake'),
+      note = body.querySelector('#takeNote'),
+      tip = body.querySelector('#takeTip');
+    const lock = (x) => {
+      busy = x;
+      picker.disabled = save.disabled = remove.disabled = input.disabled = note.disabled = x;
+    };
+    note.oninput = () => (dirty = true);
+    input.onchange = async () => {
+      const f = input.files[0];
+      if (!f) return;
+      lock(true);
+      try {
+        photo = await studioImage(f, true);
+        const img = new Image();
+        img.src = photo;
+        img.alt = '成片预览';
+        result.replaceChildren(img);
+        remove.hidden = false;
+        dirty = true;
+      } catch {
+        tip.textContent = '无法读取，请换一张图片';
+      } finally {
+        lock(false);
+        input.value = '';
+      }
+    };
+    remove.onclick = () => {
+      photo = key = '';
+      dirty = true;
+      result.textContent = '还没有成片';
+      remove.hidden = true;
+    };
+    save.onclick = async () => {
+      lock(true);
+      try {
+        if (!loadP().includes(p) || !idb.ready() || persistConflict) throw Error();
+        if (photo) {
+          key = 'take-' + uid();
+          await idb.put(key, photo);
+        }
+        p.studioTakes ??= {};
+        p.studioTakes[s.id] = { key, note: note.value.trim() };
+        if (!(await studioSave(p))) throw Error();
+        dirty = false;
+        d.close();
+        toast('已保存对照');
+      } catch {
+        tip.textContent = '保存未确认，请检查本机空间并备份';
+      } finally {
+        lock(false);
+      }
+    };
+  }
+  draw();
 }
 </script>
 
