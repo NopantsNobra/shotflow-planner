@@ -94,6 +94,10 @@ function renderProject(){
     +[['proposal','客户提案'],['callsheet','拍摄通告单'],['manual','执行手册']].filter(x=>modules.includes(x[0])).map(x=>'<button class="btn btn-ghost btn-sm" '+doAttrs('open-doc',[x[0]])+'>'+x[1]+'</button>').join('')+'</div>':'')
     +'<div id="tabBody"></div>';
   document.getElementById('app').innerHTML=h;
+  if(!p.demo&&!p.assetPack&&p.status!=='已归档'){
+    const pick=document.createElement('button');pick.className='btn btn-ghost btn-sm';pick.textContent='从灵感簿选';pick.onclick=()=>libraryFrom(p);
+    document.querySelector('#app .pactions').prepend(pick,outboundButton(p),takeButton(p));
+  }
   ({concept:renderConcept,mood:renderMood,shots:renderShots,schedule:renderSchedule,stuff:renderStuff,budget:renderBudget,notes:renderNotes})[view.tab](p);
 }
 function switchProjectTab(tab){
@@ -426,4 +430,3 @@ function selectRefToMood(refId){
   if(ok) toast('已加入情绪板');
   renderProject();
 }
-

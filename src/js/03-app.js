@@ -42,7 +42,7 @@ function shootCountdown(p,t){
 }
 function renderBoard(){
   trimImageCache(true);
-  const all=loadP().filter(p=>!p.assetPack);
+  const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX);
   const q=(view.boardQuery||'').trim().toLowerCase();
   const ps=all.filter(p=>matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   let h='<header class="masthead"><div class="brand"><span class="eyebrow">Stillmark · 摄影策划</span><h1>瞬刻摄影工作台</h1><span class="tagline">定格一瞬，刻下永恒。</span></div><div class="sp"></div>'
@@ -79,6 +79,7 @@ function renderBoard(){
     +(view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><p class="muted">项目包包含完整策划、关联图片、客户及地点信息和执行状态；分享前请确认已获授权。导入时新增项目，不覆盖已有数据。</p></div>':'')
     +'<div id="boardGrid">'+boardGridHtml(all,ps,t)+'</div>';
   document.getElementById('app').innerHTML=h;
+  if(document.getElementById('boardSearch')){const back=document.createElement('button');back.className='btn btn-ghost';back.textContent='创作首页';back.onclick=studioHome;document.getElementById('app').prepend(back);}
   const count=backupItemCount(all);
   document.getElementById('backupTip').classList.toggle('show',count>=30);
   if(deferredPrompt) document.getElementById('installBtn').style.display='';
@@ -86,7 +87,7 @@ function renderBoard(){
 /* 搜索 / 筛选变化时只重绘 #boardGrid，头部、指标条与搜索框保持不动 */
 function refreshBoardGrid(){
   const host=document.getElementById('boardGrid'); if(!host) return;
-  const all=loadP().filter(p=>!p.assetPack);
+  const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX);
   const q=(view.boardQuery||'').trim().toLowerCase();
   const ps=all.filter(p=>matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   host.innerHTML=boardGridHtml(all,ps,todayStr());
@@ -107,7 +108,7 @@ function toggleBoardPackProject(id){
 }
 function selectVisibleBoardPacks(){
   if(!view.boardPackMode)return;
-  const all=loadP().filter(p=>!p.assetPack),q=(view.boardQuery||'').trim().toLowerCase();
+  const all=loadP().filter(p=>!p.assetPack&&p.id!==STUDIO_BOX),q=(view.boardQuery||'').trim().toLowerCase();
   const visible=all.filter(p=>!p.demo&&matchBoardScope(p,view.boardScope)&&searchHit(p,q));
   view.boardPackIds=[...new Set(view.boardPackIds.concat(visible.map(p=>p.id)))];refreshBoardPackSelection();
 }
@@ -156,6 +157,7 @@ function renderFavorites(){
     });
   }
   document.getElementById('app').innerHTML=h;
+  if(document.getElementById('boardSearch')){const back=document.createElement('button');back.className='btn btn-ghost';back.textContent='创作首页';back.onclick=studioHome;document.getElementById('app').prepend(back);}
 }
 function toggleAllAssets(){
   const boxes=[...document.querySelectorAll('.asset-select')],select=boxes.some(x=>!x.checked);
@@ -287,5 +289,7 @@ function confirmNewProject(){
   saveP(a); openProject(a[a.length-1].id);
   toast('已创建「'+name+'」');
 }
-async function openProject(pid){ selRefs=[];view=freshView({mode:'project',pid:pid,tab:'shots'}); schedDate=null; trimImageCache(true); await cacheProjectImages(cur()); if(view.mode==='project'&&view.pid===pid)renderProject(); }
-
+async function openProject(pid){
+ const free=loadP().find(p=>p.id===pid);
+ if(free&&!free.demo&&free.workspaceMode==='casual'&&!free.shootDate&&!free.schedule.length){studioSeries(free);window.scrollTo(0,0);return;}
+ selRefs=[];view=freshView({mode:'project',pid:pid,tab:'shots'}); schedDate=null; trimImageCache(true); await cacheProjectImages(cur()); if(view.mode==='project'&&view.pid===pid)renderProject(); }

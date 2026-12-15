@@ -10,10 +10,10 @@ const APP_VERSION='__APP_VERSION__';
 const PROPOSAL_SCRIPT_HASH='__PROPOSAL_SCRIPT_HASH__';
 const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-fix2',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT='__DEFAULT_AGENT_PROMPT__';
-const LS_AGENT_PROMPT='wb_sf_agent_prompt_v1';
+const LS_AGENT_PROMPT='studio_sf_exchange_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';
 const FB_KEY_B = 'yRhU1RHdTUVl1XwU9dVu=mJD';
-const LS_PROJ='wb_sf_projects', LS_SEED='wb_sf_seeded', LS_DEMO_V9='wb_sf_demo_v9';
+const LS_PROJ='studio_sf_projects', LS_SEED='studio_sf_seeded', LS_DEMO_V9='studio_sf_demo_v9';
 const FAV_KINDS=['mood','shots','schedule','scenes','items','budget','notes','todos'];
 const FAV_META={mood:'情绪板',shots:'分镜',schedule:'日程',scenes:'清单',items:'清单',budget:'预算',notes:'协作',todos:'协作'};
 const FAV_ICON={mood:'▣',shots:'▤',schedule:'◷',scenes:'◎',items:'◈',budget:'¥',notes:'✉',todos:'✓'};
@@ -194,7 +194,7 @@ function pickCity(v){
   toast('已切换为 '+c[0]+'，日照按当地坐标计算');
 }
 
-/* IndexedDB：图片 + 项目主存储 + 姿势图库（indexedDB.open('shotflow',4)，即数据结构版本 4；
+/* IndexedDB：图片 + 项目主存储 + 姿势图库（indexedDB.open('stillmark-studio-v1',4)，即数据结构版本 4；
    项目主存储自该 schema 起存于 IndexedDB，不再写 localStorage）。
    A2 降级守卫：db 未就绪时（隐私模式 / 存储被禁 / open 失败）每个方法安全空转——
    读类返回 null/[]、写类静默 resolve，绝不向调用方抛同步异常；可用性判断统一走 idb.ready()。 */
@@ -205,7 +205,7 @@ let shiseiSnapshotCache=null,shiseiSnapshotAt=0;
 function invalidateShiseiSnapshot(){shiseiSnapshotCache=null;shiseiSnapshotAt=0;}
 const idb={db:null,
   ready(){return !!idb.db;},
-  open(){return new Promise((res,rej)=>{const r=indexedDB.open('shotflow',4);
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('stillmark-studio-v1',4);
     r.onupgradeneeded=e=>{const db=e.target.result;
       if(!db.objectStoreNames.contains('images')) db.createObjectStore('images');
       if(!db.objectStoreNames.contains('projects')) db.createObjectStore('projects');

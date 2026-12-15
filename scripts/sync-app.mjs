@@ -11,6 +11,19 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TARGET = path.join(ROOT, 'shotflow-app');
 const FILES = [
+  'kit/AI-CONVERT.txt',
+  'kit/example.zip',
+  'kit/ideas.json',
+  'kit/night-ideas.json',
+  'kit/night-plan.json',
+  'kit/Pack.html',
+  'kit/pack.json',
+  'kit/pier.jpg',
+  'kit/project.json',
+  'kit/schema.json',
+  'docs/ai-contract.md',
+  'docs/privacy.md',
+
   'shotflow.html',
   'shotflow-manifest.json',
   'shotflow-sw.js',
