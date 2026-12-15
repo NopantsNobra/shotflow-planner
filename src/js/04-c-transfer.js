@@ -124,7 +124,7 @@ async function exportArchiveProjects(entries,scope,direct=false){
 function archiveTargetLabel(p){
   return (p.name||'未命名项目')+(p.client?' · 客户 '+p.client:'')+(p.shootDate?' · '+p.shootDate:'')+' · ID '+String(p.id||'').slice(0,8);
 }
-const LS_ARCHIVE_PACKS='wb_sf_asset_packs_v1';
+const LS_ARCHIVE_PACKS='studio_sf_asset_packs_v1';
 function archivePackHistory(){try{const v=JSON.parse(localStorage.getItem(LS_ARCHIVE_PACKS)||'{}');return v&&typeof v==='object'?v:{};}catch{return {};}}
 function archivePackSeen(id){return id?archivePackHistory()[id]||null:null;}
 function markArchivePack(id,receipt){

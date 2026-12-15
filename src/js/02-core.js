@@ -944,7 +944,7 @@ function saveP(a){
    pagehide 再兜一层。仅在有未落盘数据时触发，避免无谓写入。 */
 function bindPersistFlush(){
   if(typeof BroadcastChannel!=='undefined'){
-    try{persistChannel=new BroadcastChannel('stillmark-projects-v1');persistChannel.onmessage=e=>{
+    try{persistChannel=new BroadcastChannel('stillmark-studio-projects-v1');persistChannel.onmessage=e=>{
       if(e.data&&e.data.type==='projects-changed')showRemoteProjectChange();
     };}catch{}
   }

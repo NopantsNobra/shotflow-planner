@@ -15,4 +15,4 @@
 数据在当前浏览器的本机 IndexedDB，沿用 01 的数据库名，和原版分开；不同文件路径或浏览器可能不共享。没有云同步。参考图会压缩，不是原片备份。清空会清除全部数据，包括灵感。
 随手记：写一句或粘贴、上传图片。可加空格后写 #街头 #夜景，未标记内容在未分类。编辑可以更改或清空标签，多选打标签为追加。点选后可以新建随拍，或加入已有的未归档项目。未设拍摄日的专业项目可先放情绪板。正式分镜会重排选择的拍摄日。加入项目是复制，不会跟随原灵感的修改。
 开发：基于 https://github.com/NopantsNobra/shotflow-planner/commit/2a949dca3d7590ddd044d9324869969577d5c081 。将 overlay/ 的内容覆盖到该提交的独立工作副本，npm ci、npm run build。node tests/studio.mjs，V1=旧版HTML路径 node tests/library.mjs，ORIGINAL=原版HTML路径 node tests/bridge.mjs（默认 Edge）。旧版以看板为首页的全套浏览器测试未适配。未合入上游。
-代码及第三方库许可见附件。示例照片 https://images.unsplash.com/photo-1519608487953-e999c86e7455 按 https://unsplash.com/license 授权，不适用 MIT。
+代码及第三方库许可见附件。示例夜景照片从 Studio 04 现场模式实拍界面裁出，为非第三方素材。

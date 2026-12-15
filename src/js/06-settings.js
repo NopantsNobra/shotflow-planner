@@ -179,7 +179,7 @@ function settingsConfigHtml(){
    renderShiseiSyncStatus() 开头对不存在的 box 安全空转，故直接复用既有开关/同步函数后在此自刷新 */
 function renderSettingsShisei(){return renderShiseiStatusInto('settingsShiseiBox');}
 function toggleSettingsShiseiSync(){
-  toggleShiseiSync();        // 复用既有开关：写 localStorage['wb_sf_shisei_sync'] / 暂停或恢复同步
+  toggleShiseiSync();        // 复用既有开关：写 localStorage['studio_sf_shisei_sync'] / 暂停或恢复同步
 }
 function runSettingsShiseiSync(){
   startShiseiSync(true);     // 手动同步不修改自动同步偏好，共用进度与失败处理

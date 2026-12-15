@@ -4,7 +4,7 @@
     document.head.insertAdjacentHTML('beforeend','<style id="cvPublicStyle">'+PUBLIC_STYLE+'</style>');
     window.addEventListener('resize',fitCovers);
     bindPersistFlush();   // P0：页面隐藏/关闭时冲刷未落盘数据
-    await initData(); seed(); await ensureV9Demo(); renderBoard();
+    await initData(); seed(); await ensureV9Demo(); studioRecover(); studioHome();
     if(idb.ready())idb.reapArchiveStages().catch(()=>{});
     shiseiInitReady=true; startShiseiSync();
   }catch(e){
