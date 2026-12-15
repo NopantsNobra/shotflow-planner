@@ -136,7 +136,8 @@ function renderSettings(){
 
 function settingsAgentPromptHtml(){
   return '<div class="card"><h2>AI 提示词</h2>'
-    +'<p class="src-note">查看、修改并复制提供给外部 Agent 的任务提示词。它只是可编辑的创作指引；工作台不会自动调用模型、读取项目内容或发送提示词。个人修改只保存在本机，不进入项目备份或反馈。</p>'
+    +'<p class="src-note">从首页、工作台或项目按 Ctrl / ⌘ + Shift + K，选一个模块生成任务。下方编辑器仅用于文件交换。它只是可编辑的创作指引；工作台不会自动调用模型、读取项目内容或发送提示词。个人修改只保存在本机，不进入项目备份或反馈。</p>'
+    +'<details><summary>查看各模块的协作提示词</summary>'+Object.values(window.Stillmark.describe().modules).map(m=>'<p><b>'+esc(m.label)+'</b> · '+esc(m.task)+'</p>').join('')+'</details>'
     +'<div class="row"><button class="btn btn-ghost btn-sm" '+doAttrs('open-agent-prompt')+'>审查与修改提示词</button></div></div>';
 }
 
@@ -179,7 +180,7 @@ function settingsConfigHtml(){
    renderShiseiSyncStatus() 开头对不存在的 box 安全空转，故直接复用既有开关/同步函数后在此自刷新 */
 function renderSettingsShisei(){return renderShiseiStatusInto('settingsShiseiBox');}
 function toggleSettingsShiseiSync(){
-  toggleShiseiSync();        // 复用既有开关：写 localStorage['wb_sf_shisei_sync'] / 暂停或恢复同步
+  toggleShiseiSync();        // 复用既有开关：写 localStorage['studio_sf_shisei_sync'] / 暂停或恢复同步
 }
 function runSettingsShiseiSync(){
   startShiseiSync(true);     // 手动同步不修改自动同步偏好，共用进度与失败处理
@@ -196,9 +197,8 @@ function settingsDataHtml(){
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-backup',['settingsImportFile'])+'>导入备份</button>'
     +'</div>'
     +'<input type="file" id="settingsImportFile" accept=".json,.zip,.stillmark.zip" style="display:none" data-change="import-backup">'
-    +'<label class="row" style="margin-top:10px;align-items:center;gap:8px"><input type="checkbox" id="packSanitize" checked><span>交给外部 Agent 的资产包默认脱敏（强烈建议保持开启）</span></label>'
-    +'<p class="src-note" style="margin-top:8px">开启后清空：项目名、客户 / 工作室 / 地点与坐标、预算 / 笔记 / 待办 / 清单，以及分镜 / 场景 / 日程文字、概念文案、素材标签、情绪板文字。仅保留分镜结构、排程时间、机位光线与图片依赖，供 Agent 据此工作。</p>'
-    +'<p class="src-note" style="margin-top:8px">仍会随包外发：分镜数量与日期时长、拍摄时间线、参考图与授权图片本身。图片内容与拍摄日期无法脱敏，交付前请自行确认授权范围。该开关只影响「打包项目」「导出收藏」生成的 ZIP，不影响本地项目与完整备份。取消勾选意味着接收方已获授权查看原文。</p>'
+    +'<button class="btn btn-danger btn-sm" '+doAttrs('clear-all')+'>清空全部数据</button>'
+    +'<p class="src-note">打包项目保留策划原文和图片，适合本人迁移。分享部分内容请用「导出所选」，发送前核对预览。</p>'
     +'<p class="src-note" style="margin-top:10px">标签词表为项目级数据：在各策划案的「情绪板」页编辑（改词 / 删词入口在标签云上），不设全局词表。</p>'
     +'</div>';
 }
@@ -206,11 +206,11 @@ function settingsDataHtml(){
 /* ④ 关于与部署：静态单文件说明 + 「为自己部署」入口（打开 #deployModal 只读说明窗） */
 function settingsDeployHtml(){
   return '<div class="card" id="deployCard"><h2>关于与部署</h2>'
-    +'<p class="src-note">本应用是纯静态单文件 PWA：<code>shotflow.html</code> 由 <code>src/</code> 构建产出，'
+    +'<p class="src-note">本应用是纯静态单文件 PWA：<code>Stillmark.html</code> 由 <code>src/</code> 构建产出，'
     +'可部署到任意静态托管（GitHub Pages / Cloudflare Pages / Vercel / 自有服务器），无需后端与数据库。</p>'
     +'<div class="row"><button class="btn btn-primary btn-sm" '+doAttrs('open-deploy')+'>为自己部署</button>'
     +'<a class="btn btn-ghost btn-sm" href="./docs/agent-guide.md" target="_blank" rel="noopener">外部 Agent 操作指南</a>'
-    +'<a class="btn btn-ghost btn-sm" href="https://github.com/NopantsNobra/shotflow-planner/blob/refactor/portable-agent/docs/agent-guide.md" target="_blank" rel="noopener noreferrer">在线指南备用链接</a>'
+    +'<a class="btn btn-ghost btn-sm" href="https://github.com/NopantsNobra/shotflow-planner/blob/studio-experience/docs/agent-guide.md" target="_blank" rel="noopener noreferrer">在线指南备用链接</a>'
     +'<span class="muted" style="font-size:11.5px">MIT License © 2026 Stillmark-服雲</span></div></div>';
 }
 /* 部署说明弹窗：只切换 class；Esc / 点遮罩 / 关闭按钮三种退出方式 */

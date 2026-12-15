@@ -32,6 +32,8 @@
     <div class="doc-bar no-print">
       <span class="doc-bar-title">文档预览</span>
       <div class="row">
+        <select id="coverImage" aria-label="封面配图" hidden></select>
+        <select id="coverStyle" aria-label="提案封面" hidden><option value="folio">画册留白 · 人像</option><option value="cinema">电影海报 · 叙事</option><option value="index">设计简报 · 商业</option></select>
         <button class="btn btn-ghost btn-sm" id="docDayModeBtn" title="切换多日文档输出方式" data-shell-action="toggle-doc-day-mode">输出：每天一份</button>
         <button class="btn btn-ghost btn-sm" id="docExportBtn" style="display:none" title="生成可直接发送给客户的单文件 HTML（图片内嵌）" data-shell-action="export-proposal">导出 HTML 文件</button>
         <button class="btn btn-primary btn-sm" data-shell-action="print">打印 / 存为 PDF</button>
@@ -97,7 +99,7 @@
     </div>
     <div class="deploy-body">
       <h2>为自己部署</h2>
-      <p class="muted">这是一个纯静态单文件应用（<code>shotflow.html</code> 由 <code>src/</code> 构建产出），可部署到任意静态托管（GitHub Pages / Cloudflare Pages / Vercel / 自有服务器），无需后端与数据库；当前版本不提供一键自动部署，请按下方地址获取源码自行部署。</p>
+      <p class="muted">这是一个纯静态单文件应用（<code>Stillmark.html</code> 由 <code>src/</code> 构建产出），可部署到任意静态托管（GitHub Pages / Cloudflare Pages / Vercel / 自有服务器），无需后端与数据库；当前版本不提供一键自动部署，请按下方地址获取源码自行部署。</p>
       <dl class="deploy-kv">
         <dt>开源项目地址</dt>
         <dd><a href="https://github.com/NopantsNobra/shotflow-planner" target="_blank" rel="noopener">github.com/NopantsNobra/shotflow-planner</a></dd>

@@ -2,13 +2,14 @@ import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const DEFAULT_PROMPT = readFileSync(
-  new URL('../../docs/agent-tasks/generate-shoot-plan-v3.md', import.meta.url),
+  new URL('../../kit/AI-CONVERT.txt', import.meta.url),
   'utf8'
 ).replace(/\r\n/g, '\n').trim();
-const PROMPT_KEY = 'wb_sf_agent_prompt_v1';
+const PROMPT_KEY = 'studio_sf_exchange_prompt_v1';
 
 async function openEditor(page) {
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await page.getByRole('button', { name: '⚙ 设置' }).click();
   await page.getByRole('button', { name: '审查与修改提示词' }).click();

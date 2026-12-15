@@ -18,7 +18,7 @@ if (!SC) {
 // Encode it as a URL component, including encodeURIComponent's five exceptions.
 const encodedSC = encodeURIComponent(SC).replace(/[!'()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
 const q = '?sharecode=' + encodedSC;
-const file = 'shotflow-app/shotflow.html';
+const file = 'shotflow-app/Stillmark.html';
 
 let s = fs.readFileSync(file, 'utf8');
 const pairs = [
@@ -46,7 +46,7 @@ s = s.replace(
 const man = 'shotflow-app/shotflow-manifest.json';
 let m1 = fs.readFileSync(man, 'utf8');
 for (const [a, b] of [
-  ['"start_url": "./shotflow.html"', '"start_url": "./shotflow.html' + q + '"'],
+  ['"start_url": "./Stillmark.html"', '"start_url": "./Stillmark.html' + q + '"'],
   ['"src": "icon-192.png"', '"src": "icon-192.png' + q + '"'],
   ['"src": "icon-512.png"', '"src": "icon-512.png' + q + '"']
 ]) {
@@ -56,7 +56,7 @@ for (const [a, b] of [
 const sw = 'shotflow-app/shotflow-sw.js';
 let s1 = fs.readFileSync(sw, 'utf8');
 for (const [a, b] of [
-  ["'./shotflow.html'", "'./shotflow.html" + q + "'"],
+  ["'./Stillmark.html'", "'./Stillmark.html" + q + "'"],
   ["'./shotflow-manifest.json'", "'./shotflow-manifest.json" + q + "'"],
   ["'./icon-192.png'", "'./icon-192.png" + q + "'"],
   ["'./icon-512.png'", "'./icon-512.png" + q + "'"]

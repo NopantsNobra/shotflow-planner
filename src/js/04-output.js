@@ -54,6 +54,22 @@ async function openDoc(kind){
   const p=cur(); if(!p) return;
   await ensureShiseiRefs(p);
   view.docKind=kind;
+  const style=document.getElementById('coverStyle');
+  style.hidden=kind!=='proposal';
+  style.value=view.coverStyle||'folio';
+  const image=document.getElementById('coverImage');
+  const pictures=kind==='proposal'?p.mood.filter(m=>m.type==='image'&&validBackupImage(imgCache[m.content])):[];
+  image.replaceChildren(new Option('默认插画',''),...pictures.map((m,i)=>new Option('情绪板图片 '+(i+1),m.content)));
+  image.value=pictures.some(m=>m.content===view.coverImage)?view.coverImage:'';
+  image.hidden=!pictures.length||style.value==='index';
+  style.onchange=image.onchange=()=>{
+    view.coverImage=image.value;
+    image.hidden=!pictures.length||style.value==='index';
+    view.coverStyle=style.value;
+    document.querySelectorAll('#docBody .cv-fit').forEach(el=>{el.outerHTML=coverHtml(p);});
+    fitCovers();
+    document.querySelector('#docModal .modal').scrollTop=0;
+  };
   const modeBtn=document.getElementById('docDayModeBtn');
   if(modeBtn)modeBtn.textContent=view.docSplitDays===false?'输出：全部一次':'输出：每天一份';
   /* 提案才提供「导出 HTML 文件」（原独立按钮已移入此处），通告单 / 手册走打印 */
@@ -149,9 +165,10 @@ function closeDoc(){
 /* 导出可发送的提案 HTML 文件（图片内嵌，微信可直接发） */
 function exportProposalFile(){
   const p=cur(); if(!p) return;
-  ensureShiseiRefs(p).then(()=>writeProposalFile(p));
+  const cover=coverHtml(p);
+  ensureShiseiRefs(p).then(()=>writeProposalFile(p,cover));
 }
-async function writeProposalFile(p){
+async function writeProposalFile(p,cover=coverHtml(p)){
   const c=p.concept;
   const moodImgs=p.mood.filter(m=>m.type==='image'), moodTexts=p.mood.filter(m=>m.type==='text'), moodColors=p.mood.filter(m=>m.type==='color');
   const total=p.budget.reduce((s,b)=>s+(+b.amount||0),0);
@@ -169,7 +186,7 @@ async function writeProposalFile(p){
     +'<meta name="viewport" content="width=device-width,initial-scale=1">'
     +'<title>'+esc(c.theme||p.name)+' · 摄影提案</title>'
     +'<style>body{margin:0;background:#E9E6E0}'+PUBLIC_STYLE+'</style></head><body><div class="export-page"><div class="doc">'
-    +coverHtml(p)
+    +cover
     +'<h2>拍摄概念</h2><dl class="kv">'
     +'<dt>风格调性</dt><dd>'+esc(c.style||'—')+'</dd>'
     +'<dt>目标受众</dt><dd>'+esc(c.audience||'—')+'</dd>'
@@ -248,13 +265,13 @@ async function exportSelectedAssets(){
 async function exportJSON(){
   const projects=JSON.parse(JSON.stringify(loadP()));
   try{
-    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects)};
+    const data={app:'stillmark',version:4,exportedAt:new Date().toISOString(),projects,images:await imagesFor(projects),studioComparisons:await takeBackup(projects)};
     downloadData(data,'瞬刻摄影工作台备份_'+todayStr()+'.json'); toast('完整备份已导出');
   }catch(e){ toast('备份未完成：'+String(e.message||e)+'，请勿清空原数据',6000); }
 }
 async function exportProject(pid){
   const original=loadP().find(x=>x.id===pid); if(!original) return;
-  const p=JSON.parse(JSON.stringify(original));
+  const p=JSON.parse(JSON.stringify(original));delete p.studioTakes;
   try{
     downloadData({app:'stillmark',version:4,type:'project',exportedAt:new Date().toISOString(),project:p,images:await imagesFor([p])},
       '策划案_'+safeFilename(p.name)+'_'+todayStr()+'.json');
@@ -315,7 +332,7 @@ async function importJSON(e){
     } else if(mode==='single'){
       askConfirm('导入为新的策划案？','将新增 1 个策划案「'+(list[0].name||'未命名')+'」，不会覆盖现有数据。',applyImport);
     } else {
-      askConfirm('导入将覆盖全部数据？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
+      askConfirm('恢复将覆盖当前灵感簿和全部项目？','文件含 '+list.length+' 个策划案：'+names+'。此操作会替换当前全部数据，不可撤销；建议先导出备份。',applyImport);
     }
   };
   rd.readAsText(f); e.target.value='';
@@ -332,9 +349,17 @@ async function applyImport(){
     const imported=raw.map(p=>sanitizeProject(p));
     if(imported.some(p=>!p)) throw new Error('文件中有非法项目');
     imported.forEach(p=>{migrate(p);p.v3=1;if(assets){p.assetPack=true;p.demo=false;}});
+    if(mode==='restore'){
+      const inbox=raw.findIndex(x=>x.id===STUDIO_BOX);
+      if(inbox>=0){
+        const box=imported[inbox];box.id=STUDIO_BOX;box.demo=false;box.assetPack=false;
+        box.shots.forEach((s,i)=>{const old=raw[inbox].shots[i];s.studioTags=libraryTags(old?.studioTags);});
+      }
+    }
     if(single) imported[0].name+='（导入）';
     if(append) imported.forEach(p=>{p.demo=false;p.assetPack=false;p.name+='（导入）';});
     const images=remapBackupImages(imported,d.images,uid);
+    if(mode==='restore')restoreTakes(d.studioComparisons,imported,images);
     if(app) app.inert=true;
     if(persistTimer||pendingPersist) await flushPersist(); else await persistChain;
     if(persistConflict||persistFailed) throw new Error('现有数据尚未保存');
@@ -348,6 +373,7 @@ async function applyImport(){
     if(generation!==persistGeneration){markPersistConflict();return;}
     projectsCache=arr; pendingPersist=false; persistFailed=false; notifyProjectChange();
     if(assets){view=freshView({mode:'favorites'});renderFavorites();toast('已导入 '+imported.length+' 组素材');}
+    else if(mode==='restore'){studioHome();toast('已恢复备份 · '+(studioBox()?.shots.length||0)+' 条灵感');}
     else {view=freshView();renderBoard();toast('导入成功，共 '+arr.filter(p=>!p.assetPack).length+' 个策划案');}
   }catch(err){ toast('导入失败：'+String(err.message||err)+'，原项目未被覆盖',6000); }
   finally{ if(locked) persistClearing=false; if(app) app.inert=false; }
@@ -520,7 +546,7 @@ const SHISEI_META_KEY='catalog', SHISEI_SYNC_INTERVAL=24*60*60*1000, SHISEI_BATC
 let shiseiInitReady=false;
 let shiseiState={running:false,paused:false,total:0,done:0};
 function shiseiSyncEnabled(){
-  try{ return localStorage.getItem('wb_sf_shisei_sync')!=='0'; }catch{ return true; }
+  try{ return localStorage.getItem('studio_sf_shisei_sync')!=='0'; }catch{ return true; }
 }
 function shiseiCanStart(force){
   if(!idb.ready()) return false;                 // A2：存储降级时不同步图库（同步了也存不住，只会空转烧流量）
@@ -691,10 +717,10 @@ async function renderShiseiStatusInto(boxId){
 function renderShiseiSyncStatus(){return Promise.all(['shiseiSyncBox','settingsShiseiBox'].map(renderShiseiStatusInto));}
 function toggleShiseiSync(){
   if(shiseiSyncEnabled()){
-    try{ localStorage.setItem('wb_sf_shisei_sync','0'); }catch{}
+    try{ localStorage.setItem('studio_sf_shisei_sync','0'); }catch{}
     if(shiseiState.running) shiseiState.paused=true;
   } else {
-    try{ localStorage.removeItem('wb_sf_shisei_sync'); }catch{}
+    try{ localStorage.removeItem('studio_sf_shisei_sync'); }catch{}
     startShiseiSync(true);
   }
   renderShiseiSyncStatus();
@@ -702,7 +728,7 @@ function toggleShiseiSync(){
 function clearShiseiGallery(){
   askConfirm('清除姿势图库？','将删除本机缓存的图库缩略图与同步进度；分镜里已引用的图库图会显示为「图库原图已更新」占位，不会改动分镜数据。',async()=>{
     if(shiseiState.running){shiseiState.paused=true;toast('正在暂停同步，请稍后再清除');return;}
-    try{ localStorage.setItem('wb_sf_shisei_sync','0'); }catch{}
+    try{ localStorage.setItem('studio_sf_shisei_sync','0'); }catch{}
     try{ await idb.clearShisei(); }catch{ toast('清除失败'); return; }
     Object.keys(imgCache).forEach(k=>{ if(String(k).startsWith('shisei:')) delete imgCache[k]; });
     poseCacheAccess.clear();
@@ -782,7 +808,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   }).catch(()=>{});
 }
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape') return;
+  if(e.key!=='Escape'||document.querySelector('dialog[open]')) return;
   const shown=id=>{ const el=document.getElementById(id); return !!el&&el.classList.contains('show'); };
   /* v10.8.0 优先级：浮窗 → 各类弹窗 → 行内编辑 → 文档/拍摄日 → 返回看板。
      新加的收藏浮窗放最前，保证「先关浮窗」不误触返回看板（否则浮窗开着按 Esc 会连页一起退）。 */
@@ -801,4 +827,3 @@ document.addEventListener('keydown',e=>{
      用 view=freshView() 而非只改 mode，顺带清空筛选/草稿/焦点态，避免下次进项目残留。 */
   if(typeof view!=='undefined'&&view.mode!=='board'){ view=freshView(); renderBoard(); }
 });
-

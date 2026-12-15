@@ -8,7 +8,8 @@ if(!Number.isInteger(count)||count<10||count>350)throw Error('ZIP_SCALE_COUNT mu
 
 test('ZIP 容量回归：真实栅格图片逐张写入、预览、暂存、原子导入与刷新',async({page},testInfo)=>{
   test.setTimeout(180000);
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard').first()).toBeVisible();
   const result=await page.evaluate(async(count)=>{
     if(persistTimer||pendingPersist)await flushPersist();else await persistChain;
@@ -66,6 +67,7 @@ test('ZIP 容量回归：真实栅格图片逐张写入、预览、暂存、原�
   expect(imported).toMatchObject({projects:1,imageRecords:count+1,staging:0,refs:count+1,correct:true,distinctKeys:3,cache:0});
   console.log('[ZIP-CAPACITY] '+JSON.stringify({browser:testInfo.project.name,...result,...imported}));
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard',{hasText:'ZIP 容量回归'})).toBeVisible();
   expect(await page.evaluate(async()=>{
     const p=(await idb.getProjects()).find(p=>p.name.startsWith('ZIP 容量回归'));

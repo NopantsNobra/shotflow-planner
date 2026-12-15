@@ -183,15 +183,7 @@ async function readArchiveEntry(entry,expected,options={}){
   if(received!==expected)throw Error('资产包条目实际解压大小不一致');
   return bytes;
 }
-/* Preflight reads only the bounded directory, manifest and business data.
-   Unique verified image files are consumed sequentially after confirmation.
-   No extracted file is written to the filesystem or to the live project here. */
-async function openAssetArchive(blob,codec,options={}){
-  const limits=options.limits||assetArchiveLimits(),signal=options.signal;
-  const check=()=>{if(signal?.aborted)throw Error('已取消资产包读取');};
-  check();
-  if(!blob||!Number.isSafeInteger(blob.size)||blob.size<22||blob.size>limits.maxArchiveBytes||typeof blob.slice!=='function')throw Error('资产包文件大小不合法或超过处理上限');
-  if(!codec||typeof codec.ZipReader!=='function')throw Error('资产包归档接口不可用');
+function boundedZip(blob,codec,limits){
   const opts={useWebWorkers:false,useCompressionStream:false,strictness:'strict',checkCrc32:true};
   // The codec may read the central directory in one allocation. Bound that
   // read independently from total archive size; compressed payloads stream.
@@ -202,7 +194,19 @@ async function openAssetArchive(blob,codec,options={}){
       return super.readUint8Array(offset,length);
     }
   }
-  const reader=new codec.ZipReader(new BoundedReader(blob),opts);
+  return new codec.ZipReader(new BoundedReader(blob),opts);
+}
+
+/* Preflight reads only the bounded directory, manifest and business data.
+   Unique verified image files are consumed sequentially after confirmation.
+   No extracted file is written to the filesystem or to the live project here. */
+async function openAssetArchive(blob,codec,options={}){
+  const limits=options.limits||assetArchiveLimits(),signal=options.signal;
+  const check=()=>{if(signal?.aborted)throw Error('已取消资产包读取');};
+  check();
+  if(!blob||!Number.isSafeInteger(blob.size)||blob.size<22||blob.size>limits.maxArchiveBytes||typeof blob.slice!=='function')throw Error('资产包文件大小不合法或超过处理上限');
+  if(!codec||typeof codec.ZipReader!=='function')throw Error('资产包归档接口不可用');
+  const reader=boundedZip(blob,codec,limits);
   const entries=new Map();let expanded=0,folder=false,closed=false,consumed=false;
   const close=async()=>{if(!closed){closed=true;await reader.close();}};
   try{

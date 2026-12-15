@@ -352,7 +352,11 @@ function classifyTransferPackage(d){
 }
 function buildPortableProjects(projects,ids){
   const selected=new Set(Array.isArray(ids)?ids:[]);
-  return (projects||[]).filter(p=>selected.has(p.id)&&!p.demo&&!p.assetPack).map(p=>JSON.parse(JSON.stringify(p)));
+  return (projects||[]).filter(p=>selected.has(p.id)&&!p.demo&&!p.assetPack).map(p=>{
+    const copy=JSON.parse(JSON.stringify(p));
+    delete copy.studioTakes; // Actual photos and comparisons travel in the full backup.
+    return copy;
+  });
 }
 function buildPortableShots(project,ids){
   if(!project||project.demo||project.assetPack)return null;
@@ -681,46 +685,6 @@ function sanitizeProject(raw,mkId){
     due:date(x.due),done:bool(x.done),fav:bool(x.fav)}));
   return p;
 }
-/* 交给外部 Agent 的资产包脱敏：字段级白名单（不是黑名单）。
-   只保留业务结构与排程依赖，清空全部可能夹带客户/私人信息的自由文本。
-   与 sanitizeProject 一样是可被逻辑测试抽取的纯函数：只用 Object/Array/String/Number/Math。 */
-function redactForAgentPack(p){
-  if(!p||typeof p!=='object'||Array.isArray(p))return null;
-  const s=v=>String(v==null?'':v);
-  const objs=arr=>(Array.isArray(arr)?arr:[]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
-  const r={id:s(p.id),v3:1,status:s(p.status),shootDate:s(p.shootDate),
-    shootDates:(Array.isArray(p.shootDates)?p.shootDates:[]).map(s),
-    dayInit:(Array.isArray(p.dayInit)?p.dayInit:[]).map(s),
-    timeZone:s(p.timeZone),workspaceMode:s(p.workspaceMode)||'professional',
-    workspaceCustom:(Array.isArray(p.workspaceCustom)?p.workspaceCustom:[]).filter(x=>['concept','mood','shots','schedule','stuff','budget','notes'].includes(x)),
-    demo:p.demo===true,assetPack:p.assetPack===true,
-    createdAt:(+p.createdAt>0)?+p.createdAt:0,updatedAt:(+p.updatedAt>0)?+p.updatedAt:0};
-  // 身份与位置：全部清空（含项目名——它可能就是客户名）
-  r.name='未命名策划案（已脱敏）';
-  r.client='';r.studio='';r.location='';r.lat='';r.lng='';r.tagVocab=[];
-  r.concept={theme:'',model:'',style:'',audience:'',usage:'',note:''};
-  // 情绪板：只留图片的逻辑 key（图片依赖）；文本/颜色内容与全部标签清空
-  r.mood=objs(p.mood).map(x=>({id:s(x.id),type:s(x.type),
-    content:x.type==='image'?s(x.content):'',tag:'',tags:[],autoTags:[],fav:x.fav===true}));
-  // 参考图：保留 key（图片依赖），名称与标签清空
-  r.refs=objs(p.refs).map(x=>({id:s(x.id),key:s(x.key),name:'',tags:[],
-    createdAt:(+x.createdAt>0)?+x.createdAt:0,fav:x.fav===true}));
-  // 场景：保留 id 与状态；协议必填名称用固定占位，备注清空
-  r.scenes=objs(p.scenes).map(x=>({id:s(x.id),name:'未命名场景',note:'',done:x.done===true,fav:x.fav===true}));
-  // 分镜：保留排程结构与图片依赖，名称占位、备注清空
-  r.shots=objs(p.shots).map(x=>({id:s(x.id),name:'未命名分镜',date:s(x.date),slot:s(x.slot),
-    duration:(+x.duration>0)?Math.max(5,Math.min(1440,Math.round(+x.duration))):10,
-    sceneId:s(x.sceneId),refIds:(Array.isArray(x.refIds)?x.refIds:[]).map(s).filter(Boolean).slice(0,3),
-    position:s(x.position),light:s(x.light),note:'',done:x.done===true,mustShoot:x.mustShoot===true,
-    skipped:x.skipped===true,deferred:x.deferred===true,ord:(+x.ord>0)?Math.round(+x.ord):0,fav:x.fav===true}));
-  // 日程：保留时间结构，标题占位、备注清空
-  r.schedule=objs(p.schedule).map(x=>({id:s(x.id),type:s(x.type),title:'未命名日程',start:s(x.start),end:s(x.end),
-    note:'',date:s(x.date),done:x.done===true,fav:x.fav===true,timeLocked:x.timeLocked===true,
-    auto:(x.auto==='call'||x.auto==='wrap')?x.auto:null}));
-  // 清单/预算/笔记/待办：整块丢弃（名称、金额、内容都可能含客户信息）
-  r.items=[];r.budget=[];r.notes=[];r.todos=[];
-  return r;
-}
 function migrate(p){
   p.mood=p.mood||[]; p.scenes=p.scenes||[]; p.shots=p.shots||[]; p.items=p.items||[]; p.budget=p.budget||[];
   p.schedule=p.schedule||[]; p.notes=p.notes||[]; p.todos=p.todos||[];
@@ -944,7 +908,7 @@ function saveP(a){
    pagehide 再兜一层。仅在有未落盘数据时触发，避免无谓写入。 */
 function bindPersistFlush(){
   if(typeof BroadcastChannel!=='undefined'){
-    try{persistChannel=new BroadcastChannel('stillmark-projects-v1');persistChannel.onmessage=e=>{
+    try{persistChannel=new BroadcastChannel('stillmark-studio-projects-v1');persistChannel.onmessage=e=>{
       if(e.data&&e.data.type==='projects-changed')showRemoteProjectChange();
     };}catch{}
   }

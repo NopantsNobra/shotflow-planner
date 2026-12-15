@@ -1,0 +1,36 @@
+{
+  "format": "stillmark/1",
+  "project": {
+    "name": "黄昏渡口",
+    "theme": "等最后一班船",
+    "note": "岸边固定机位",
+    "scenes": [
+      {
+        "id": "pier",
+        "name": "栈桥"
+      }
+    ],
+    "shots": [
+      {
+        "name": "落日下的轮廓",
+        "scene": "pier",
+        "minutes": 15,
+        "light": "逆光",
+        "must": true,
+        "images": [
+          "images/pier.jpg"
+        ]
+      },
+      {
+        "name": "水面的余光",
+        "note": "等船离开画面"
+      }
+    ],
+    "items": [
+      {
+        "name": "三脚架",
+        "kind": "器材"
+      }
+    ]
+  }
+}
