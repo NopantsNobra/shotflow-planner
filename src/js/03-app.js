@@ -57,6 +57,7 @@ function renderBoard(){
     +'<div class="mast-actions">'
     +'<button class="btn btn-ghost btn-sm" id="installBtn" style="display:none" '+doAttrs('install-app')+'>安装到桌面</button>'
     +favoritesButton()
+    +'<button class="btn btn-ghost btn-sm" data-do="ai-desk" title="Ctrl / ⌘ + Shift + K">AI 协作</button>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('open-settings')+'>⚙ 设置</button>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('open-exchange')+'>导入交换包</button>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-validate')+'>校验原生归档</button>'
@@ -354,7 +355,7 @@ function bindBoardMoves(grid){
 }
 
 // Commit only against the exact library the user saw. Never remove shared image blobs here.
-async function commitRemoval(next, generation, onSaved){
+async function commitWorkspaceChange(next, generation, onSaved){
   if(persistClearing||persistConflict||persistFailed||!idb.ready()||generation!==persistGeneration){toast('数据已变化或未保存，请检查后重试');return;}
   const app=document.getElementById('app'), baseline=JSON.stringify(loadP());
   app.inert=true;
@@ -374,12 +375,12 @@ async function commitRemoval(next, generation, onSaved){
 }
 function removalWithUndo(next,message,refresh){
   const before=loadP().slice();
-  commitRemoval(next,persistGeneration,()=>{
+  commitWorkspaceChange(next,persistGeneration,()=>{
     const revision=persistGeneration,expected=persistExpected;
     refresh();
     toast(message,10000,{label:'撤销',fn:()=>{
       if(revision!==persistGeneration||expected!==persistExpected){toast('项目已更改，不能覆盖新的编辑');return;}
-      commitRemoval(before,revision,()=>{refresh();toast('已撤销删除');});
+      commitWorkspaceChange(before,revision,()=>{refresh();toast('已撤销删除');});
     }});
   });
 }

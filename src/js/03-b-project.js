@@ -46,6 +46,7 @@ function renderProject(){
     +(p.shootDate?'<span class="muted" style="font-size:12px">拍摄日 '+esc(p.shootDate)+'</span>':'')
     +'</div></div>'
     +'<div class="pactions">'
+    +(canRemoveProject(p)?'<button class="btn btn-ghost btn-sm" data-do="ai-desk" title="Ctrl / ⌘ + Shift + K">AI 协作</button>':'')
     +(canRemoveProject(p)?'<button class="btn btn-danger btn-sm" '+doAttrs('delete-project',[p.id])+'>删除项目</button>':'')
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('export-project',[p.id])+'>导出此案</button>'
     +(p.demo?'<button class="btn btn-primary" '+doAttrs('copy-demo',[p.id])+'>复制为我的项目</button>'

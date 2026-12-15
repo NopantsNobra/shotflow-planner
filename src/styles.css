@@ -587,3 +587,5 @@ body:has(.studio .bar:not([hidden])) .toast{bottom:calc(132px + env(safe-area-in
  .stage-nav button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
  .pcard .remove-one{min-height:42px}
 }
+
+#aiDesk{width:min(94vw,680px);max-height:92dvh;overflow:auto;overflow-wrap:anywhere}#aiDesk .strow{justify-content:space-between;align-items:center}#aiDesk p{font-size:14px;margin:12px 0;color:var(--ink2)}#aiDesk select,#aiDesk textarea{display:block;width:100%;margin:8px 0 12px}#aiDesk textarea{font:13px/1.5 monospace;min-height:70px}#aiDiff{white-space:pre-wrap;max-height:32vh;overflow:auto;line-height:1.65;margin:10px 0}#aiDiff:not(:empty){padding:12px;background:var(--surface-2)}#aiApply:disabled{display:none}#aiGrant{width:100%}#aiDesk [hidden]{display:none!important}

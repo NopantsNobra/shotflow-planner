@@ -136,7 +136,8 @@ function renderSettings(){
 
 function settingsAgentPromptHtml(){
   return '<div class="card"><h2>AI 提示词</h2>'
-    +'<p class="src-note">查看、修改并复制提供给外部 Agent 的任务提示词。它只是可编辑的创作指引；工作台不会自动调用模型、读取项目内容或发送提示词。个人修改只保存在本机，不进入项目备份或反馈。</p>'
+    +'<p class="src-note">从首页、工作台或项目按 Ctrl / ⌘ + Shift + K，选一个模块生成任务。下方编辑器仅用于文件交换。它只是可编辑的创作指引；工作台不会自动调用模型、读取项目内容或发送提示词。个人修改只保存在本机，不进入项目备份或反馈。</p>'
+    +'<details><summary>查看各模块的协作提示词</summary>'+Object.values(window.Stillmark.describe().modules).map(m=>'<p><b>'+esc(m.label)+'</b> · '+esc(m.task)+'</p>').join('')+'</details>'
     +'<div class="row"><button class="btn btn-ghost btn-sm" '+doAttrs('open-agent-prompt')+'>审查与修改提示词</button></div></div>';
 }
 

@@ -59,6 +59,9 @@ export function assembleHtml(version) {
     throw new Error('[assemble] expected exactly one agent prompt placeholder');
   out = out.replace("'__DEFAULT_AGENT_PROMPT__'", () => JSON.stringify(prompt));
 
+  const catalog = JSON.parse(read(path.join(ROOT, 'kit/commands.json')));
+  out = out.replace("'__COMMAND_CATALOG__'", () => JSON.stringify(catalog).replaceAll('<', '\\u003c'));
+
   // Hash the actual classic-script bytes after all other build substitutions.
   // ⚠ 换行规范化：HTML 解析阶段会把 \r\n / \r 统一成 \n（HTML 标准预处理），浏览器对
   // script 内容算 CSP hash 时用的是规范化后的 LF 字节。本机 Windows 上 autocrlf 会把

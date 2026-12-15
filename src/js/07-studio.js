@@ -120,7 +120,7 @@ function studioHome() {
     .filter((p) => !p.demo && !p.assetPack && p.id !== STUDIO_BOX && p.status !== '已归档')
     .sort((a, b) => b.updatedAt - a.updatedAt);
   const el =
-    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b>${projects.length ? '<button id="resumeStudio">继续创作 ›</button>' : ''}<button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}${libraryStorage()}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
+    studioRoot(`<div class="strow stnav"><b>瞬刻 <small>STILLMARK</small></b>${projects.length ? '<button id="resumeStudio">继续创作 ›</button>' : ''}<button type="button" data-do="ai-desk" title="Ctrl / ⌘ + Shift + K">AI 协作</button><button id="manage">项目管理</button></div><h1>想拍点什么？</h1>${studioCompose('idea')}${libraryStorage()}<div class="strow"><h2>灵感簿</h2><button id="blank">＋ 新建随拍</button></div>
  ${
    items.length
      ? `${libraryFilters(items)}<section class="stgrid">${items
@@ -360,7 +360,7 @@ function studioEdit(p, s) {
 function studioSeries(p) {
   view = freshView({ mode: 'studio', pid: p.id });
   const el = studioRoot(
-    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button id="fromIdeas">从灵感簿选</button><button id="plan">安排拍摄日</button>${canRemoveProject(p)?`<button class="btn-danger" ${doAttrs('delete-project',[p.id])}>删除项目</button>`:''}</div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<small id="stored" role="status"></small><h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
+    `<div class="strow stnav"><button id="sthome">‹ 创作首页</button><button type="button" data-do="ai-desk" title="Ctrl / ⌘ + Shift + K">AI 协作</button><button id="fromIdeas">从灵感簿选</button><button id="plan">安排拍摄日</button>${canRemoveProject(p)?`<button class="btn-danger" ${doAttrs('delete-project',[p.id])}>删除项目</button>`:''}</div><div class="strow"><h1>${esc(p.name)}</h1><button class="btn btn-primary" id="shoot" ${p.shots.length ? '' : 'disabled'}>开始拍摄</button></div>${studioCompose('frame')}<small id="stored" role="status"></small><h2>分镜 <small>${p.shots.filter((s) => s.done).length} / ${p.shots.length} 已拍</small></h2><section class="stgrid">${p.shots.map((s, i) => `<button class="stproject">${studioPic(s.refIds[0])}<small>${String(i + 1).padStart(2, '0')} ${s.done ? '已拍' : s.deferred ? '补拍' : s.skipped ? '跳过' : '待拍'}</small><strong>${esc(s.name)}</strong></button>`).join('') || '先写下第一镜，或拖入参考图。'}</section>`
   );
   hydrateStudio(el);
   studioBind(el, 'frame', p);

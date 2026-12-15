@@ -162,6 +162,7 @@ const ACTIONS=Object.freeze({
   'delete-selected-projects':{fn:()=>askProjectRemoval(),argc:0,types:[]},
   'delete-selected-shots':{fn:()=>removeSelectedShots(),argc:0,types:[]},
   'focus-stage':{fn:(s)=>focusBoardStage(s),argc:1,types:["s"]},
+  'ai-desk':{fn:()=>window.Stillmark.open(),argc:0,types:[]},
   'clear-all':{fn:()=>{closeSettings();clearAll();},argc:0,types:[]},
   'new-project':{fn:()=>newProject(),argc:0,types:[]},
   'board-scope':{fn:(scope)=>setDelegatedBoardScope(scope),argc:1,types:["s"]},

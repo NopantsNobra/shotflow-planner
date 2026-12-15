@@ -1,5 +1,7 @@
 # Stillmark/1 · 文件接口约定
 
+此处是文件格式；原位建议用 [stillmark.commands/1](commands.md)。
+
 调用方负责把选集交给处理工具，并将结果交回用户。无需访问浏览器数据库。一次只传一个 JSON 或一个含图片的 ZIP，详见[交换格式](asset-pack-format.md)。
 
 ### 任务：构思分镜

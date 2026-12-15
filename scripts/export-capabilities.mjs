@@ -21,6 +21,13 @@ const capabilities = {
   version: 1,
   appVersion: pkg.version,
   swCache,
+  commands: {
+    ...JSON.parse(read('kit/commands.json')),
+    api: 'window.Stillmark',
+    methods: ['describe', 'open', 'read', 'propose'],
+    guidePath: 'docs/commands.md',
+    requiresHumanConfirmation: true
+  },
   formats: {
     'stillmark/1': {
       kinds: ['ideas', 'project'],
