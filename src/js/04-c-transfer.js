@@ -73,10 +73,11 @@ async function exportArchiveProjects(entries,scope,direct=false){
       catch(err){if(err.name==='AbortError'){toast('已取消保存');return;}throw err;}
     }
     op=startArchiveOperation('导出 ZIP 资产包');
-    /* 交给外部 Agent 的包默认脱敏；完整备份仍保留原数据。开关只在设置页，读取失败时按脱敏处理。
+    /* 交给外部 Agent 的包默认脱敏；完整备份仍保留原数据。打包时可单独选择保留原文，读取失败时按脱敏处理。
        脱敏用字段级白名单 redactForAgentPack：清空所有可能夹带客户/私人信息的自由文本，
        只保留结构、排程与图片依赖。绝不再用「删几个字段」的黑名单（会漏掉分镜/场景/日程备注等）。 */
-    const sanitize=document.getElementById('packSanitize')?.checked!==false;
+    const original=scope==='projects'&&document.getElementById('packOriginal');
+    const sanitize=original?!original.checked:document.getElementById('packSanitize')?.checked!==false;
     const data={dataVersion:1,kind:scope,
       entries:entries.map(p=>sanitize?redactForAgentPack(p):JSON.parse(JSON.stringify(p))),
       packId:crypto.randomUUID()};

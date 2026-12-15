@@ -1,4 +1,4 @@
-const CACHE = 'shotflow-v11-1-9-studio08';
+const CACHE = 'shotflow-v11-1-9-studio09';
 const ASSETS = [
   './Stillmark.html',
   './shotflow-manifest.json',

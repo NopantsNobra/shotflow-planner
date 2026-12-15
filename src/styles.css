@@ -411,7 +411,10 @@ svg{display:inline-block;vertical-align:middle}
 @media print{
   body *{visibility:hidden}
   #docModal,#docModal *{visibility:visible}
-  #docModal{position:fixed;inset:0;background:#fff;max-height:none;display:block}
+  body:has(#docModal.show)>:not(#docModal){display:none!important}
+  #docModal.show #docBody{margin:0;padding:0;border:0;box-shadow:none;max-width:none;width:100%}
+  #docModal.show{backdrop-filter:none}
+  #docModal.show,#docModal.show .modal{position:static;display:block;background:white;max-height:none;width:auto;max-width:none;overflow:visible;padding:0;margin:0;transform:none}
   #docModal .modal{max-height:none;box-shadow:none}
   .no-print{display:none!important}
 }
@@ -551,3 +554,14 @@ body:has(.studio .bar:not([hidden])) .toast{bottom:calc(132px + env(safe-area-in
 @media(pointer:coarse){.pcard .stage-pick{min-height:42px}}
 
 .plan-hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;font-weight:600;color:var(--accent)}
+
+.stDialog.ideaPicker{width:min(94vw,800px);max-height:92dvh;padding:16px;overflow:auto}
+.ideaPicker[open]{display:flex;flex-direction:column;gap:12px}
+.ideaPicker .ideaBack{text-align:left;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:none;background:var(--surface-2);padding:0 14px;border-radius:9px}
+.ideaPicker .studio{width:100%;overflow:auto;overscroll-behavior:contain;min-height:100px;padding:0;margin:0}
+.ideaPicker form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.ideaPicker form label:not([hidden]){display:flex;align-items:center;gap:8px;white-space:nowrap}
+.ideaPicker #sendInfo{flex:1 1 170px;font-size:13px;color:var(--ink2)}
+.ideaPicker .btn-primary{width:100%}.ideaPicker .strow{flex:1 0 165px}
+#docModal .doc-bar .row{flex-wrap:wrap}#coverStyle,#coverImage{width:auto;min-height:36px;font-size:14px}
+@media(max-width:640px){#docModal .doc-bar-title{display:none}#docModal .doc-bar{padding:8px}#docModal .doc-bar .row{gap:5px}.ideaPicker .strow{flex-basis:100%}}

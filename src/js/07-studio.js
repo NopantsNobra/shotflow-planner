@@ -111,8 +111,7 @@ function stDialog(html) {
   d.showModal();
   return d;
 }
-function studioHome(target = null) {
-  if (!loadP().includes(target)) target = null;
+function studioHome() {
   view = freshView();
   const box = studioBox(),
     items = box?.shots || [],
@@ -187,15 +186,8 @@ function studioHome(target = null) {
   el.querySelector('#outIdeas').onclick=()=>outDialog([...chosen]);
   el.querySelector('#combine').onclick = () => studioNew([...chosen]);
   libraryWire(el, box, items, chosen);
-  if (target) {
-    const back = document.createElement('button');
-    back.id = 'origin';
-    back.textContent = '‹ 返回 ' + target.name;
-    back.onclick = () => openProject(target.id);
-    el.querySelector('.stnav').after(back);
-  }
   el.querySelector('#send').hidden = !projects.length;
-  el.querySelector('#send').onclick = () => librarySend([...chosen], projects, target);
+  el.querySelector('#send').onclick = () => librarySend([...chosen], projects, null);
   const trial = el.querySelector('#tryIt');
   if (trial)
     trial.onclick = async () => {
@@ -505,6 +497,7 @@ function libraryWire(el, box, items, chosen) {
   }
   find.oninput = category.onchange = filter;
   filter();
+  if (!el.querySelector('#tagMany')) return;
   el.querySelector('#tagMany').onclick = () => {
     const d = stDialog(
       `<form><h2>给 ${chosen.size} 条灵感打标签</h2><input id="batchTags" placeholder="街头，光影" required><p>用逗号分隔，保留原有标签。</p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">应用标签</button></div></form>`
@@ -524,35 +517,58 @@ function libraryWire(el, box, items, chosen) {
 }
 
 function libraryFrom(p) {
-  studioHome(p);
-  window.scrollTo(0, 0);
+  librarySend([], [p], p);
+}
+function attachIdeaPicker(d, target, items, send) {
+  const box = studioBox(), rows = box?.shots || [], chosen = new Set();
+  d.classList.add('ideaPicker');
+  d.setAttribute('aria-label', '从灵感簿选');
+  d.insertAdjacentHTML('afterbegin', `<button type="button" class="ideaBack">‹ 返回「${esc(target.name)}」</button>
+    <section class="studio">${rows.length ? libraryFilters(rows) : '<p>还没有灵感。在创作首页记下画面，就能在这里挑选。</p>'}
+    <div class="stgrid">${rows.map(s => `<div><button type="button" class="pick" aria-pressed="false">${studioPic(s.refIds[0])}<span>${esc(s.name)}</span><small>${esc(libraryTags(s.studioTags).join(' · '))}</small></button></div>`).join('')}</div></section>`);
+  libraryWire(d, box, rows, chosen);
+  hydrateStudio(d);
+  function sync() {
+    items.splice(0, items.length, ...chosen);
+    send.textContent = `加入当前项目（${items.length}）`;
+    send.disabled = !items.length;
+  }
+  d.querySelectorAll('.pick').forEach((b,i) => b.onclick = () => {
+    const row = rows[i];
+    if (chosen.has(row)) chosen.delete(row); else chosen.add(row);
+    b.setAttribute('aria-pressed', String(chosen.has(row)));
+    sync();
+  });
+  sync();
+  d.querySelector('.ideaBack').focus();
 }
 function librarySend(items, projects, target) {
   if (!projects.length) return studioNew(items);
   const d = stDialog(
-    `<form><h2>加入已有项目</h2><p>共 ${items.length} 个画面 · 灵感簿保留原件</p><label>项目<select id="pickProject">${projects.map((p, i) => `<option value="${i}" ${target === p ? 'selected' : ''}>${esc(p.name)} · ${esc(p.shootDate || p.status)}</option>`).join('')}</select></label><label>放到<select id="sendMode"></select></label><label id="dayrow">拍摄日<select id="sendDay"></select></label><p id="sendInfo"></p><div class="strow"><button type="button">取消</button><button class="btn btn-primary">确认加入</button></div></form>`
+    `<form>${target ? '' : `<h2>加入已有项目</h2><p>共 ${items.length} 个画面 · 灵感簿保留原件</p>`}<label ${target ? 'hidden' : ''}>项目<select id="pickProject">${projects.map((p, i) => `<option value="${i}" ${target === p ? 'selected' : ''}>${esc(p.name)} · ${esc(p.shootDate || p.status)}</option>`).join('')}</select></label><label>放到<select id="sendMode"></select></label><label id="dayrow">拍摄日<select id="sendDay"></select></label><p id="sendInfo"></p><div class="strow">${target ? '' : '<button type="button">取消</button>'}<button class="btn btn-primary">确认加入</button></div></form>`
   );
   const picker = d.querySelector('#pickProject'),
     mode = d.querySelector('#sendMode'),
     day = d.querySelector('#sendDay'),
     info = d.querySelector('#sendInfo'),
     send = d.querySelector('.btn-primary');
+  if (target) attachIdeaPicker(d, target, items, send);
   const project = () => projects[Number(picker.value)];
   const free = (p) => p.workspaceMode === 'casual' && !p.shootDate && !p.schedule.length;
   function explain() {
     const p = project(),
-      planned = mode.value === 'shots' && !free(p);
+      planned = mode.value === 'shots' && !!p.shootDate;
     d.querySelector('#dayrow').hidden = !planned;
     info.textContent = planned
       ? '在所选日期追加分镜，并重新安排当天时间。'
       : mode.value === 'mood'
         ? '作为参考加入情绪板，保留标签，不改变拍摄日程。'
-        : '按选中顺序追加到随拍，不排时间。';
+        : '按选中顺序追加分镜，不排时间。';
   }
   function update() {
     const p = project();
     mode.replaceChildren();
-    if (free(p) || p.shootDate) mode.add(new Option(free(p) ? '随拍分镜' : '正式分镜', 'shots'));
+    mode.add(new Option(free(p) ? '随拍分镜' : p.shootDate ? '正式分镜' : '分镜 · 暂不排期', 'shots'));
     if (!free(p)) mode.add(new Option('情绪板', 'mood'));
     day.replaceChildren(...shootDatesOf(p).map((t) => new Option(t, t)));
     explain();
@@ -565,10 +581,12 @@ function librarySend(items, projects, target) {
     e.preventDefault();
     const p = project(),
       mood = mode.value === 'mood',
-      date = day.value;
+      date = p.shootDate ? day.value : '';
     if (send.disabled || persistConflict || persistClearing || !loadP().includes(p) || p.demo || p.assetPack) return;
-    if (!mood && !free(p) && !shootDatesOf(p).includes(date)) return;
+    if (!mood && p.shootDate && !shootDatesOf(p).includes(date)) return;
     send.disabled = true;
+    d.inert = true;
+    d.oncancel = ev => ev.preventDefault();
     const existing = p.shots.filter((s) => s.date === (date || '')).map((s) => s.ord || 0);
     let ord = existing.reduce((a, b) => Math.max(a, b), -1);
     for (const s of items) {
@@ -602,9 +620,21 @@ function librarySend(items, projects, target) {
       toast('保存未确认，请先导出备份');
       return;
     }
-    await openProject(p.id);
-    if (mood) switchProjectTab('mood');
-    window.scrollTo(0, 0);
+    if (target && view.mode === 'project') {
+      await cacheProjectImages(p);
+      if (cur() !== p) return;
+      const tab = mood ? 'mood' : 'shots';
+      if (view.tab !== tab) switchProjectTab(tab);
+      else renderProject();
+    } else if (target && view.mode === 'studio') {
+      const draft = document.getElementById('frame')?.value || '';
+      studioSeries(p);
+      document.getElementById('frame').value = draft;
+    } else {
+      await openProject(p.id);
+      if (mood) switchProjectTab('mood');
+      window.scrollTo(0, 0);
+    }
     toast('已加入「' + p.name + '」· 原灵感保留');
   };
 }

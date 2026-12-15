@@ -313,10 +313,35 @@ async function readExchange(file, extras = []) {
   }
 }
 
+// Only route by directory; the native reader still validates the entire archive.
+async function isProjectArchive(file) {
+  if (!/\.zip$/i.test(file.name)) return false;
+  const limits = assetArchiveLimits();
+  if (file.size > limits.maxArchiveBytes) throw Error('归档超过 128 MiB');
+  const reader = boundedZip(file, archiveCodec(), limits);
+  const required = new Set(['manifest.json', 'data.json']);
+  try {
+    let count = 0;
+    for await (const e of reader.getEntriesGenerator()) {
+      if (++count > limits.maxUniqueFiles + 1) throw Error('文件数量超限');
+      required.delete(e.filename);
+      if (!required.size) return true;
+    }
+    return false;
+  } finally {
+    await reader.close();
+  }
+}
 async function exchangePreview(file, d) {
   const stage = d.querySelector('#exchangeSlot');
   stage.textContent = '正在校验…';
   try {
+    if (await isProjectArchive(file)) {
+      if (!d.open) return;
+      d.close();
+      await previewArchiveImport(file);
+      return;
+    }
     const { x, images } = await readExchange(file);
     if (!d.open) return;
     const p = x.project;

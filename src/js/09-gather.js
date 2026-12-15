@@ -65,7 +65,7 @@ async function gatherRead(file) {
       .split(/\r?\n/)
       .filter((s) => s.trim())
       .map(ideaLine);
-  throw Error('项目和灵感包请使用上方「打开交换包」');
+  throw Error('项目和灵感包请使用上方「选择 JSON 或 ZIP」');
 }
 async function gatherKey(name, data) {
   return (
@@ -78,7 +78,7 @@ function gatherDialog(initial) {
   const sources = loadP().filter((p) => !p.demo && p.id !== STUDIO_BOX);
   const draft = document.getElementById('idea')?.value;
   const d = stDialog(
-    `<h2>导入</h2><p>Stillmark / 1 · 一个项目或一组灵感</p><label class="btn btn-primary">打开交换包<input id="exchangeFile" type="file" hidden accept=".json,.zip"></label><div id="exchangeSlot"></div><hr><p>也可以直接收集散图或文字</p><label class="btn btn-primary">选择文件<input id="gatherFiles" hidden multiple type="file" accept=".txt,.md,image/*"></label><p>照片、TXT / Markdown 每行一条。单批最多 64 MiB、600 条。标题与图片相同的灵感只保留第一条。</p>${sources.length ? `<label>从本机收藏包或项目提取<select id="localGather"><option value="">选择来源…</option>${sources.map((p, i) => `<option value="${i}">${p.assetPack ? '收藏 · ' : ''}${esc(p.name)}</option>`).join('')}</select></label>` : ''}<div id="stageGather"></div><div class="strow"><button id="leaveGather">取消</button><button id="gatherCommit" class="btn btn-primary" disabled>追加到灵感簿</button></div><hr><button id="wholePack">工作台原生备份与项目归档 ›</button><p>保留原有排程、预算等；恢复整库会替换现有数据。</p>`
+    `<h2>导入</h2><p>自动识别「打包项目」归档和 Stillmark / 1 交换文件</p><label class="btn btn-primary">选择 JSON 或 ZIP<input id="exchangeFile" type="file" hidden accept=".json,.zip"></label><div id="exchangeSlot"></div><hr><p>也可以直接收集散图或文字</p><label class="btn btn-ghost">选择文件<input id="gatherFiles" hidden multiple type="file" accept=".txt,.md,image/*"></label><p>照片、TXT / Markdown 每行一条。单批最多 64 MiB、600 条。标题与图片相同的灵感只保留第一条。</p>${sources.length ? `<label>从本机收藏包或项目提取<select id="localGather"><option value="">选择来源…</option>${sources.map((p, i) => `<option value="${i}">${p.assetPack ? '收藏 · ' : ''}${esc(p.name)}</option>`).join('')}</select></label>` : ''}<div id="stageGather"></div><div class="strow"><button id="leaveGather">取消</button><button id="gatherCommit" class="btn btn-primary" disabled>追加到灵感簿</button></div><hr><button id="wholePack">工作台原生备份与项目归档 ›</button><p>保留原有排程、预算等；恢复整库会替换现有数据。</p>`
   );
   d.classList.add('gather');
   const stage = d.querySelector('#stageGather'),

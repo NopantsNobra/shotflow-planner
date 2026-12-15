@@ -79,7 +79,7 @@ function renderBoard(){
     +'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/></svg>'
     +'<input id="boardSearch" placeholder="搜索策划案、客户、主题、分镜或沟通记录…" value="'+esc(view.boardQuery)+'" data-input="board-query">'
     +'</div><div class="seg">'+['全部','进行中','已归档'].map(s=>'<button class="'+(view.boardScope===s?'on':'')+'" '+doAttrs('board-scope',[s])+'>'+s+'</button>').join('')+'</div></div>'
-    +(view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><p class="muted">项目包包含完整策划、关联图片、客户及地点信息和执行状态；分享前请确认已获授权。导入时新增项目，不覆盖已有数据。</p></div>':'')
+    +(view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><label><input type="checkbox" id="packOriginal" '+(document.getElementById('packSanitize')?.checked===false?'checked':'')+'> 保留原文（本人迁移，含客户及地点信息）</label><p class="muted">不勾选将脱敏，名称、备注等无法恢复。两种方式均含关联图片；回导新增项目，不覆盖原件。整库迁移请用完整备份。</p></div>':'')
     +'<div id="boardGrid">'+boardGridHtml(all,ps,t)+'</div>';
   document.getElementById('app').innerHTML=h;
   bindBoardMoves(document.getElementById('boardGrid'));
@@ -303,12 +303,15 @@ async function moveBoardProject(id, status, expected, undo=false){
   if(!document.getElementById('boardGrid')||!p||p.demo||p.assetPack||id===STUDIO_BOX||view.mode!=='board'||view.boardPackMode||!STATUSES.includes(status)||p.status!==expected||status===expected)return;
   if(persistConflict||persistClearing||persistFailed){refreshBoardGrid();toast('请先处理保存问题');return;}
   p.status=status;p.updatedAt=Date.now();saveP(projects);
-  const scroll=document.querySelector('#boardGrid .board')?.scrollLeft||0;
+  // Only display the destination once the move survives a reload.
+  const grid=document.getElementById('boardGrid');
+  const saved=await flushPersist();
+  if(!saved||persistConflict||persistFailed){toast('移动未保存，请检查存储状态');return;}
+  if(!grid.isConnected||view.mode!=='board'||view.boardPackMode||loadP().find(row=>row.id===id)?.status!==status)return;
+  const scroll=grid.querySelector('.board')?.scrollLeft||0;
   renderBoard();
   const board=document.querySelector('#boardGrid .board');if(board)board.scrollLeft=scroll;
-  if(!await flushPersist()||persistConflict||persistFailed){toast('移动未保存，请检查存储状态');return;}
-  if(document.getElementById('boardGrid')&&view.mode==='board'&&loadP().find(row=>row.id===id)?.status===status)
-    toast(undo?'已撤销移动':'已移至「'+status+'」',4500,undo?null:{label:'撤销',fn:()=>moveBoardProject(id,expected,status,true)});
+  toast(undo?'已撤销移动':'已移至「'+status+'」',4500,undo?null:{label:'撤销',fn:()=>moveBoardProject(id,expected,status,true)});
 }
 function bindBoardMoves(grid){
   let drag=null,over=null;

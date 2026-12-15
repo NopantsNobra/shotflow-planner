@@ -1,6 +1,6 @@
 # Stillmark in brief
 
-Base version — Current: v11.1.9 · Studio 08 preview
+Base version — Current: v11.1.9 · Studio 09 preview
 
 A local-first photography workbench for collecting ideas, planning shots and comparing the photographs with the original intent.
 

@@ -8,7 +8,7 @@
    否则构建注入会命中注释而非代码（replace 只替换首个出现）===== */
 const APP_VERSION='__APP_VERSION__';
 const PROPOSAL_SCRIPT_HASH='__PROPOSAL_SCRIPT_HASH__';
-const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-studio08',dbSchema:4,since:'v10.5.0'};
+const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-studio09',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT='__DEFAULT_AGENT_PROMPT__';
 const LS_AGENT_PROMPT='studio_sf_exchange_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';
@@ -65,30 +65,27 @@ const POSITION_OPTS=['平视','俯拍','仰拍','过肩','低机位','鸟瞰','�
 const LIGHT_OPTS=['顺光','侧光','侧逆光','逆光','顶光','窗光','黄金时刻','剪影','蓝调'];
 
 /* ===== 提案出版系统：画廊扉页封面 + 统一文档排版 ===== */
-const CV_DIAMOND = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 960 1500' fill='none'><path d='M-2000,-3500 L2000,500 M-2000,-3460 L2000,540 M-2000,-3420 L2000,580 M-2000,-3380 L2000,620 M-2000,-3340 L2000,660 M-2000,-3300 L2000,700 M-2000,-3260 L2000,740 M-2000,-3220 L2000,780 M-2000,-3180 L2000,820 M-2000,-3140 L2000,860 M-2000,-3100 L2000,900 M-2000,-3060 L2000,940 M-2000,-3020 L2000,980 M-2000,-2980 L2000,1020 M-2000,-2940 L2000,1060 M-2000,-2900 L2000,1100 M-2000,-2860 L2000,1140 M-2000,-2820 L2000,1180 M-2000,-2780 L2000,1220 M-2000,-2740 L2000,1260 M-2000,-2700 L2000,1300 M-2000,-2660 L2000,1340 M-2000,-2620 L2000,1380 M-2000,-2580 L2000,1420 M-2000,-2540 L2000,1460 M-2000,-2500 L2000,1500 M-2000,-2460 L2000,1540 M-2000,-2420 L2000,1580 M-2000,-2380 L2000,1620 M-2000,-2340 L2000,1660 M-2000,-2300 L2000,1700 M-2000,-2260 L2000,1740 M-2000,-2220 L2000,1780 M-2000,-2180 L2000,1820 M-2000,-2140 L2000,1860 M-2000,-2100 L2000,1900 M-2000,-2060 L2000,1940 M-2000,-2020 L2000,1980 M-2000,-1980 L2000,2020 M-2000,-1940 L2000,2060 M-2000,-1900 L2000,2100 M-2000,-1860 L2000,2140 M-2000,-1820 L2000,2180 M-2000,-1780 L2000,2220 M-2000,-1740 L2000,2260 M-2000,-1700 L2000,2300 M-2000,-1660 L2000,2340 M-2000,-1620 L2000,2380 M-2000,-1580 L2000,2420 M-2000,-1540 L2000,2460 M-2000,-1500 L2000,2500 M-2000,-1460 L2000,2540 M-2000,-1420 L2000,2580 M-2000,-1380 L2000,2620 M-2000,-1340 L2000,2660 M-2000,-1300 L2000,2700 M-2000,-1260 L2000,2740 M-2000,-1220 L2000,2780 M-2000,-1180 L2000,2820 M-2000,-1140 L2000,2860 M-2000,-1100 L2000,2900 M-2000,-1060 L2000,2940 M-2000,1900 L2000,-2100 M-2000,1940 L2000,-2060 M-2000,1980 L2000,-2020 M-2000,2020 L2000,-1980 M-2000,2060 L2000,-1940 M-2000,2100 L2000,-1900 M-2000,2140 L2000,-1860 M-2000,2180 L2000,-1820 M-2000,2220 L2000,-1780 M-2000,2260 L2000,-1740 M-2000,2300 L2000,-1700 M-2000,2340 L2000,-1660 M-2000,2380 L2000,-1620 M-2000,2420 L2000,-1580 M-2000,2460 L2000,-1540 M-2000,2500 L2000,-1500 M-2000,2540 L2000,-1460 M-2000,2580 L2000,-1420 M-2000,2620 L2000,-1380 M-2000,2660 L2000,-1340 M-2000,2700 L2000,-1300 M-2000,2740 L2000,-1260 M-2000,2780 L2000,-1220 M-2000,2820 L2000,-1180 M-2000,2860 L2000,-1140 M-2000,2900 L2000,-1100 M-2000,2940 L2000,-1060 M-2000,2980 L2000,-1020 M-2000,3020 L2000,-980 M-2000,3060 L2000,-940 M-2000,3100 L2000,-900 M-2000,3140 L2000,-860 M-2000,3180 L2000,-820 M-2000,3220 L2000,-780 M-2000,3260 L2000,-740 M-2000,3300 L2000,-700 M-2000,3340 L2000,-660 M-2000,3380 L2000,-620 M-2000,3420 L2000,-580 M-2000,3460 L2000,-540 M-2000,3500 L2000,-500 M-2000,3540 L2000,-460 M-2000,3580 L2000,-420 M-2000,3620 L2000,-380 M-2000,3660 L2000,-340 M-2000,3700 L2000,-300 M-2000,3740 L2000,-260 M-2000,3780 L2000,-220 M-2000,3820 L2000,-180 M-2000,3860 L2000,-140 M-2000,3900 L2000,-100 M-2000,3940 L2000,-60 M-2000,3980 L2000,-20 M-2000,4020 L2000,20 M-2000,4060 L2000,60 M-2000,4100 L2000,100 M-2000,4140 L2000,140 M-2000,4180 L2000,180 M-2000,4220 L2000,220 M-2000,4260 L2000,260 M-2000,4300 L2000,300 M-2000,4340 L2000,340 M-2000,4380 L2000,380 M-2000,4420 L2000,420 M-2000,4460 L2000,460 M-2000,4500 L2000,500 M-2000,4540 L2000,540' stroke='#8A8076' stroke-width='0.6' stroke-opacity='0.1' stroke-linecap='butt'/><path d='M-2000,-3500 L2000,500 M-2000,-3340 L2000,660 M-2000,-3180 L2000,820 M-2000,-3020 L2000,980 M-2000,-2860 L2000,1140 M-2000,-2700 L2000,1300 M-2000,-2540 L2000,1460 M-2000,-2380 L2000,1620 M-2000,-2220 L2000,1780 M-2000,-2060 L2000,1940 M-2000,-1900 L2000,2100 M-2000,-1740 L2000,2260 M-2000,-1580 L2000,2420 M-2000,-1420 L2000,2580 M-2000,-1260 L2000,2740 M-2000,-1100 L2000,2900 M-2000,1900 L2000,-2100 M-2000,2060 L2000,-1940 M-2000,2220 L2000,-1780 M-2000,2380 L2000,-1620 M-2000,2540 L2000,-1460 M-2000,2700 L2000,-1300 M-2000,2860 L2000,-1140 M-2000,3020 L2000,-980 M-2000,3180 L2000,-820 M-2000,3340 L2000,-660 M-2000,3500 L2000,-500 M-2000,3660 L2000,-340 M-2000,3820 L2000,-180 M-2000,3980 L2000,-20 M-2000,4140 L2000,140 M-2000,4300 L2000,300 M-2000,4460 L2000,460' stroke='#8A8076' stroke-width='0.9' stroke-opacity='0.16' stroke-linecap='butt'/></svg>`;
-
 const PUBLIC_STYLE = `
 :root{--paper:#F5F2EC;--pub-ink:#2B2A27;--pub-mute:#9C9389;--pub-line:rgba(138,128,118,.5);--pub-serif:"Noto Serif SC","Songti SC","STSong",Georgia,serif;--pub-sans:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;}
-.cv-fit{position:relative;width:100%;height:1091px;overflow:hidden}
-.cv-sheet{position:absolute;left:0;top:0;width:1080px;height:1620px;background:var(--paper);transform-origin:top left;overflow:hidden;font-family:var(--pub-sans);color:var(--pub-ink)}
-.cv-sheet *{box-sizing:border-box}
-.cv-diamond{position:absolute;left:60px;top:60px;width:960px;height:1500px}
-.cv-diamond svg{display:block;width:100%;height:100%}
-.cv-rule{position:absolute;left:90px;width:900px;height:1px;background:var(--pub-line)}
-.cv-rule.head{top:190px}.cv-rule.foot{top:1440px}
-.cv-eyebrow{position:absolute;top:140px;height:36px;line-height:36px;font-size:26px;font-weight:300;letter-spacing:5px;color:var(--pub-mute);white-space:nowrap}
-.cv-eyebrow.l{left:90px}.cv-eyebrow.r{right:90px}
-.cv-title{position:absolute;left:90px;top:540px;width:900px;font-family:var(--pub-serif);font-size:130px;font-weight:500;line-height:1.25;letter-spacing:6px;white-space:nowrap}
-.cv-subtitle{position:absolute;left:90px;top:802px;font-size:24px;font-weight:300;letter-spacing:7px;color:var(--pub-mute);white-space:nowrap}
-.cv-col{position:absolute;top:1050px;width:300px}
-.cv-col.c1{left:90px}.cv-col.c2{left:390px}.cv-col.c3{left:690px}
-.cv-col .crule{width:300px;height:1px;background:rgba(138,128,118,.55)}
-.cv-col .clabel{margin-top:26px;font-size:24px;font-weight:300;letter-spacing:3px;color:var(--pub-mute);white-space:nowrap}
-.cv-col .cvalue{margin-top:14px;font-family:var(--pub-serif);font-size:38px;font-weight:400;letter-spacing:1px;white-space:nowrap}
-.cv-vsep{position:absolute;top:1050px;width:1px;height:150px;background:rgba(138,128,118,.35)}
-.cv-vsep.v1{left:375px}.cv-vsep.v2{left:675px}
-.cv-foot{position:absolute;top:1470px;font-size:26px;font-weight:300;letter-spacing:3px;color:var(--pub-mute);white-space:nowrap}
-.cv-foot.l{left:90px;width:520px}.cv-foot.r{right:90px;width:360px;text-align:right}
+ .cv-fit{position:relative;width:100%;max-width:1080px;aspect-ratio:2/3;margin:0 auto;overflow:hidden}
+.cv-sheet{position:absolute;top:0;left:0;width:1080px;height:1620px;transform-origin:0 0;background:#f6f1e7;color:#272b25;font:400 26px/1.25 var(--pub-sans);letter-spacing:normal;text-align:left;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.cv-sheet *{box-sizing:border-box;margin:0;padding:0}
+.cv-sheet [data-cv-fit]{overflow:hidden;overflow-wrap:anywhere;white-space:normal;line-height:1.2;min-width:0}
+.cv-head,.cv-credit,.cv-title,.cv-art,.cv-theme{position:absolute;left:76px;right:76px}
+.cv-head,.cv-credit{display:flex;justify-content:space-between;gap:36px;border-top:2px solid;padding-top:24px}
+.cv-head{top:75px;font-size:23px;letter-spacing:4px}.cv-credit{top:1398px}.cv-credit>div{flex:1;min-width:0}
+.cv-label{letter-spacing:4px;font-size:20px;margin-bottom:16px;opacity:.8}.cv-value{height:110px}
+.cv-title{top:1005px;height:272px;font:500 106px/1.2 var(--pub-serif)}.cv-theme{top:1300px;height:80px}
+.cv-art{top:202px;height:740px;overflow:hidden}.doc .cv-art img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;margin:0;border:0;border-radius:0}.cv-art svg{display:block;width:100%;height:100%}
+.cv-sheet[data-style=cinema]{background:#102b36;color:#fffaf0}
+[data-style=cinema] .cv-art{inset:0;height:100%}[data-style=cinema] .cv-art:after{content:'';position:absolute;inset:0;background:linear-gradient(#05121e99,transparent 26%,transparent 40%,#081523df 76%,#081523)}
+[data-style=cinema] .cv-title{top:965px;height:310px;font-weight:800;font-family:var(--pub-sans)}[data-style=cinema] .cv-theme{top:850px;color:#ffd5a6}
+.cv-sheet[data-style=index]{background:#fff;color:#18181b}
+[data-style=index] .cv-head{border-top:22px solid #e54727;font-weight:bold}
+[data-style=index] .cv-title{top:282px;height:560px;font-family:var(--pub-sans);font-weight:800}
+[data-style=index] .cv-theme{top:865px;color:#c8361b;height:108px}
+[data-style=index] .cv-credit{top:1030px;display:block;padding:0;border:0}
+[data-style=index] .cv-credit>div{border-top:3px solid;display:grid;grid-template-columns:275px 1fr;padding-top:26px;height:168px}
 #docModal .modal{padding:0;background:var(--paper);overflow:auto}
 #docModal .no-print{margin:14px 18px 0}
 .doc{font-family:var(--pub-sans);color:var(--pub-ink);padding:18px 34px 34px}
@@ -107,7 +104,7 @@ const PUBLIC_STYLE = `
 .export-page{max-width:720px;margin:0 auto;background:var(--paper);padding-bottom:32px}
 .export-page>.doc{padding:0 34px 32px}
 @media(max-width:700px){.doc{padding:14px 18px 26px}.doc h1{font-size:23px}.doc .kv{grid-template-columns:84px 1fr;gap:7px 10px;font-size:13px}.doc table{font-size:12px}.export-page>.doc{padding:0 18px 26px}}
-@media print{body{background:#fff}.export-page{max-width:none;padding:0}.cv-fit{height:1053px!important}.cv-sheet{transform:scale(.65)!important}.doc{padding:0}.doc h2{break-after:avoid}}
+@media print{body{background:#fff}.export-page{max-width:none;padding:0}@page{size:A4;margin:14mm}.cv-fit{width:174mm!important;height:261mm!important;aspect-ratio:auto;break-inside:avoid;break-after:page}.cv-sheet{zoom:.6089;transform:none!important}.doc,.export-page>.doc{padding:0}.doc h2{break-after:avoid}}
 `;
 
 function cvNo(p){
@@ -138,23 +135,28 @@ function fitCovers(){
     fit.querySelectorAll('[data-cv-fit]').forEach(el=>{
       const base=parseInt(el.getAttribute('data-cv-fit'),10)||24;
       let fs=base; el.style.fontSize=fs+'px';
-      while(fs>24&&el.scrollWidth>el.clientWidth+2){fs-=4;el.style.fontSize=fs+'px';}
+      while(fs>14&&(el.scrollWidth>el.clientWidth+1||el.scrollHeight>el.clientHeight+1)){fs-=2;el.style.fontSize=fs+'px';}
     });
   });
 }
 function coverHtml(p){
-  const d=coverData(p);
-  const col=(cls,label,value)=>'<div class="cv-col '+cls+'"><div class="crule"></div><div class="clabel">'+esc(label)+'</div><div class="cvalue" data-cv-fit="38">'+esc(value)+'</div></div>';
-  return '<div class="cv-fit"><div class="cv-sheet">'
-    +'<div class="cv-diamond">'+CV_DIAMOND+'</div>'
-    +'<div class="cv-rule head"></div><div class="cv-rule foot"></div>'
-    +'<div class="cv-eyebrow l">PHOTOGRAPHY PROPOSAL</div><div class="cv-eyebrow r">'+esc(d.no)+'</div>'
-    +'<div class="cv-title" data-cv-fit="130">'+esc(d.title)+'</div>'
-    +'<div class="cv-subtitle" data-cv-fit="24">A PHOTOGRAPHIC PROPOSAL · FOR '+esc(d.client)+'</div>'
-    +col('c1','拍摄主题 · THEME',d.theme)+col('c2','出镜模特 · MODEL',d.model)+col('c3','拍摄日期 · DATE',d.date)
-    +'<div class="cv-vsep v1"></div><div class="cv-vsep v2"></div>'
-    +'<div class="cv-foot l" data-cv-fit="26">'+esc(d.studio)+'</div><div class="cv-foot r" data-cv-fit="26">'+esc(d.est)+'</div>'
-    +'</div></div>';
+  const d=coverData(p),style=['index','cinema'].includes(view.coverStyle)?view.coverStyle:'folio';
+  const cinema=style==='cinema';
+  const photo=p.mood.find(m=>m.type==='image'&&m.content===view.coverImage);
+  const image=photo&&imgCache[photo.content];
+  const art=style==='index'?'':validBackupImage(image)?`<div class="cv-art"><img alt="" src="${esc(image)}"></div>`:`<div class="cv-art" aria-hidden="true"><svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice">
+    <rect width="1000" height="1000" fill="${cinema?'#355562':'#e2d9c5'}"/>
+    <circle cx="${cinema?565:686}" cy="380" r="${cinema?184:119}" fill="${cinema?'#ffd2a0':'#bc613e'}"/>
+    <path d="M0 660 Q280 340 578 518 T1000 365 V1000 H0Z" fill="${cinema?'#284650':'#97a49b'}"/>
+    <path d="M0 415 Q270 726 552 624 T1000 502 V1000 H0Z" fill="${cinema?'#19333f':'#4e6b68'}"/>
+    <path d="M0 704 Q415 550 1000 810 V1000 H0Z" fill="${cinema?'#102735':'#304742'}"/></svg></div>`;
+  const field=(label,value)=>`<div><div class="cv-label">${label}</div><div class="cv-value" data-cv-fit="34">${esc(value)}</div></div>`;
+  return `<div class="cv-fit"><div class="cv-sheet" data-style="${style}">${art}
+    <div class="cv-head"><div>PHOTOGRAPHY PROPOSAL</div><div>${esc(d.no)}</div></div>
+    <div class="cv-title" data-cv-fit="${style==='index'?155:cinema?123:106}">${esc(d.title)}</div>
+    <div class="cv-theme" data-cv-fit="32">${d.theme==='待定'||d.theme===d.title?'':esc(d.theme)}</div>
+    <div class="cv-credit">${field('委托 / CLIENT',d.client)}${field('日期 / DATE',d.date)}${field('制作 / STUDIO',d.studio)}</div>
+    </div></div>`;
 }
 
 const STATUSES=['灵感期','策划中','待拍摄','后期中','已交付','已归档'];

@@ -54,6 +54,22 @@ async function openDoc(kind){
   const p=cur(); if(!p) return;
   await ensureShiseiRefs(p);
   view.docKind=kind;
+  const style=document.getElementById('coverStyle');
+  style.hidden=kind!=='proposal';
+  style.value=view.coverStyle||'folio';
+  const image=document.getElementById('coverImage');
+  const pictures=kind==='proposal'?p.mood.filter(m=>m.type==='image'&&validBackupImage(imgCache[m.content])):[];
+  image.replaceChildren(new Option('默认插画',''),...pictures.map((m,i)=>new Option('情绪板图片 '+(i+1),m.content)));
+  image.value=pictures.some(m=>m.content===view.coverImage)?view.coverImage:'';
+  image.hidden=!pictures.length||style.value==='index';
+  style.onchange=image.onchange=()=>{
+    view.coverImage=image.value;
+    image.hidden=!pictures.length||style.value==='index';
+    view.coverStyle=style.value;
+    document.querySelectorAll('#docBody .cv-fit').forEach(el=>{el.outerHTML=coverHtml(p);});
+    fitCovers();
+    document.querySelector('#docModal .modal').scrollTop=0;
+  };
   const modeBtn=document.getElementById('docDayModeBtn');
   if(modeBtn)modeBtn.textContent=view.docSplitDays===false?'输出：全部一次':'输出：每天一份';
   /* 提案才提供「导出 HTML 文件」（原独立按钮已移入此处），通告单 / 手册走打印 */
@@ -149,9 +165,10 @@ function closeDoc(){
 /* 导出可发送的提案 HTML 文件（图片内嵌，微信可直接发） */
 function exportProposalFile(){
   const p=cur(); if(!p) return;
-  ensureShiseiRefs(p).then(()=>writeProposalFile(p));
+  const cover=coverHtml(p);
+  ensureShiseiRefs(p).then(()=>writeProposalFile(p,cover));
 }
-async function writeProposalFile(p){
+async function writeProposalFile(p,cover=coverHtml(p)){
   const c=p.concept;
   const moodImgs=p.mood.filter(m=>m.type==='image'), moodTexts=p.mood.filter(m=>m.type==='text'), moodColors=p.mood.filter(m=>m.type==='color');
   const total=p.budget.reduce((s,b)=>s+(+b.amount||0),0);
@@ -169,7 +186,7 @@ async function writeProposalFile(p){
     +'<meta name="viewport" content="width=device-width,initial-scale=1">'
     +'<title>'+esc(c.theme||p.name)+' · 摄影提案</title>'
     +'<style>body{margin:0;background:#E9E6E0}'+PUBLIC_STYLE+'</style></head><body><div class="export-page"><div class="doc">'
-    +coverHtml(p)
+    +cover
     +'<h2>拍摄概念</h2><dl class="kv">'
     +'<dt>风格调性</dt><dd>'+esc(c.style||'—')+'</dd>'
     +'<dt>目标受众</dt><dd>'+esc(c.audience||'—')+'</dd>'
@@ -791,7 +808,7 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
   }).catch(()=>{});
 }
 document.addEventListener('keydown',e=>{
-  if(e.key!=='Escape') return;
+  if(e.key!=='Escape'||document.querySelector('dialog[open]')) return;
   const shown=id=>{ const el=document.getElementById(id); return !!el&&el.classList.contains('show'); };
   /* v10.8.0 优先级：浮窗 → 各类弹窗 → 行内编辑 → 文档/拍摄日 → 返回看板。
      新加的收藏浮窗放最前，保证「先关浮窗」不误触返回看板（否则浮窗开着按 Esc 会连页一起退）。 */
