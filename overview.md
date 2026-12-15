@@ -1,6 +1,6 @@
 # 瞬刻 · 项目简介
 
-基础版本当前：v11.1.9 · Studio 12 体验版
+当前：v12.0.0 · Studio 12 AI 协作版
 
 ## GitHub About
 

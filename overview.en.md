@@ -1,6 +1,6 @@
 # Stillmark in brief
 
-Base version — Current: v11.1.9 · Studio 12 preview
+Current: v12.0.0 · Studio 12 AI collaboration release
 
 A local-first photography workbench for collecting ideas, planning shots and comparing the photographs with the original intent.
 

@@ -1,8 +1,8 @@
 {
   "format": "stillmark.agent-capabilities",
   "version": 1,
-  "appVersion": "11.1.9",
-  "swCache": "shotflow-v11-1-9-studio12",
+  "appVersion": "12.0.0",
+  "swCache": "shotflow-v12-0-0-studio12",
   "commands": {
     "format": "stillmark.commands/1",
     "maxOps": 20,
