@@ -53,7 +53,7 @@ export function assembleHtml(version) {
   if (version) out = out.replace("'__APP_VERSION__'", () => JSON.stringify(String(version)));
 
   // Agent 提示词以版本化 Markdown 为唯一真源，构建时作为普通文本嵌入应用，运行时不下载。
-  const promptPath = path.join(ROOT, 'docs/agent-tasks/generate-shoot-plan-v3.md');
+  const promptPath = path.join(ROOT, 'kit/AI-CONVERT.txt');
   const prompt = read(promptPath).replace(/\r\n/g, '\n').trim();
   if (out.split("'__DEFAULT_AGENT_PROMPT__'").length !== 2)
     throw new Error('[assemble] expected exactly one agent prompt placeholder');

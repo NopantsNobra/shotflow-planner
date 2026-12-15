@@ -65,51 +65,7 @@ async function gatherRead(file) {
       .split(/\r?\n/)
       .filter((s) => s.trim())
       .map(ideaLine);
-  let raw,
-    images = Object.create(null);
-  if (ext === 'zip') {
-    const pack = await openAssetArchive(file, archiveCodec());
-    let size = 0;
-    try {
-      raw = pack.data.entries;
-      await pack.consumeImages(async (keys, blob) => {
-        size += blob.size;
-        if (size > gatherCap) throw Error('图片超过 64 MiB，请拆包或使用项目导入');
-        const value = await archiveDataURL(blob);
-        for (const k of keys) images[k] = value;
-      });
-    } finally {
-      await pack.close();
-    }
-  } else {
-    const d = JSON.parse(await file.text());
-    const list = Array.isArray(d) ? d : d?.ideas || d?.inspirations;
-    if (Array.isArray(list))
-      return list.map((s) => {
-        if (typeof s === 'string') return ideaLine(s);
-        const name = s?.name || s?.title || s?.text || s?.content;
-        if (typeof name !== 'string' || !name.trim() || (s.image && !validBackupImage(s.image)))
-          throw Error('请使用含标题、文本或内嵌图片的灵感列表');
-        return { name, tags: libraryTags(s.tags), data: s.image || '' };
-      });
-    if (d?.dataVersion === 1 && Array.isArray(d.entries)) raw = d.entries;
-    else {
-      const info = classifyTransferPackage(d);
-      if (info.mode === 'append') validatePortablePack(d);
-      raw = info.list;
-      images = d.images || images;
-    }
-  }
-  const rows = [];
-  for (const item of raw) {
-    if (item.demo && !item.assetPack) continue;
-    const project = sanitizeProject(item);
-    if (!project) throw Error('项目格式无法识别');
-    migrate(project);
-    project.shots.forEach((s, i) => (s.studioTags = libraryTags(item.shots?.[i]?.studioTags)));
-    rows.push(...(await gatherProject(project, (k) => (Object.hasOwn(images, k) ? images[k] : null))));
-  }
-  return rows;
+  throw Error('项目和灵感包请使用上方「打开交换包」');
 }
 async function gatherKey(name, data) {
   return (
@@ -122,7 +78,7 @@ function gatherDialog(initial) {
   const sources = loadP().filter((p) => !p.demo && p.id !== STUDIO_BOX);
   const draft = document.getElementById('idea')?.value;
   const d = stDialog(
-    `<h2>把旧素材带回来</h2><p>只提取灵感，不覆盖现有项目。可多选文件，先预览再保存。</p><label class="btn btn-primary">选择文件<input id="gatherFiles" hidden multiple type="file" accept=".json,.zip,.txt,.md,image/*"></label><p>瞬刻 JSON、Stillmark ZIP、照片、TXT / Markdown 每行一条。单批最多 64 MiB、600 条。标题与图片相同的灵感只保留第一条。</p>${sources.length ? `<label>从本机收藏包或项目提取<select id="localGather"><option value="">选择来源…</option>${sources.map((p, i) => `<option value="${i}">${p.assetPack ? '收藏 · ' : ''}${esc(p.name)}</option>`).join('')}</select></label>` : ''}<div id="stageGather"></div><div class="strow"><button id="leaveGather">取消</button><button id="gatherCommit" class="btn btn-primary" disabled>追加到灵感簿</button></div><hr><button id="wholePack">导入完整项目 / 恢复备份 ›</button><p>保留原有排程、预算等；恢复整库会替换现有数据。</p>`
+    `<h2>导入</h2><p>Stillmark / 1 · 一个项目或一组灵感</p><label class="btn btn-primary">打开交换包<input id="exchangeFile" type="file" hidden accept=".json,.zip"></label><div id="exchangeSlot"></div><hr><p>也可以直接收集散图或文字</p><label class="btn btn-primary">选择文件<input id="gatherFiles" hidden multiple type="file" accept=".txt,.md,image/*"></label><p>照片、TXT / Markdown 每行一条。单批最多 64 MiB、600 条。标题与图片相同的灵感只保留第一条。</p>${sources.length ? `<label>从本机收藏包或项目提取<select id="localGather"><option value="">选择来源…</option>${sources.map((p, i) => `<option value="${i}">${p.assetPack ? '收藏 · ' : ''}${esc(p.name)}</option>`).join('')}</select></label>` : ''}<div id="stageGather"></div><div class="strow"><button id="leaveGather">取消</button><button id="gatherCommit" class="btn btn-primary" disabled>追加到灵感簿</button></div><hr><button id="wholePack">工作台原生备份与项目归档 ›</button><p>保留原有排程、预算等；恢复整库会替换现有数据。</p>`
   );
   d.classList.add('gather');
   const stage = d.querySelector('#stageGather'),
@@ -144,7 +100,11 @@ function gatherDialog(initial) {
       document.getElementById('libraryRestore').click();
     }
   };
+  const exchangeInput=d.querySelector('#exchangeFile');exchangeInput.onchange=async()=>{const file=exchangeInput.files[0];if(!file)return;exchangeInput.disabled=true;files.disabled=true;if(local)local.disabled=true;stage.textContent='';commit.disabled=true;await exchangePreview(file,d);exchangeInput.value='';exchangeInput.disabled=false;files.disabled=false;if(local)local.disabled=false};
   async function preview(list) {
+    d.querySelector('#exchangeSlot').textContent='';
+    if(list.length===1&&/\.(json|zip)$/i.test(list[0].name)){await exchangePreview(list[0],d);return}
+
     if (!list.length) return;
     commit.disabled = true;
     files.disabled = true;

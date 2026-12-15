@@ -1,18 +1,10 @@
-瞬刻 Studio 04 · 旧包兼容与成片对照
-解压后打开 Stillmark.html；先在旧版导出整库备份。首页导入 → 导入完整项目 / 恢复备份 → 选择项目 ZIP 可新增项目。只要分镜素材请在首页导入 → 选择文件。读取无图 manifestVersion:1、images:{} 旧清单时会在校验原始数据后转换 title、notes、timezone 等字段。不表示兼容所有第三方变体。
-成片对照：在随拍或专业项目打开，选分镜，放一张缩略图，可选填体会。不会把成片加进参考图库。对照内容只进入 Studio 04 整库 JSON 备份，不随单项目或 ZIP 导出。请保留原图。未上传 GitHub。以下继承前版说明。
+瞬刻 Studio 05 · 交换格式 stillmark/1
+先解压，桌面浏览器打开 Stillmark.html。已有项目请先在旧版完整备份。原生备份/归档入口与 AI 交换包分开，恢复整库会覆盖本机数据。新版不再主动猜测私人旧包的字段；未改动旧文件。
 
-瞬刻 Studio 03 · 旧素材与灵感回看
-先在旧版本导出完整备份，不要覆盖旧文件。首页「导入」默认追加到灵感簿，支持批选，确认前可去掉不需要的条目。可从本机已有非示例项目/素材包中提取。无需先恢复整库。
-支持瞬刻 JSON 项目、收藏素材、备份、v5 项目包、Stillmark v1 ZIP，照片、UTF-8 TXT/MD 每行一条、JSON 字符串数组或含 name/title/text/content 的对象数组。带外部图片依赖的 JSON 请提供原始完整包。不支持任意 ZIP、在线图链、相机 RAW。导入上限单批 64 MiB、600 条；标题最多 200 字，备注最多 1000 字；相同标题及图片数据只取第一条，不合并重复条目的标签和备注。
-「导入完整项目 / 恢复备份」保留原版导入行为，不是灵感提取。整库恢复会替换全部数据。
-翻翻灵感：按标签、与分镜同名情况分组，无联网识图。
-开发补充：运行 node tests/collect.mjs；tests/legacy-collect.mjs 需在 artifacts/ 下提供 original.html（原版）、two.json（Studio 02 测试备份，含“路灯”）。
+给其他 AI：只给 kit/AI-CONVERT.txt，可选附 kit/schema.json 和目标类型样例。不要把整个工具包交给它。隐私资料优先本地转换。
+无图：AI 写出 UTF-8 JSON，首页 → 导入 → 打开交换包 → 选择文件 → 核对后追加。试用 kit/project.json 或 kit/ideas.json。不会覆盖原项目；重复导入会新增副本。
+有图：AI 只写路径，打开 kit/Pack.html 选择 JSON 和原图文件，多选一次配齐。可用 kit/pack.json 和 kit/pier.jpg 练习。下载的 ZIP 直接导入工作台，已生成样例 kit/example.zip。不要把整个工具包作为交换包。Pack.html 也可只校验，离线运行，不发起网络请求。
 
-瞬刻 Studio 03 · 基本说明
-解压后用桌面 Edge 或 Chrome 打开 Stillmark.html。保留旧版和备份，勿用唯一一份项目试验。未发布 PWA。
-已有 Studio 01 数据：先在 01 项目管理 → 设置 → 数据与备份导出整库。打开 03 查看是否已显示，没显示才在空库导入。整库恢复会替换当前项目和灵感，务必先备份。原版 v11.1.9 如需合并单个项目，打开项目→导出此案，在 03 选择完整项目导入 JSON。不要连续恢复两份全库。
-数据在当前浏览器的本机 IndexedDB，沿用 01 的数据库名，和原版分开；不同文件路径或浏览器可能不共享。没有云同步。参考图会压缩，不是原片备份。清空会清除全部数据，包括灵感。
-随手记：写一句或粘贴、上传图片。可加空格后写 #街头 #夜景，未标记内容在未分类。编辑可以更改或清空标签，多选打标签为追加。点选后可以新建随拍，或加入已有的未归档项目。未设拍摄日的专业项目可先放情绪板。正式分镜会重排选择的拍摄日。加入项目是复制，不会跟随原灵感的修改。
-开发：基于 https://github.com/NopantsNobra/shotflow-planner/commit/2a949dca3d7590ddd044d9324869969577d5c081 。将 overlay/ 的内容覆盖到该提交的独立工作副本，npm ci、npm run build。node tests/studio.mjs，V1=旧版HTML路径 node tests/library.mjs，ORIGINAL=原版HTML路径 node tests/bridge.mjs（默认 Edge）。旧版以看板为首页的全套浏览器测试未适配。未合入上游。
-代码及第三方库许可见附件。示例夜景照片从 Studio 04 现场模式实拍界面裁出，为非第三方素材。
+ZIP 根目录仅 pack.json 和 images/ 中引用的图片（路径大小写严格一致，Store 或 Deflate，禁止加密及链接）。无图直接交 JSON。文件和解压总量各≤64 MiB，JSON≤2 MiB，图片≤100 张、每张≤12 MiB、单边≤16384 像素且≤4000 万像素。允许小写 .jpg .png .webp。原文件可能带位置等信息，分享前自行清理。Schema 做结构校验，Pack.html 另查引用、图片、时间等。无需 manifest、SHA、数据库 ID。交换不包含客户资料、历史状态、成片对照和财务记录，不能代替备份。
+
+开发：基于 NopantsNobra/shotflow-planner 提交 2a949dca3d7590ddd044d9324869969577d5c081。将 overlay/ 内容及 kit/ 目录复制到独立源码副本根目录，npm ci、npm run build。新增 node tests/exchange.mjs、node tests/pack.mjs 使用 Edge，需 artifacts/ 目录。旧看板优先的浏览器脚本未整体适配。单文件体验版，不含 PWA 部署。示例照片 https://images.unsplash.com/photo-1519608487953-e999c86e7455 遵守 https://unsplash.com/license ，不属于代码许可证。

@@ -8,9 +8,9 @@
    否则构建注入会命中注释而非代码（replace 只替换首个出现）===== */
 const APP_VERSION='__APP_VERSION__';
 const PROPOSAL_SCRIPT_HASH='__PROPOSAL_SCRIPT_HASH__';
-const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-studio04',dbSchema:4,since:'v10.5.0'};
+const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-fix2',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT='__DEFAULT_AGENT_PROMPT__';
-const LS_AGENT_PROMPT='studio_sf_agent_prompt_v1';
+const LS_AGENT_PROMPT='studio_sf_exchange_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';
 const FB_KEY_B = 'yRhU1RHdTUVl1XwU9dVu=mJD';
 const LS_PROJ='studio_sf_projects', LS_SEED='studio_sf_seeded', LS_DEMO_V9='studio_sf_demo_v9';

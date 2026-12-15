@@ -995,9 +995,9 @@ check('创意挖掘提示词含四步方法与创作简报',
 check('v4 合并提示词含灵感转化与 6–8 条门槛且保留资产包契约',
   /Task version: `4`/.test(v4Prompt) && /6–8 条分镜/.test(v4Prompt)
   && /asset-pack/.test(v4Prompt) && /SHA-256/.test(v4Prompt) && /权限边界/.test(v4Prompt));
-/* v3 仍是应用内嵌与 E2E 断言的真源，未被本批改动 */
-check('应用内嵌提示词真源仍为 v3',
-  /generate-shoot-plan-v3\.md/.test(fs.readFileSync(new URL('../scripts/assemble.mjs', import.meta.url), 'utf8')));
+/* Studio 05 默认使用交换格式提示词 */
+check('应用默认使用交换文件提示词',
+  /AI-CONVERT\.txt/.test(fs.readFileSync(new URL('../scripts/assemble.mjs', import.meta.url), 'utf8')));
 
 /* P0 隐私回归：字段级白名单脱敏必须清空全部自由文本，避免客户隐私随「已脱敏」包外发 */
 vm.runInContext(fn('redactForAgentPack'), ctx);

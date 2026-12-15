@@ -226,17 +226,13 @@ async function openAssetArchive(blob,codec,options={}){
     const manifestEntry=entries.get('manifest.json');
     if(!manifestEntry)throw Error('资产包清单缺失');
     const decode=new TextDecoder('utf-8',{fatal:true});
-    let manifest=JSON.parse(decode.decode(await readArchiveEntry(manifestEntry,manifestEntry.uncompressedSize,options)));
-    const early=manifest?.manifestVersion===1&&Object.keys(manifest).every(k=>['manifestVersion','kind','data','images'].includes(k))&&manifest.images&&typeof manifest.images==='object'&&!Object.keys(manifest.images).length;
-    if(early)manifest={format:'stillmark.asset-pack',containerVersion:1,dataVersion:1,kind:manifest.kind,exportedAt:new Date().toISOString(),data:manifest.data,images:[]};
+    const manifest=JSON.parse(decode.decode(await readArchiveEntry(manifestEntry,manifestEntry.uncompressedSize,options)));
     const checked=validateArchiveManifest(manifest,limits);
     if(checked.files.size+1!==entries.size)throw Error('资产包归档目录与清单不一致');
     for(const [path,descriptor] of checked.files)if(!entries.has(path)||entries.get(path).uncompressedSize!==descriptor.bytes)throw Error('资产包清单文件缺失或大小不一致');
     const dataBytes=await readArchiveEntry(entries.get('data.json'),manifest.data.bytes,options);
     if(await archiveSha256(dataBytes)!==manifest.data.sha256)throw Error('资产包业务数据摘要不一致');
-    const data=JSON.parse(decode.decode(dataBytes));
-    if(early)upgradeEarlyEntries(data);
-    const stats=validateArchiveData(data,manifest,limits);
+    const data=JSON.parse(decode.decode(dataBytes)),stats=validateArchiveData(data,manifest,limits);
     const groups=new Map();
     for(const im of manifest.images){
       if(!groups.has(im.path))groups.set(im.path,[]);
@@ -261,16 +257,4 @@ async function openAssetArchive(blob,codec,options={}){
     // Do not expose mutable objects used by the validation/consumption closure.
     return {manifest:JSON.parse(JSON.stringify(manifest)),data:JSON.parse(JSON.stringify(data)),stats:{...stats,uniqueImages:groups.size,archiveBytes:blob.size},consumeImages,close};
   }catch(error){await close();throw error;}
-}
-
-// Translate only the pre-release no-image dialect. Input bytes have already passed the checksum.
-function upgradeEarlyEntries(data){
- function rename(obj,from,to){if(!Object.hasOwn(obj,from))return;if(Object.hasOwn(obj,to)&&obj[to]!==obj[from])throw Error('旧版字段冲突：'+to);obj[to]=obj[from];delete obj[from]}
- for(const p of data.entries){
-  rename(p,'title','name');rename(p,'timezone','timeZone');
-  for(const [from,to] of [['subtitle','theme'],['notes','note']]){
-   if(typeof p[from]!=='string')continue;p.concept??={};if(Object.hasOwn(p.concept,to))throw Error('旧版概念字段冲突：'+to);p.concept[to]=p[from];delete p[from];
-  }
-  for(const row of [...(p.scenes||[]),...(p.shots||[])]){rename(row,'title','name');rename(row,'notes','note')}
- }
 }
