@@ -70,8 +70,9 @@ async function renderShots(p){
       +'<span class="muted" style="align-self:center">图库引用同样最多 3 张</span></div>'
       +(pageCount>1?'<div class="row"><button class="btn btn-ghost btn-sm" '+(view.posePage===0?'disabled':'')+' '+doAttrs('change-pose-page',[-1])+'>上一页</button><span class="muted">'+(view.posePage+1)+' / '+pageCount+' 页 · '+categoryRows.length+' 张</span><button class="btn btn-ghost btn-sm" '+(view.posePage===pageCount-1?'disabled':'')+' '+doAttrs('change-pose-page',[1])+'>下一页</button></div>':'')+'</div>';
   document.getElementById('tabBody').innerHTML=(editBar?'<div class="card" style="padding:14px 18px">'+editBar+'</div>':'')
-    +'<div class="card"><h2>分镜表 · 数据中枢</h2>'
-    +'<p class="muted" style="margin-bottom:12px">每条分镜可挂 1-3 张参考图（我的素材 + 姿势图库）+ 场景 + 机位 + 光线。分镜按顺序自动排入日程，无需手填时间；拖动左侧手柄排序，拖到另一日期分组会自动改期。</p>'
+    +'<div class="card"><h2>分镜表 · '+p.shots.length+' 镜</h2>'
+    +(p.shots.some(s=>!s.date)&&!p.demo?'<div class="plan-hint"><span>'+p.shots.filter(s=>!s.date).length+' 镜未定日期</span><button class="btn btn-ghost btn-sm" id="placeWaiting">'+(p.shootDate?'排入首日 '+mmdd(p.shootDate):'选择首个拍摄日')+'</button></div>':'')
+    +'<p class="muted" style="margin-bottom:12px">拖动左侧手柄调整顺序。拖到另一天，分镜会跟着改期。</p>'
     +'<div class="row" style="margin-bottom:6px">'
     +'<input id="s_name" class="grow" placeholder="分镜内容，如：巷口逆光回眸（中景）" value="'+esc(D.name||'')+'" data-input="shot-draft" data-field="name" '+enterAttrs('add-shot')+'>'
     +'<select id="s_date" style="max-width:180px" data-change="shot-date">'
@@ -112,6 +113,12 @@ async function renderShots(p){
     +'<div id="shotListWrap">'+shotListHtml(p,days)+'</div></div>';
   // 仅加载当前页，避免一次性启动整个分类的 IDB 读取。
   loadVisiblePoseImages(galleryRows.map(r=>r.key),p.id,view.poseCat,view.posePage);
+  const waitingButton=document.getElementById('placeWaiting');
+  if(waitingButton)waitingButton.onclick=()=>{
+    if(cur()?.id!==p.id||p.demo)return;
+    if(!p.shootDate){const field=document.getElementById('p_shootdate');field.focus();try{field.showPicker?.();}catch{/* 仍可键入 */}return;}
+    let note='';updateCur(pp=>{note=scheduleFirstDay(pp,pp.shootDate);});renderProject();if(note)toast(note);
+  };
   attachDrag();
   restoreFocus(focusSnap);
 }
@@ -225,7 +232,7 @@ function shotListHtml(p,days){
   return (sorted.length? '<div id="shotList">'+shotGroups.map(function(g){
         const gi=days.indexOf(g.date);
         const mins=g.items.reduce(function(n,x){ return n+(+x.duration||0); },0);
-        const ghead=(g.date?('Day '+(gi>=0?gi+1:'–')+' · '+mmdd(g.date)):'未定日期')
+        const ghead=(g.date?('Day '+(gi>=0?gi+1:'–')+' · '+mmdd(g.date)):'未定日期 · 选首个拍摄日即可排程')
           +'（'+g.items.length+' 条 · 合计 '+mins+' 分钟）';
         return '<div class="day-group"><div class="day-head">'+esc(ghead)+'</div>'+g.items.map(function(s){
         const scene=sceneMap.get(s.sceneId);
@@ -240,7 +247,7 @@ function shotListHtml(p,days){
           }).join('')
           :'<button class="noref-add" data-do="open-shot-ref-editor"'+id0+'>+ 添加参考图</button>';
         const editingThis=view.editingShotEditId===s.id;    // v10：行内编辑文字（与参考图选图态 editingShotId 正交）
-        const meta=[s.date||'未定','约 '+(+s.duration||10)+' 分钟',
+        const meta=[s.date?(s.slot||'待排时'):'','约 '+(+s.duration||10)+' 分钟',
           scene?scene.name:'',s.position||'',s.light||'',s.note||''].filter(Boolean).join(' · ');
         const body=editingThis
           ? shotEditPanel(s,p)

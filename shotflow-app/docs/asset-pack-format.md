@@ -12,7 +12,7 @@
 
 - `format` 区分大小写。`ideas` 和 `project` 二选一。灵感和分镜各为 1–600 项，至少写 `name`。项目还需要 `name` 和 `shots`。不用的字段直接省略。
 - 每个场景 `id` 在项目内唯一；分镜 `scene` 引用该标识。日期格式 `YYYY-MM-DD`，日程需要项目日期。字段、长度、可选器材和日程见 [Schema](../kit/schema.json) 与[转换说明](../kit/AI-CONVERT.txt)。
-- ZIP 根目录放 `pack.json` 和 `images/`，不套外层文件夹。灵感用 `image`，分镜用 `images` 数组，最多 3 张。路径例如 `images/window-1.jpg`，文件名主体限英文字母、数字、短横线和下划线，扩展名 `.jpg`、`.png`、`.webp`。大小写一致，只放用到的文件。
+- ZIP 根目录放 `pack.json` 和 `images/`，不套外层文件夹。导入时唯一的根目录 JSON 可以改名，存在多份 JSON 则会拒绝。灵感用 `image`，分镜用 `images` 数组，最多 3 张。路径例如 `images/window-1.jpg`，文件名主体限英文字母、数字、短横线和下划线，扩展名 `.jpg`、`.png`、`.webp`。大小写一致，只放用到的文件。
 - JSON 上限 2 MiB，图片最多 100 张、单张 12 MiB；ZIP 文件和解压内容分别不超过 64 MiB。不要填远程网址或 Base64。
 
 ## 自己打一个包

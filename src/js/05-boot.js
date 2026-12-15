@@ -310,7 +310,6 @@ document.addEventListener('change',e=>{
     const field=el.dataset.field;
     if(['client','studio','status','location','lat','lng'].includes(field)&&(field!=='status'||STATUSES.includes(el.value)))setP(field,el.value);
   }else if(action==='shoot-date'&&el.id==='p_shootdate')setShootDate(el.value);
-  else if(action==='project-time-zone'&&el.id==='p_timezone')setProjectTimeZone(el.value);
   else if(action==='pick-city'&&el.id==='cityPick')pickCity(el.value);
   else if(action==='mood-images'&&el.id==='m_img'&&el.type==='file'&&view.tab==='mood')addMoodImg(e);
 });

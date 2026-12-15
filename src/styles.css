@@ -541,3 +541,13 @@ svg{display:inline-block;vertical-align:middle}
 #outPics{display:flex;overflow:auto;gap:8px}#outPics img{height:108px;width:auto;flex:none}.outDialog #outMsg{color:var(--accent-ink)}
 
 body:has(.studio .bar:not([hidden])) .toast{bottom:calc(132px + env(safe-area-inset-bottom))} #exchangePreview details{max-height:24vh;overflow:auto} #exchangePreview ol{padding-left:24px} #exchangePreview{background:var(--surface-2);padding:10px;margin:12px 0} #exchangePreview summary{cursor:pointer} #exchangePreview pre{font-size:12px}
+
+.region-detail{margin-top:12px;font-size:13px;color:var(--muted)}
+.region-detail summary{cursor:pointer;padding:5px 0}.region-detail .fld{max-width:390px;margin-top:10px}
+.plan-date{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-weight:600}.plan-date input{width:auto;max-width:100%}
+#boardGrid .board{align-items:stretch}#boardGrid .bcol{min-height:135px;border-radius:12px}
+.pcard[data-move]{cursor:grab}.pcard.moving{opacity:.5}.bcol.drop-target{box-shadow:inset 0 0 0 2px var(--accent);background:rgba(140,110,66,.09)}
+.pcard .stage-pick{cursor:pointer;width:auto;max-width:100%;margin-top:9px;padding:3px 8px;border-radius:9px;font-size:12px;height:30px}
+@media(pointer:coarse){.pcard .stage-pick{min-height:42px}}
+
+.plan-hint{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;font-size:13px;font-weight:600;color:var(--accent)}

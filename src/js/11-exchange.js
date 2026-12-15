@@ -257,12 +257,12 @@ async function readExchange(file, extras = []) {
         checkCrc32: true
       });
       for await (const e of reader.getEntriesGenerator()) {
-        const k = e.filename;
+        const k = !e.directory && !Array.from(e.filename).some(ch=>ch.charCodeAt(0)<32) && /^[^/\\:]+\.json$/i.test(e.filename) ? 'pack.json' : e.filename;
         if (e.encrypted || e.symlink || ![0, 8].includes(e.compressionMethod))
           throw Error('不支持加密、链接或此压缩方法');
         if (k === 'images/' && e.directory && !e.uncompressedSize) continue;
         if (k !== 'pack.json' && !/^images\/[A-Za-z0-9_-]{1,80}\.(jpg|png|webp)$/.test(k))
-          throw Error('ZIP 根目录只允许 pack.json 和 images/ 下的图片');
+          throw Error('请将唯一的 JSON 放在 ZIP 根目录，图片放在 images/ 下（仅 jpg、png、webp）');
         if (
           !e.uncompressedSize ||
           e.uncompressedSize > (k === 'pack.json' ? 2 : 12) * exchangeMiB ||
@@ -270,7 +270,7 @@ async function readExchange(file, extras = []) {
         )
           throw Error('空文件或超出大小限制：' + k);
         if (k === 'pack.json') {
-          if (text !== undefined) throw Error('pack.json 重复');
+          if (text !== undefined) throw Error('根目录有多份 JSON，请只保留一个项目或灵感清单');
           text = decoder.decode(await readArchiveEntry(e, e.uncompressedSize));
         } else {
           if (images.has(k) || images.size >= 100) throw Error('图片重名或过多');
@@ -288,7 +288,7 @@ async function readExchange(file, extras = []) {
         images.set(k, f);
       }
     }
-    if (!text) throw Error('缺少 pack.json');
+    if (!text) throw Error('缺少清单，请在 ZIP 根目录放一个 JSON 文件');
     let x;
     try {
       x = JSON.parse(text);
@@ -321,6 +321,9 @@ async function exchangePreview(file, d) {
     if (!d.open) return;
     const p = x.project;
     stage.innerHTML = `<div id="exchangePreview"><strong>${p ? esc(p.name) : '灵感簿'}</strong><p>${p ? `${p.scenes?.length || 0} 个场景 · ${p.shots.length} 条分镜 · ${p.items?.length || 0} 件物品 · ${p.schedule?.length || 0} 条日程` : `${x.ideas.length} 条灵感`} · ${images.size} 张图片</p><details><summary>核对画面与字段</summary><ol>${(p?.shots||x.ideas).map(row=>`<li>${esc(row.name)}</li>`).join('')}</ol><pre style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(JSON.stringify(x,null,2))}</pre></details><p>只追加，不覆盖。再次导入会新增副本。</p><button class="btn btn-primary">${p ? '追加项目' : '追加灵感'}</button></div>`;
+    if (p && !p.date) {
+      stage.querySelector('details').insertAdjacentHTML('beforebegin', `<label class="plan-date">首个拍摄日（可选）<input id="exchangeDate" type="date" min="1000-01-01" max="9999-12-31"></label><p class="muted">选好日期就按分镜顺序排时间。也可以先收下，稍后再定。</p>`);
+    }
     const btn = stage.querySelector('button');
     btn.onclick = async () => {
       if (btn.disabled) return;
@@ -342,12 +345,15 @@ async function exchangePreview(file, d) {
         }
         let project;
         if (p) {
+          const field = stage.querySelector('#exchangeDate');
+          if (field && !field.checkValidity()) throw Error('拍摄日期无效');
+          const firstDay = p.date || field?.value || '';
           const model = {
             name: p.name,
             location: p.location,
             timeZone: p.timeZone,
             workspaceMode: 'professional',
-            shootDate: p.date,
+            shootDate: firstDay,
             concept: { theme: p.theme, style: p.style, note: p.note },
             scenes: p.scenes,
             items: p.items,
@@ -359,12 +365,12 @@ async function exchangePreview(file, d) {
               ...s,
               ord: i,
               sceneId: s.scene,
-              date: s.date || p.date,
+              date: s.date || firstDay,
               duration: s.minutes || 10,
               mustShoot: s.must,
               refIds: (s.images || []).map((k) => map.get(k))
             })),
-            schedule: (p.schedule || []).map((s) => ({ ...s, type: '其他', date: s.date || p.date, timeLocked: true })),
+            schedule: (p.schedule || []).map((s) => ({ ...s, type: '其他', date: s.date || firstDay, timeLocked: true })),
             mood: (p.mood || []).map((m) => ({
               type: m.image ? 'image' : 'text',
               content: m.image ? map.get(m.image) : m.name,
@@ -373,6 +379,7 @@ async function exchangePreview(file, d) {
             }))
           };
           project = migrate(sanitizeProject(model));
+          for (const date of shootDatesOf(project)) applyDay(project, date, null);
           all.push(project);
         } else {
           const box = all.find((b) => b.id === STUDIO_BOX) || studioProject('瞬刻 · 灵感簿', STUDIO_BOX, all);
@@ -390,7 +397,8 @@ async function exchangePreview(file, d) {
         d.close();
         if (project) await openProject(project.id);
         else studioHome();
-        toast('已追加到本机');
+        const pending = project?.shots.filter(s=>s.date&&!s.slot).length;
+        toast(pending ? `已导入，还有 ${pending} 条未排下，请另选拍摄日` : '已追加到本机');
       } catch (e) {
         stage.textContent = e.message;
       } finally {

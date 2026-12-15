@@ -137,12 +137,12 @@ async function readExchange(file,extras=[]){
  const zip=/\.zip$/i.test(file.name);
  if(!file.size||file.size>64*exchangeMiB)throw Error('文件为空或超过 64 MiB');
  try{if(zip){const codec=globalThis.zip;reader=new codec.ZipReader(new codec.BlobReader(file),{useWebWorkers:false,useCompressionStream:false,strictness:'strict',checkCrc32:true});
- for await(const e of reader.getEntriesGenerator()){const k=e.filename;if(e.encrypted||e.symlink||![0,8].includes(e.compressionMethod))throw Error('不支持加密、链接或此压缩方法');if(k==='images/'&&e.directory&&!e.uncompressedSize)continue;
- if(k!=='pack.json'&&!/^images\/[A-Za-z0-9_-]{1,80}\.(jpg|png|webp)$/.test(k))throw Error('ZIP 根目录只允许 pack.json 和 images/ 下的图片');
+ for await(const e of reader.getEntriesGenerator()){const k = !e.directory && !Array.from(e.filename).some(ch=>ch.charCodeAt(0)<32) && /^[^/\\:]+\.json$/i.test(e.filename) ? 'pack.json' : e.filename;if(e.encrypted||e.symlink||![0,8].includes(e.compressionMethod))throw Error('不支持加密、链接或此压缩方法');if(k==='images/'&&e.directory&&!e.uncompressedSize)continue;
+ if(k!=='pack.json'&&!/^images\/[A-Za-z0-9_-]{1,80}\.(jpg|png|webp)$/.test(k))throw Error('根目录只允许一份 JSON 和 images/ 下的图片');
  if(!e.uncompressedSize||e.uncompressedSize>(k==='pack.json'?2:12)*exchangeMiB||(total+=e.uncompressedSize)>64*exchangeMiB)throw Error('空文件或超出大小限制：'+k);
- if(k==='pack.json'){if(text!==undefined)throw Error('pack.json 重复');text=decoder.decode(await readArchiveEntry(e,e.uncompressedSize))}else{if(images.has(k)||images.size>=100)throw Error('图片重名或过多');images.set(k,e)}
+ if(k==='pack.json'){if(text!==undefined)throw Error('根目录有多份 JSON，请只保留一份');text=decoder.decode(await readArchiveEntry(e,e.uncompressedSize))}else{if(images.has(k)||images.size>=100)throw Error('图片重名或过多');images.set(k,e)}
  }}else{if(file.size>2*exchangeMiB)throw Error('JSON 超出 2 MiB');text=decoder.decode(await file.arrayBuffer());total=file.size;for(const f of extras){const k='images/'+f.name;if(images.has(k)||f.size>12*exchangeMiB||(total+=f.size)>64*exchangeMiB)throw Error('重名或超限：'+k);images.set(k,f)}}
- if(!text)throw Error('缺少 pack.json');let x;try{x=JSON.parse(text)}catch{throw Error('JSON 语法无效，请检查引号、括号与尾逗号')}
+ if(!text)throw Error('缺少根目录 JSON');let x;try{x=JSON.parse(text)}catch{throw Error('JSON 语法无效，请检查引号、括号与尾逗号')}
  const paths=checkExchange(x);for(const k of paths)if(!images.has(k))throw Error('找不到图片：'+k);
  for(const [k,e] of images){if(!paths.has(k))throw Error('未引用图片：'+k);const bytes=zip?await readArchiveEntry(e,e.uncompressedSize):new Uint8Array(await e.arrayBuffer());const mime='image/'+(k.endsWith('.jpg')?'jpeg':k.split('.').pop());validateArchiveImage(bytes,mime,{maxImageDimension:16384,maxImagePixels:40000000});const blob=new Blob([bytes],{type:mime});const img=await createImageBitmap(blob);img.close();images.set(k,blob)}
  return {x,images,text};}finally{if(reader)await reader.close()}

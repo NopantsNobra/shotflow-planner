@@ -12,7 +12,7 @@ function boardGridHtml(all,ps,t){
   if(!ps.length){ g+='<div class="card board-empty" style="text-align:center;padding:56px 24px"><p class="muted">'+(all.length?'没有匹配的策划案，换个关键词或切换筛选。':'还没有策划案。点击右上角「新建策划案」，从一缕灵感开始。')+'</p></div>'; }
   g+='<div class="board">'+STATUSES.map((s,i)=>{
     const col=ps.filter(p=>p.status===s);
-    return '<section class="bcol"><div class="bcol-head"><span class="dot st-'+i+'"></span><h3>'+s+'</h3><span class="count">'+col.length+'</span></div>'
+    return '<section class="bcol" data-stage="'+s+'"><div class="bcol-head"><span class="dot st-'+i+'"></span><h3>'+s+'</h3><span class="count">'+col.length+'</span></div>'
       + (col.length ? col.map(p=>projectCardHtml(p,i,t)).join('') : '<div class="bempty">暂无项目</div>')
       +'</section>';
   }).join('')+'</div>';
@@ -26,12 +26,15 @@ function projectCardHtml(p,i,t){
   const overdue=p.todos.filter(x=>!x.done&&x.due&&x.due<t).length;
   const cd=shootCountdown(p,t);
   const selecting=!!view.boardPackMode,selected=selecting&&(view.boardPackIds||[]).includes(p.id);
-  return '<article class="pcard st-'+i+(selected?' selected':'')+'" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+esc((selecting?'选择项目 ':'打开项目 ')+p.name)+'" '+doAttrs(selecting?'select-board-pack':'open-project',[p.id])+'>'
+  const movable=!selecting&&!p.demo;
+  const attrs=movable?' draggable="true" data-move="'+esc(p.id)+'"':'';
+  return '<article'+attrs+' class="pcard st-'+i+(selected?' selected':'')+'" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+esc((selecting?'选择项目 ':'打开项目 ')+p.name)+'" '+doAttrs(selecting?'select-board-pack':'open-project',[p.id])+'>'
     +'<div class="pname">'+demoBadge(p)+esc(p.name)+'</div>'
     +'<div class="pmeta">'+esc(p.client||'个人项目')+' · '+(p.shootDate?'拍摄 '+esc(p.shootDate)+cd.text:'未定拍摄日')+'</div>'
     +'<div class="pmeta">分镜 '+done+' / '+total+(openT?' · 待办 '+openT:'')+'</div>'
     +'<div class="pbar"><i style="width:'+pct+'%"></i></div>'
     +'<div class="pfoot"><span class="pct">'+pct+'% 完成</span>'+(overdue?'<span class="tag red">逾期 '+overdue+'</span>':'')+'</div>'
+    +(movable?'<select class="stage-pick" aria-label="移动项目阶段">'+STATUSES.map(stage=>'<option '+(stage===p.status?'selected':'')+'>'+stage+'</option>').join('')+'</select>':'')
     +'</article>';
 }
 /* 拍摄倒计时文案（看板卡 / 项目页头部共用；活动阶段才有意义） */
@@ -79,6 +82,7 @@ function renderBoard(){
     +(view.boardPackMode?'<div class="card"><div class="row"><span id="boardPackCount" class="grow">已选 '+view.boardPackIds.length+' 个项目</span><button class="btn btn-ghost btn-sm" '+doAttrs('select-visible-board-packs')+'>全选当前列表</button><button class="btn btn-ghost btn-sm" '+doAttrs('clear-board-pack-selection')+'>取消全选</button><button class="btn btn-primary btn-sm" '+doAttrs('export-board-packs')+'>导出所选项目</button>'+(archiveCanSaveToFile()?'<button class="btn btn-ghost btn-sm" '+doAttrs('export-board-packs-direct')+'>直接保存到文件</button>':'')+'</div><p class="muted">项目包包含完整策划、关联图片、客户及地点信息和执行状态；分享前请确认已获授权。导入时新增项目，不覆盖已有数据。</p></div>':'')
     +'<div id="boardGrid">'+boardGridHtml(all,ps,t)+'</div>';
   document.getElementById('app').innerHTML=h;
+  bindBoardMoves(document.getElementById('boardGrid'));
   if(document.getElementById('boardSearch')){const back=document.createElement('button');back.className='btn btn-ghost';back.textContent='创作首页';back.onclick=studioHome;document.getElementById('app').prepend(back);}
   const count=backupItemCount(all);
   document.getElementById('backupTip').classList.toggle('show',count>=30);
@@ -157,7 +161,7 @@ function renderFavorites(){
     });
   }
   document.getElementById('app').innerHTML=h;
-  if(document.getElementById('boardSearch')){const back=document.createElement('button');back.className='btn btn-ghost';back.textContent='创作首页';back.onclick=studioHome;document.getElementById('app').prepend(back);}
+
 }
 function toggleAllAssets(){
   const boxes=[...document.querySelectorAll('.asset-select')],select=boxes.some(x=>!x.checked);
@@ -293,3 +297,47 @@ async function openProject(pid){
  const free=loadP().find(p=>p.id===pid);
  if(free&&!free.demo&&free.workspaceMode==='casual'&&!free.shootDate&&!free.schedule.length){studioSeries(free);window.scrollTo(0,0);return;}
  selRefs=[];view=freshView({mode:'project',pid:pid,tab:'shots'}); schedDate=null; trimImageCache(true); await cacheProjectImages(cur()); if(view.mode==='project'&&view.pid===pid)renderProject(); }
+
+async function moveBoardProject(id, status, expected, undo=false){
+  const projects=loadP(), p=projects.find(row=>row.id===id);
+  if(!document.getElementById('boardGrid')||!p||p.demo||p.assetPack||id===STUDIO_BOX||view.mode!=='board'||view.boardPackMode||!STATUSES.includes(status)||p.status!==expected||status===expected)return;
+  if(persistConflict||persistClearing||persistFailed){refreshBoardGrid();toast('请先处理保存问题');return;}
+  p.status=status;p.updatedAt=Date.now();saveP(projects);
+  const scroll=document.querySelector('#boardGrid .board')?.scrollLeft||0;
+  renderBoard();
+  const board=document.querySelector('#boardGrid .board');if(board)board.scrollLeft=scroll;
+  if(!await flushPersist()||persistConflict||persistFailed){toast('移动未保存，请检查存储状态');return;}
+  if(document.getElementById('boardGrid')&&view.mode==='board'&&loadP().find(row=>row.id===id)?.status===status)
+    toast(undo?'已撤销移动':'已移至「'+status+'」',4500,undo?null:{label:'撤销',fn:()=>moveBoardProject(id,expected,status,true)});
+}
+function bindBoardMoves(grid){
+  let drag=null,over=null;
+  function reset(){over?.classList.remove('drop-target');drag?.card.classList.remove('moving');over=null;drag=null;}
+  grid.addEventListener('click',e=>{if(e.target.closest('.stage-pick'))e.stopPropagation();});
+  grid.addEventListener('change',e=>{
+    if(!e.target.matches('.stage-pick'))return;
+    const card=e.target.closest('[data-move]');
+    moveBoardProject(card.dataset.move,e.target.value,card.closest('.bcol').dataset.stage);
+  });
+  grid.addEventListener('dragstart',e=>{
+    const card=e.target.closest('[data-move]');
+    if(!card||!e.dataTransfer||view.boardPackMode)return;
+    drag={card,from:card.closest('.bcol').dataset.stage};
+    e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','Stillmark');card.classList.add('moving');
+  });
+  grid.addEventListener('dragover',e=>{
+    if(!drag)return;
+    const col=e.target.closest('.bcol');
+    if(over!==col){over?.classList.remove('drop-target');over=col;}
+    if(!col||col.dataset.stage===drag.from)return;
+    e.preventDefault();e.dataTransfer.dropEffect='move';col.classList.add('drop-target');
+    const board=col.parentElement,r=board.getBoundingClientRect();
+    if(e.clientX<r.left+32)board.scrollLeft-=25;else if(e.clientX>r.right-32)board.scrollLeft+=25;
+  });
+  grid.addEventListener('dragend',reset);
+  grid.addEventListener('drop',e=>{
+    if(!drag)return;
+    e.preventDefault();const {card,from}=drag,col=e.target.closest('.bcol');reset();
+    if(col&&grid.contains(card))moveBoardProject(card.dataset.move,col.dataset.stage,from);
+  });
+}

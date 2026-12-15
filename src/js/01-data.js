@@ -8,7 +8,7 @@
    否则构建注入会命中注释而非代码（replace 只替换首个出现）===== */
 const APP_VERSION='__APP_VERSION__';
 const PROPOSAL_SCRIPT_HASH='__PROPOSAL_SCRIPT_HASH__';
-const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-studio07',dbSchema:4,since:'v10.5.0'};
+const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v11.1.9',app:'v11.1.9',output:'v11.1.7',boot:'v11.1.6',settings:'v11.1.9',swCache:'shotflow-v11-1-9-studio08',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT='__DEFAULT_AGENT_PROMPT__';
 const LS_AGENT_PROMPT='studio_sf_exchange_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';
@@ -159,7 +159,6 @@ function coverHtml(p){
 
 const STATUSES=['灵感期','策划中','待拍摄','后期中','已交付','已归档'];
 const STATUS_TAG=['gray','blue','red','purple','green','ink'];
-const CITIES=[['北京',39.90,116.40],['上海',31.23,121.47],['广州',23.13,113.26],['深圳',22.54,114.06],['南京',32.06,118.78],['杭州',30.27,120.16],['成都',30.57,104.07],['西安',34.34,108.94]];
 /* 全量城市坐标（省会 + 直辖市 + 港澳 + 主要二线），按大区分组，供下拉选择；
    算法（sunTimes）本身支持任意经纬度，这里只是常用预设 */
 const CITY_GROUPS=[
@@ -185,7 +184,7 @@ function pickCity(v){
   const p=cur();
   if(p&&p.demo){ toast('示例项目只读，请点「复制为我的项目」后再修改'); return; }   // 提前拦截，避免成功提示覆盖只读提示
   if(v==='__custom'){
-    toast('已选「自定义地点」，请在右侧经纬度栏直接输入坐标');
+    const detail=document.querySelector('.region-detail');if(detail)detail.open=true;toast('请输入拍摄地坐标');
     const el=document.getElementById('p_lat'); if(el&&!el.disabled) el.focus();
     return;
   }
