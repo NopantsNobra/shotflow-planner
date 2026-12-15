@@ -155,6 +155,7 @@ const ACTIONS=Object.freeze({
   'open-settings':{fn:()=>openSettings(),argc:0,types:[]},
   'open-agent-prompt':{fn:()=>openAgentPromptEditor(),argc:0,types:[]},
   'pick-backup':{fn:(id)=>(['importFile','assetImportFile','settingsImportFile'].includes(id)&&document.getElementById(id)?.click()),argc:1,types:["s"]},
+  'open-exchange':{fn:()=>gatherDialog(),argc:0,types:[]},
   'pick-validate':{fn:()=>document.getElementById('validateFile')?.click(),argc:0,types:[]},
   'clear-all':{fn:()=>clearAll(),argc:0,types:[]},
   'new-project':{fn:()=>newProject(),argc:0,types:[]},

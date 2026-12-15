@@ -2,51 +2,37 @@
   "format": "stillmark.agent-capabilities",
   "version": 1,
   "appVersion": "11.1.9",
-  "swCache": "shotflow-v11-1-9-fix2",
+  "swCache": "shotflow-v11-1-9-studio07",
   "formats": {
-    "stillmark.asset-pack": {
-      "containerVersion": 1,
-      "dataVersion": 1,
+    "stillmark/1": {
       "kinds": [
-        "projects",
-        "shots"
+        "ideas",
+        "project"
       ],
       "schemaPaths": [
-        "schemas/asset-archive-manifest-v1.schema.json",
-        "schemas/asset-archive-data-v1.schema.json",
-        "schemas/project-pack-v1.schema.json"
+        "kit/schema.json"
       ],
       "guidePath": "docs/agent-guide.md",
       "specPath": "docs/asset-pack-format.md",
       "examplePaths": [
-        "examples/agent-shot-data-v1.json",
-        "examples/agent-shot-with-image-v1.stillmark.zip",
-        "examples/agent-project-data-v1.json",
-        "examples/agent-project-v1.stillmark.zip"
+        "kit/ideas.json",
+        "kit/project.json",
+        "kit/example.zip"
       ],
       "limits": {
-        "maxArchiveBytes": 134217728,
-        "maxManifestBytes": 4194304,
-        "maxDataBytes": 16777216,
-        "maxImageBytes": 16777216,
-        "maxUniqueFiles": 10000,
-        "maxImageRefs": 20000,
-        "maxExpandedBytes": 134217728,
-        "maxLogicalImageBytes": 134217728,
-        "maxMetadataReadBytes": 8388608,
-        "maxImagePixels": 40000000,
-        "maxImageDimension": 16384
+        "maxArchiveBytes": 67108864,
+        "maxJsonBytes": 2097152,
+        "maxImageBytes": 12582912,
+        "maxImages": 100
       }
     }
   },
   "ui": {
-    "entry": "shotflow.html",
+    "entry": "Stillmark.html",
     "importAccept": [
-      ".zip",
-      ".stillmark.zip"
+      ".json",
+      ".zip"
     ],
-    "previewAndConfirm": true,
-    "validateOnly": true,
-    "receipt": true
+    "previewAndConfirm": true
   }
 }

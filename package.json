@@ -6,7 +6,7 @@
   "description": "瞬刻摄影工作台 · Stillmark —— 本地优先摄影策划 PWA",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "verify:build": "node scripts/verify-build.mjs",
+    "verify:build": "node scripts/verify-build.mjs && node tests/entry.mjs",
     "verify:version": "node scripts/verify-version.mjs",
     "schemas:export": "node scripts/export-schemas.mjs",
     "schemas:check": "node scripts/export-schemas.mjs --check",

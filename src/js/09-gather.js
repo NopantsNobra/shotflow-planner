@@ -97,7 +97,7 @@ function gatherDialog(initial) {
   d.querySelector('#wholePack').onclick = () => {
     if (!writing) {
       d.close();
-      document.getElementById('libraryRestore').click();
+      (document.getElementById('libraryRestore') || document.getElementById('importFile')).click();
     }
   };
   const exchangeInput=d.querySelector('#exchangeFile');exchangeInput.onchange=async()=>{const file=exchangeInput.files[0];if(!file)return;exchangeInput.disabled=true;files.disabled=true;if(local)local.disabled=true;stage.textContent='';commit.disabled=true;await exchangePreview(file,d);exchangeInput.value='';exchangeInput.disabled=false;files.disabled=false;if(local)local.disabled=false};

@@ -1,6 +1,6 @@
-const CACHE = 'shotflow-v11-1-9-fix2';
+const CACHE = 'shotflow-v11-1-9-studio07';
 const ASSETS = [
-  './shotflow.html',
+  './Stillmark.html',
   './shotflow-manifest.json',
   './icon-192.png',
   './icon-512.png'
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k.startsWith('shotflow-v') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

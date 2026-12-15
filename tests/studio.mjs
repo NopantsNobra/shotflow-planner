@@ -15,7 +15,7 @@ try {
       await page.screenshot({ path: `artifacts/${n}${width}.png` });
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     };
-    await page.goto(pathToFileURL(path.resolve('shotflow.html')).href);
+    await page.goto(pathToFileURL(path.resolve('Stillmark.html')).href);
     await page.waitForTimeout(800);
     assert(await page.locator('#idea').isVisible(), '首页应直接记灵感');
     await snap('home');
@@ -95,7 +95,7 @@ try {
     assert(await page.evaluate(() => cur().shots[0].done && cur().shots[0].name === '路口等灯' && !cur().shootDate));
     if (width === 390) {
       const temp = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
-      await temp.goto(pathToFileURL(path.resolve('shotflow.html')).href);
+      await temp.goto(pathToFileURL(path.resolve('Stillmark.html')).href);
       temp.setDefaultTimeout(3500);
       await temp.getByText('试拍这组').tap();
       await temp.getByText('开始拍摄').tap();

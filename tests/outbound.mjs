@@ -27,7 +27,7 @@ try {
       await p.setInputFiles('#exchangeFile', file);
       await p.locator('#exchangePreview').waitFor();
     };
-    await p.goto(pathToFileURL(path.resolve('shotflow.html')).href);
+    await p.goto(pathToFileURL(path.resolve('Stillmark.html')).href);
     await p.locator('#idea').waitFor();
     for (const name of ['窗上的雾气 #清晨', '渡口 #薄雾', '别发出去']) {
       await p.fill('#idea', name);

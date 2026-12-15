@@ -11,13 +11,16 @@
 ```sh
 npm ci
 npm run build
-npm run verify:build
+npm run capabilities:export
 npm run sync
+npm run verify:build
 npm run sync:check
 npm run lint
 npm run test:logic
 npm run test:studio
 ```
+
+跨引擎测试：`npx playwright install chromium firefox webkit`，再在 Bash 中运行 `E2E_BROWSERS=chromium,firefox,webkit npm run test:e2e`。`Stillmark.html` 是唯一应用入口，`shotflow-app/` 是部署副本。开发分支为 `studio-experience`。
 
 Studio 回归使用 Playwright，默认需要本机 Edge。修改 `src/` 后重新构建，避免直接编辑生成的 HTML。部署副本由 `scripts/sync-app.mjs` 同步。源码内旧工程的归档示例和测试保留用于维护；新的选集接口以 [Stillmark/1](docs/asset-pack-format.md) 和 `kit/` 为准。
 

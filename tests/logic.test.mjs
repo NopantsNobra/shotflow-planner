@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import vm from 'node:vm';
-const target = new URL('../shotflow.html', import.meta.url);
+const target = new URL('../Stillmark.html', import.meta.url);
 const html = fs.readFileSync(target, 'utf8');
 const src = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function fn(name) {
@@ -985,16 +985,12 @@ check('T0-6 单镜编辑面板含拍摄日输入', /esh_date/.test(editPanelSrc)
 check('T0-6 单镜改期与批量共用 shootDates 口径',
   /esh_date/.test(saveEditSrc) && /addShootDate\(p,date\)/.test(saveEditSrc) && /applyDay\(p,oldDate/.test(saveEditSrc));
 
-/* 两段式提示词文档：真源存在且关键标记未被误改（sync:check 已覆盖部署副本一致性） */
-const docDir = new URL('../docs/agent-tasks/', import.meta.url);
-const ideaPrompt = fs.readFileSync(new URL('idea-exploration-prompt.md', docDir), 'utf8');
-const v4Prompt = fs.readFileSync(new URL('generate-shoot-plan-v4.md', docDir), 'utf8');
-check('创意挖掘提示词含四步方法与创作简报',
-  /idea-exploration/.test(ideaPrompt) && /挖掘/.test(ideaPrompt) && /适配/.test(ideaPrompt)
-  && /展开/.test(ideaPrompt) && /创作简报/.test(ideaPrompt) && /不调用工具/.test(ideaPrompt));
-check('v4 合并提示词含灵感转化与 6–8 条门槛且保留资产包契约',
-  /Task version: `4`/.test(v4Prompt) && /6–8 条分镜/.test(v4Prompt)
-  && /asset-pack/.test(v4Prompt) && /SHA-256/.test(v4Prompt) && /权限边界/.test(v4Prompt));
+/* 外部交换只暴露 stillmark/1；原生归档由独立用例覆盖。 */
+const contractText = fs.readFileSync(new URL('../kit/AI-CONVERT.txt', import.meta.url),'utf8');
+const samples = contractText.split(/\r?\n/).filter(line=>line.startsWith('{')).map(line=>JSON.parse(line));
+check('提示词给出可解析的项目与灵感示例',samples.length===2 && samples.every(x=>x.format==='stillmark/1') && samples.some(x=>x.ideas?.[0]?.name) && samples.some(x=>x.project?.shots?.[0]?.name));
+const description = JSON.parse(fs.readFileSync(new URL('../capabilities.json',import.meta.url),'utf8'));
+check('对外声明区分文字与带图交换文件',description.ui.importAccept.includes('.json') && description.ui.importAccept.includes('.zip') && description.formats['stillmark/1']?.kinds.join(',')==='ideas,project');
 /* Studio 05 默认使用交换格式提示词 */
 check('应用默认使用交换文件提示词',
   /AI-CONVERT\.txt/.test(fs.readFileSync(new URL('../scripts/assemble.mjs', import.meta.url), 'utf8')));

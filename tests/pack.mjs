@@ -20,7 +20,7 @@ try {
   const down = p.waitForEvent('download');
   await p.click('#save');
   await (await down).saveAs('artifacts/example.zip');
-  await go('shotflow.html');
+  await go('Stillmark.html');
   await p.click('#openGather');
   await p.setInputFiles('#exchangeFile', 'artifacts/example.zip');
   await p.click('#exchangePreview button');

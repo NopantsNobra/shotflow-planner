@@ -13,7 +13,8 @@ import { pathToFileURL } from 'node:url';
 const APP_VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 
 async function openFreshApp(page) {
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await expect(page.locator('.pcard').first()).toBeVisible();
 }
@@ -34,7 +35,7 @@ async function createProject(page, name) {
 async function waitProjectPersisted(page, name) {
   await expect.poll(async () => page.evaluate(async (target) => {
     const arr = await new Promise((res) => {
-      const req = indexedDB.open('shotflow');
+      const req = indexedDB.open('stillmark-studio-v1');
       req.onsuccess = () => {
         const db = req.result;
         const g = db.transaction('projects').objectStore('projects').get('all');
@@ -142,6 +143,7 @@ test('P0 持久化：新建项目后刷新页面，数据仍在（IndexedDB 落�
 
   // 刷新后重新进入项目，确认数据持久化未丢
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard', { hasText: 'E2E 持久化校验' })).toBeVisible();
   await page.locator('.pcard', { hasText: 'E2E 持久化校验' }).click();
   await expect(page.locator('#shotList .shot')).toHaveCount(1);
@@ -186,13 +188,13 @@ test('设置弹窗：姿势图库同步开关切换写 localStorage', async ({ p
   await page.route('**/cdn.jsdelivr.net/**', (r) => r.abort());
   await page.getByRole('button', { name: '⚙ 设置' }).click();
   await expect(page.locator('#settingsShiseiBox')).toContainText('姿势图库同步');
-  // 暂停：写 localStorage['wb_sf_shisei_sync']='0'
+  // 暂停：写 localStorage['studio_sf_shisei_sync']='0'
   await page.locator('#settingsShiseiBox').getByRole('button', { name: '暂停' }).click();
   await expect(page.locator('#settingsShiseiBox').getByRole('button', { name: '恢复' })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('wb_sf_shisei_sync'))).toBe('0');
+  expect(await page.evaluate(() => localStorage.getItem('studio_sf_shisei_sync'))).toBe('0');
   // 恢复：移除该键并触发立即同步
   await page.locator('#settingsShiseiBox').getByRole('button', { name: '恢复' }).click();
-  expect(await page.evaluate(() => localStorage.getItem('wb_sf_shisei_sync'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('studio_sf_shisei_sync'))).toBeNull();
 });
 
 test('设置弹窗：反馈走 Web3Forms 页面内提交（成功 + 失败降级）', async ({ page }) => {
@@ -239,7 +241,7 @@ test('设置弹窗：反馈走 Web3Forms 页面内提交（成功 + 失败降级
   expect(first.json.message).toContain('描述内容');
   expect(first.json.message).toContain('---');
   expect(first.json.message).toContain('版本：v' + APP_VERSION);
-  expect(page.url()).toContain('shotflow.html');
+  expect(page.url()).toContain('Stillmark.html');
   expect(await page.inputValue('#fbTitle')).toBe('');
   // 失败路径：500 → 降级提示，不抛异常、不跳转
   await page.locator('#fbTitle').fill('失败反馈');
@@ -339,8 +341,9 @@ test('数据安全回归：seed 标志缺失不会覆盖已有项目（A3）', a
   await openFreshApp(page);
   await createProject(page, '不能被覆盖的项目');
   await waitProjectPersisted(page, '不能被覆盖的项目'); // 先确保落盘，否则刷新早于写入
-  await page.evaluate(() => localStorage.removeItem('wb_sf_seeded'));
+  await page.evaluate(() => localStorage.removeItem('studio_sf_seeded'));
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await expect(page.locator('.pcard', { hasText: '不能被覆盖的项目' })).toBeVisible();
 });
@@ -352,7 +355,8 @@ test('稳定性回归：IndexedDB 不可用时优雅降级不白屏（A2）', as
       get: () => ({ open() { throw new Error('IDB blocked by test'); } })
     });
   });
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await expect(page.locator('#app')).toContainText('存储不可用');
   // 降级模式下示例仍可渲染、应用可用
@@ -363,7 +367,8 @@ test('稳定性回归：IndexedDB 不可用时优雅降级不白屏（A2）', as
 /* 数据准备：直接写入一个受控项目（1 条带 slot 的分镜 + 1 条收藏分镜 + 1 条收藏待办），
    避免依赖示例项目的随机内容与只读限制；writeProjects 经 openProject .reload 后由应用加载。 */
 async function setupV108Project(page){
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await page.evaluate(async () => {
     const pid='v108-test', date='2026-11-24';
@@ -375,19 +380,20 @@ async function setupV108Project(page){
       todos:[{id:'todo-a',title:'收藏的待办',owner:'',due:'',done:false,fav:true}],
       tagVocab:[],shootDates:[date],dayInit:[date]};
     await new Promise((res,rej)=>{
-      const r=indexedDB.open('shotflow');
+      const r=indexedDB.open('stillmark-studio-v1');
       r.onsuccess=()=>{const d=r.result,tx=d.transaction('projects','readwrite');tx.objectStore('projects').put([p],'all');tx.oncomplete=()=>{d.close();res();};tx.onerror=()=>rej(tx.error);};
       r.onerror=()=>rej(r.error);
     });
-    localStorage.setItem('wb_sf_seeded','1'); localStorage.setItem('wb_sf_demo_v9','1');
+    localStorage.setItem('studio_sf_seeded','1'); localStorage.setItem('studio_sf_demo_v9','1');
   });
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard', { hasText:'V108 测试案' })).toBeVisible();
   await page.locator('.pcard', { hasText:'V108 测试案' }).click();
   await expect(page.locator('#s_name')).toBeVisible();
 }
 const shotData=async(page)=>page.evaluate(async()=>{
-  const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+  const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
   const p=arr.find(x=>x.id==='v108-test'); return p?p.shots:[];
 });
 
@@ -444,11 +450,11 @@ test('v10.8.0 引用收藏：跨来源引用、时间 +10、可连续引用', as
   await page.locator('#favPickerBody button', { hasText:'引用收藏' }).click();
   await expect(page.locator('#favPickerModal')).toHaveClass(/show/);  // 浮窗保持打开可连续引用
   await expect.poll(async()=>page.evaluate(async()=>{
-    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+    const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
     const p=arr.find(x=>x.id==='v108-test'); return p?p.todos.length:0;
   }), {timeout:5000}).toBe(2);
   const todos=await page.evaluate(async()=>{
-    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+    const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
     const p=arr.find(x=>x.id==='v108-test'); return p?p.todos:[];
   });
   expect(todos).toHaveLength(2);
@@ -477,7 +483,8 @@ test('v10.8.0 全局 Esc：浮窗优先关闭，其后返回看板，看板无�
 
 test('v10.8.0 引用时间顺延：带时分字段的收藏条目 +10 分钟', async ({ page }) => {
   // 注入一条带 slot 的收藏分镜到源项目，另一空项目作引用目标
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await page.evaluate(async () => {
     const date='2026-11-24';
@@ -488,10 +495,11 @@ test('v10.8.0 引用时间顺延：带时分字段的收藏条目 +10 分钟', a
     const dst={id:'v108-dst',v3:1,name:'目标案',client:'',studio:'',status:'策划中',shootDate:date,
       location:'',lat:'',lng:'',createdAt:Date.now(),updatedAt:Date.now(),demo:false,
       concept:{},mood:[],shots:[],schedule:[],scenes:[],items:[],budget:[],notes:[],todos:[],tagVocab:[],shootDates:[date],dayInit:[date]};
-    await new Promise((res,rej)=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,tx=d.transaction('projects','readwrite');tx.objectStore('projects').put([src,dst],'all');tx.oncomplete=()=>{d.close();res();};tx.onerror=()=>rej(tx.error);};r.onerror=()=>rej(r.error);});
-    localStorage.setItem('wb_sf_seeded','1'); localStorage.setItem('wb_sf_demo_v9','1');
+    await new Promise((res,rej)=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,tx=d.transaction('projects','readwrite');tx.objectStore('projects').put([src,dst],'all');tx.oncomplete=()=>{d.close();res();};tx.onerror=()=>rej(tx.error);};r.onerror=()=>rej(r.error);});
+    localStorage.setItem('studio_sf_seeded','1'); localStorage.setItem('studio_sf_demo_v9','1');
   });
   await page.reload();
+  await page.locator('#manage').click();
   await page.locator('.pcard', { hasText:'目标案' }).click();
   await expect(page.locator('#s_name')).toBeVisible();
   await page.locator('#openFavBtn').click();
@@ -501,11 +509,11 @@ test('v10.8.0 引用时间顺延：带时分字段的收藏条目 +10 分钟', a
   await page.locator('#favPickerBody .row').filter({ hasText:'被收藏分镜' })
     .locator('button', { hasText:'引用收藏' }).click();
   await expect.poll(async()=>page.evaluate(async()=>{
-    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+    const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
     const p=arr.find(x=>x.id==='v108-dst'); return p?p.shots.length:0;
   }), {timeout:5000}).toBe(1);
   const shots=await page.evaluate(async()=>{
-    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+    const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
     const p=arr.find(x=>x.id==='v108-dst'); return p?p.shots:[];
   });
   expect(shots).toHaveLength(1);
@@ -613,7 +621,8 @@ test('P0 多标签页：不同项目合并，同项目冲突保留草稿',async(
   await createProject(second,'第二标签页项目');
   await waitProjectPersisted(second,'第二标签页项目');
   expect(await second.evaluate(async()=> (await idb.getProjects()).map(p=>p.name))).toContain('第一标签页项目');
-  await page.reload();await second.reload();
+  await page.reload();
+  await page.locator('#manage').click();await second.reload();await second.locator('#manage').click();
   for(const pg of [page,second]){
     await pg.locator('.pcard',{hasText:'并发基线'}).click();
     await expect(pg.locator('#s_name')).toBeVisible();
@@ -708,7 +717,7 @@ test('素材包追加导入、依赖重映射、引用到项目且不进入看�
 test('图库索引复用并在图片写入删除后失效',async({page})=>{
   await openFreshApp(page);
   const result=await page.evaluate(async()=>{
-    localStorage.setItem('wb_sf_shisei_sync','0');
+    localStorage.setItem('studio_sf_shisei_sync','0');
     const a=await idb.shiseiSnapshot(),b=await idb.shiseiSnapshot();
     await idb.putShiseiImg('shisei:e2e-cache',{cat:'测试',data:'data:image/png;base64,AAAA'});
     const c=await idb.shiseiSnapshot();
@@ -779,7 +788,8 @@ test('筛选状态跨日拖拽以实际目标为准，不重置隐藏分镜',asy
   })).toBe(true);
 });
 test('直接打开本地 HTML 时基础 CSP 不阻断核心交互',async({page})=>{
-  await page.goto(new URL('../../shotflow.html',import.meta.url).href);
+  await page.goto(new URL('../../Stillmark.html',import.meta.url).href);
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await createProject(page,'本地文件测试');
   await page.locator('#s_name').fill('本地分镜');
@@ -787,7 +797,7 @@ test('直接打开本地 HTML 时基础 CSP 不阻断核心交互',async({page})
   await expect(page.locator('.shot')).toContainText('本地分镜');
 });
 test('PWA 首次缓存后离线刷新仍可打开项目',async({page,context,browserName,request})=>{
-  await page.addInitScript(()=>{try{localStorage.setItem('wb_sf_shisei_sync','0');}catch{/* Browser storage may be unavailable. */}});
+  await page.addInitScript(()=>{try{localStorage.setItem('studio_sf_shisei_sync','0');}catch{/* Browser storage may be unavailable. */}});
   await openFreshApp(page);
   await createProject(page,'离线项目');
   await waitProjectPersisted(page,'离线项目');
@@ -800,6 +810,7 @@ test('PWA 首次缓存后离线刷新仍可打开项目',async({page,context,bro
   }else await context.setOffline(true);
   try{
     await page.reload();
+  await page.locator('#manage').click();
     await expect(page.locator('.pcard',{hasText:'离线项目'})).toBeVisible();
   }finally{
     if(webkit)await request.post('/__e2e/navigation-failure?enabled=0');
@@ -826,9 +837,9 @@ test('图库 v4 元数据与图片分离，写删事务保持一致',async({page
 test('v3 旧图库升级保留图片、项目及同步记录',async({page})=>{
   await page.goto('/shotflow-manifest.json');
   await page.evaluate(async()=>{
-    localStorage.setItem('wb_sf_shisei_sync','0');
+    localStorage.setItem('studio_sf_shisei_sync','0');
     await new Promise((res,rej)=>{
-      const r=indexedDB.open('shotflow',3);
+      const r=indexedDB.open('stillmark-studio-v1',3);
       r.onupgradeneeded=()=>{
         const db=r.result;
         db.createObjectStore('projects').put([{id:'legacy-p',name:'迁移项目',v3:1}],'all');
@@ -839,7 +850,8 @@ test('v3 旧图库升级保留图片、项目及同步记录',async({page})=>{
       r.onsuccess=()=>{r.result.close();res();};r.onerror=rej;
     });
   });
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   const result=await page.evaluate(async()=>{
     const rec=await idb.getShiseiImg('shisei:legacy'),rows=await idb.shiseiIndex();
@@ -909,7 +921,8 @@ test('持久化连接失效后恢复，修改分镜与日程并刷新仍保留',
   await expect.poll(()=>page.evaluate(async()=>{
     try{const p=(await idb.getProjects()).find(x=>x.id==='v108-test');return p.shots[0].name==='恢复后分镜'&&p.schedule.some(n=>n.title==='恢复后日程')&&!pendingPersist&&!persistFailed;}catch{return false;}
   }),{timeout:15000}).toBe(true);
-  await page.reload();await page.locator('.pcard',{hasText:'V108 测试案'}).click();
+  await page.reload();
+  await page.locator('#manage').click();await page.locator('.pcard',{hasText:'V108 测试案'}).click();
   await expect(page.locator('.shot')).toContainText('恢复后分镜');
   expect(await page.evaluate(()=>cur().schedule.some(n=>n.title==='恢复后日程'))).toBe(true);
 });
@@ -953,6 +966,7 @@ test('v5 项目包追加多个策划案且拒绝歧义类型，保留原项目',
     return a.shots[0].done&&a.shots[0].sceneId===a.scenes[0].id&&a.shots[0].refIds[0]===b.shots[0].refIds[0]&&!!(await idb.get(a.shots[0].refIds[0]));
   })).toBe(true);
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard',{hasText:'迁移项目甲'})).toBeVisible();
 });
 
@@ -1119,6 +1133,7 @@ test('公开 Agent ZIP 示例经生产导入器校验图片并刷新持久化',a
   await page.locator('[data-shell-action="close-pack-result"]').click();
   await expect(page.locator('.pcard',{hasText:'城市漫步人像'})).toBeVisible();
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard',{hasText:'窗边人像策划'})).toBeVisible();
   await expect(page.locator('.pcard',{hasText:'城市漫步人像'})).toBeVisible();
 });
@@ -1240,7 +1255,8 @@ test('分镜 ZIP 指定目标追加：保留客户资料与旧分镜，只新增
     return {count:ps.length,client:p.client,old:p.shots[0].done,added:s.done,scenes:p.scenes.length,linked:p.scenes.some(x=>x.id===s.sceneId&&x.name==='窗边'),notes:p.notes.map(x=>x.content),refs:p.refs.length,dates:p.shootDates,exists:!!(await idb.get(s.refIds[0])),imageCount:keys.filter(k=>typeof k==='string'&&k.startsWith('archive-')).length};
   });
   expect(result).toMatchObject({count:1,client:'原客户',old:true,added:true,scenes:2,linked:true,notes:['原备注'],refs:1,dates:['2026-11-24','2026-12-01'],exists:true,imageCount:1});
-  await page.reload();await page.locator('.pcard',{hasText:'V108 测试案'}).click();
+  await page.reload();
+  await page.locator('#manage').click();await page.locator('.pcard',{hasText:'V108 测试案'}).click();
   await expect(page.locator('.shot',{hasText:'新增分镜'})).toBeVisible();
 });
 
@@ -1435,7 +1451,7 @@ test.describe('CSP 正常业务网络与图片链路',()=>{
       document.addEventListener('securitypolicyviolation',e=>{
         if(e.disposition==='enforce')window.__cspViolations.push({directive:e.effectiveDirective,blocked:e.blockedURI});
       });
-      try{localStorage.setItem('wb_sf_shisei_sync','0');}catch{/* No storage on initial blank document. */}
+      try{localStorage.setItem('studio_sf_shisei_sync','0');}catch{/* No storage on initial blank document. */}
     });
   }
 
@@ -1470,7 +1486,7 @@ test.describe('CSP 正常业务网络与图片链路',()=>{
     await expect.poll(()=>page.evaluate(async()=>!!(await idb.getShiseiImg('shisei:csp-pose:front'))&&!shiseiState.running)).toBe(true);
     await expect(status).toContainText('1 张');
     await expect(status).toContainText('已暂停');
-    expect(await page.evaluate(()=>localStorage.getItem('wb_sf_shisei_sync'))).toBe('0');
+    expect(await page.evaluate(()=>localStorage.getItem('studio_sf_shisei_sync'))).toBe('0');
     const pose=await page.evaluate(()=>idb.getShiseiImg('shisei:csp-pose:front'));
     expect(pose.data).toBe('data:image/png;base64,'+png.toString('base64'));
     expect(requests).toContain('catalog');expect(requests).toContain('image');
@@ -1512,7 +1528,7 @@ test.describe('CSP 正常业务网络与图片链路',()=>{
 
 
 test('PWA 旧缓存策略升级至严格 CSP，项目与图片保持完整',async({page})=>{
-  await page.addInitScript(()=>{try{localStorage.setItem('wb_sf_shisei_sync','0');}catch{/* No storage on initial blank document. */}});
+  await page.addInitScript(()=>{try{localStorage.setItem('studio_sf_shisei_sync','0');}catch{/* No storage on initial blank document. */}});
   // Register the previous cache-version worker before loading the app.
   await page.goto('/shotflow-manifest.json');
   const legacyCache='shotflow-v10-18';
@@ -1526,7 +1542,7 @@ test('PWA 旧缓存策略升级至严格 CSP，项目与图片保持完整',asyn
     // Seed existing v4 user data, and make the old app cache carry the baseline policy.
     // Runtime JS is the current build: this fixture isolates the worker/cache-policy transition.
     const cache=await caches.open(legacyCache);
-    const url=new URL('/shotflow.html',location.origin).href;
+    const url=new URL('/Stillmark.html',location.origin).href;
     const cached=await cache.match(url);
     if(!cached)throw Error('legacy app cache missing');
     const html=(await cached.text()).replace(/<meta http-equiv="Content-Security-Policy" content="[^"]+">/,
@@ -1537,7 +1553,7 @@ test('PWA 旧缓存策略升级至严格 CSP，项目与图片保持完整',asyn
       createdAt:now,updatedAt:now,concept:{},refs:[{id:'legacy-ref',key:'legacy-image',name:'旧参考图'}],
       mood:[{id:'legacy-mood',type:'image',content:'legacy-image',fav:true}],shots:[],schedule:[],scenes:[],items:[],budget:[],notes:[],todos:[]};
     await new Promise((res,rej)=>{
-      const r=indexedDB.open('shotflow',4);
+      const r=indexedDB.open('stillmark-studio-v1',4);
       r.onupgradeneeded=()=>{
         const db=r.result;
         for(const name of ['projects','images','shisei_meta','shisei_images','shisei_index'])db.createObjectStore(name);
@@ -1549,9 +1565,10 @@ test('PWA 旧缓存策略升级至严格 CSP，项目与图片保持完整',asyn
         tx.oncomplete=()=>{db.close();res();};tx.onerror=()=>{db.close();rej(tx.error);};
       };
     });
-    localStorage.setItem('wb_sf_seeded','1');localStorage.setItem('wb_sf_demo_v9','1');
+    localStorage.setItem('studio_sf_seeded','1');localStorage.setItem('studio_sf_demo_v9','1');
   },{legacyCache,image});
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard',{hasText:'升级保留项目'})).toBeVisible();
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).not.toContain('script-src');
   // The app registers the new worker, which precaches the strict artifact and claims the page.
@@ -1560,6 +1577,7 @@ test('PWA 旧缓存策略升级至严格 CSP，项目与图片保持完整',asyn
     const keys=await caches.keys();return keys.includes(currentCache)&&!keys.includes(legacyCache);
   },{legacyCache,currentCache})).toBe(true);
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard',{hasText:'升级保留项目'})).toBeVisible();
   expect(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content')).toContain("script-src-attr 'none'");
   await page.locator('.pcard',{hasText:'升级保留项目'}).click();
@@ -1656,7 +1674,8 @@ test('单镜编辑可改拍摄日，新日期自动加入项目且时间轴同�
 });
 
 test('删除日程节点后切换到别的项目再撤销，不得跨项目写入',async({page})=>{
-  await page.goto('/shotflow.html');
+  await page.goto('/Stillmark.html');
+  await page.locator('#manage').click();
   await expect(page.locator('.masthead h1')).toHaveText('瞬刻摄影工作台');
   await page.evaluate(async () => {
     const date='2026-12-15';
@@ -1666,13 +1685,14 @@ test('删除日程节点后切换到别的项目再撤销，不得跨项目写�
     const node={id:'node-a',type:'集合',title:'A 的集合',start:'09:30',end:'10:00',date,note:'',done:false,fav:false,timeLocked:false,auto:'call'};
     const arr=[mk('proj-a','项目A',[node]),mk('proj-b','项目B',[])];
     await new Promise((res,rej)=>{
-      const r=indexedDB.open('shotflow');
+      const r=indexedDB.open('stillmark-studio-v1');
       r.onsuccess=()=>{const d=r.result,tx=d.transaction('projects','readwrite');tx.objectStore('projects').put(arr,'all');tx.oncomplete=()=>{d.close();res();};tx.onerror=()=>rej(tx.error);};
       r.onerror=()=>rej(r.error);
     });
-    localStorage.setItem('wb_sf_seeded','1');localStorage.setItem('wb_sf_demo_v9','1');
+    localStorage.setItem('studio_sf_seeded','1');localStorage.setItem('studio_sf_demo_v9','1');
   });
   await page.reload();
+  await page.locator('#manage').click();
   await expect(page.locator('.pcard',{hasText:'项目A'})).toBeVisible();
   // 在 A 项目里删除节点，产生 6 秒撤销 toast
   await page.evaluate(()=>{ openProject('proj-a').then(()=>delNode('node-a')); });
@@ -1682,7 +1702,7 @@ test('删除日程节点后切换到别的项目再撤销，不得跨项目写�
   await page.locator('#toast [data-do="run-toast-action"]').click();
   await expect(page.locator('#toast')).toContainText('请回到原项目后再操作');
   const state=await page.evaluate(async()=>{
-    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
+    const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{const d=r.result,g=d.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>{d.close();res(g.result||[])};g.onerror=()=>res([])};r.onerror=()=>res([])});
     const b=arr.find(x=>x.id==='proj-b');
     return {count:b.schedule.length,hasNode:b.schedule.some(x=>x.id==='node-a')};
   });
@@ -1700,11 +1720,12 @@ test('多日项目的通告单/提案/执行手册均按每个拍摄日生成',a
   }),day2);
   // 等防抖写链落盘再刷新（写 IDB 有 200ms 防抖）
   await expect.poll(async()=>page.evaluate(async()=>{
-    const arr=await new Promise(res=>{const r=indexedDB.open('shotflow');r.onsuccess=()=>{
+    const arr=await new Promise(res=>{const r=indexedDB.open('stillmark-studio-v1');r.onsuccess=()=>{
       const g=r.result.transaction('projects').objectStore('projects').get('all');g.onsuccess=()=>res(g.result);};});
     return (arr||[]).some(p=>p.id==='v108-test'&&(p.shootDates||[]).includes('2026-11-25'));
   })).toBe(true);
   await page.reload();
+  await page.locator('#manage').click();
   await page.locator('.pcard',{hasText:'V108 测试案'}).click();
   await expect(page.locator('#tabBody')).toBeVisible();
   for(const name of ['拍摄通告单','客户提案','执行手册']){

@@ -9,7 +9,7 @@ try {
     q.setDefaultTimeout(3300);
     const errors = [];
     q.on('pageerror', (e) => errors.push(e.message));
-    await q.goto(pathToFileURL(path.resolve('shotflow.html')).href);
+    await q.goto(pathToFileURL(path.resolve('Stillmark.html')).href);
     const click = (s) => q.getByText(s, { exact: true }).filter({ visible: true }).last().click();
     await click('试拍这组');
     await click('成片对照');

@@ -29,8 +29,8 @@ const server = http.createServer((req, res) => {
     failNavigation=new URL(req.url,'http://localhost').searchParams.get('enabled')==='1';
     res.writeHead(204);res.end();return;
   }
-  if(failNavigation&&(urlPath==='/'||urlPath==='/shotflow.html')){res.destroy();return;}
-  const rel = urlPath === '/' ? 'shotflow.html' : urlPath.replace(/^\/+/, '');
+  if(failNavigation&&(urlPath==='/'||urlPath==='/Stillmark.html')){res.destroy();return;}
+  const rel = urlPath === '/' ? 'Stillmark.html' : urlPath.replace(/^\/+/, '');
   const file = path.resolve(ROOT, rel);
   if (!file.startsWith(ROOT + path.sep) && file !== ROOT) { res.writeHead(403); res.end('forbidden'); return; }
   fs.readFile(file, (err, data) => {

@@ -50,8 +50,8 @@ function renderBoard(){
     +'<button class="btn btn-ghost btn-sm" id="installBtn" style="display:none" '+doAttrs('install-app')+'>安装到桌面</button>'
     +favoritesButton()
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('open-settings')+'>⚙ 设置</button>'
-    +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-backup',['importFile'])+'>导入</button>'
-    +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-validate')+'>仅校验包</button>'
+    +'<button class="btn btn-ghost btn-sm" '+doAttrs('open-exchange')+'>导入交换包</button>'
+    +'<button class="btn btn-ghost btn-sm" '+doAttrs('pick-validate')+'>校验原生归档</button>'
     +'<button class="btn btn-danger btn-sm" '+doAttrs('clear-all')+'>清空</button>'
     +'<button class="btn btn-ghost btn-sm" '+doAttrs('toggle-board-pack-mode')+'>'+(view.boardPackMode?'退出打包':'打包项目')+'</button>'
     +'<button class="btn btn-primary" '+doAttrs('new-project')+'>新建策划案</button>'

@@ -9,7 +9,7 @@ try {
     p.setDefaultTimeout(3200);
     const errors = [];
     p.on('pageerror', (e) => errors.push(e.message));
-    await p.goto(pathToFileURL(path.resolve('shotflow.html')).href);
+    await p.goto(pathToFileURL(path.resolve('Stillmark.html')).href);
     const click = (s) => p.getByText(s, { exact: true }).filter({ visible: true }).last().click();
     const load = async (f) => {
       await click('导入');

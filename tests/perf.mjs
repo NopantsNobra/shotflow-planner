@@ -1,12 +1,12 @@
 /* 规模压测：ShotFlow Planner 数据层/模板层在大量项目与分镜下的性能基准。
    用法：node tests/perf.mjs
-   说明：复用 logic.test.mjs 的 fn() 机制，从构建产物 shotflow.html 抽取纯函数与模板函数，
+   说明：复用 logic.test.mjs 的 fn() 机制，从构建产物 Stillmark.html 抽取纯函数与模板函数，
         在 Node vm 中构造真实数据结构测量耗时与内存。DOM 解析/IDB 真实写入不在本压测范围（见报告）。 */
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { performance } from 'node:perf_hooks';
 
-const html = fs.readFileSync(new URL('../shotflow.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(new URL('../Stillmark.html', import.meta.url), 'utf8');
 const src = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function fn(name) {
   const i = src.indexOf('function ' + name + '(');
@@ -39,7 +39,7 @@ vm.runInContext(
   "globalThis.FAV_KINDS=['mood','shots','schedule','scenes','items','budget','notes','todos']" +
     ";globalThis.FAV_META={mood:'情绪板',shots:'分镜',schedule:'日程',scenes:'清单',items:'清单',budget:'预算',notes:'协作',todos:'协作'};" +
     "globalThis.STATUSES=['待拍摄','拍摄中','后期中','已交付','已归档','已取消'];" +
-    // esc/jstr 是 const 箭头函数，fn() 抽不到，按 shotflow.html 原样注入
+    // esc/jstr 是 const 箭头函数，fn() 抽不到，按 Stillmark.html 原样注入
     ";globalThis.esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\"/g,'&quot;');" +
     ";globalThis.jstr=s=>esc(JSON.stringify(String(s==null?'':s)));" +
     ";globalThis.DAY_BASE='10:00';globalThis.COLLECT_START='09:30';globalThis.COLLECT_MIN=30;globalThis.WRAP_MIN=15;globalThis.SHOT_DEFAULT_MIN=10;" +

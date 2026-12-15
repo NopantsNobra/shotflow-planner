@@ -32,7 +32,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'node tests/e2e/static-server.mjs',
-    url: `${BASE}/shotflow.html`,
+    url: `${BASE}/Stillmark.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 15000
   }
