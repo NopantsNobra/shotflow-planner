@@ -56,17 +56,17 @@ async function openDoc(kind){
   view.docKind=kind;
   const style=document.getElementById('coverStyle');
   style.hidden=kind!=='proposal';
-  style.value=view.coverStyle||'folio';
+  style.value=view.coverStyle||'stillmark';
   const image=document.getElementById('coverImage');
   const pictures=kind==='proposal'?p.mood.filter(m=>m.type==='image'&&validBackupImage(imgCache[m.content])):[];
   image.replaceChildren(new Option('默认插画',''),...pictures.map((m,i)=>new Option('情绪板图片 '+(i+1),m.content)));
   image.value=pictures.some(m=>m.content===view.coverImage)?view.coverImage:'';
-  image.hidden=!pictures.length||style.value==='index';
+  image.hidden=!pictures.length||!['folio','cinema'].includes(style.value);
   style.onchange=image.onchange=()=>{
     view.coverImage=image.value;
-    image.hidden=!pictures.length||style.value==='index';
+    image.hidden=!pictures.length||!['folio','cinema'].includes(style.value);
     view.coverStyle=style.value;
-    document.querySelectorAll('#docBody .cv-fit').forEach(el=>{el.outerHTML=coverHtml(p);});
+    document.querySelectorAll('#docBody .cv-fit').forEach(el=>{el.outerHTML=coverHtml(p,el.dataset.coverDay||'');});
     fitCovers();
     document.querySelector('#docModal .modal').scrollTop=0;
   };
@@ -94,7 +94,7 @@ async function openDoc(kind){
   const anyPos=p.shots.some(s=>s.position), anyLight=p.shots.some(s=>s.light);
   let h=includeProjectContent
       ? (kind==='proposal'
-          ? coverHtml(p)
+          ? coverHtml(p,view.docSplitDays===false?'':day)
           : '<h1>'+esc(c.theme||p.name)+'</h1><p class="doc-sub">拍摄执行手册 · '+esc(p.name)+' · '+todayStr()+'</p>')
       : '<h2>拍摄日 · '+esc(day||p.shootDate||'待定')+'</h2>';
   h+=(includeProjectContent?'<h2>一、主题概念</h2><dl class="kv">'

@@ -8,7 +8,7 @@
    否则构建注入会命中注释而非代码（replace 只替换首个出现）===== */
 const APP_VERSION='__APP_VERSION__';
 const PROPOSAL_SCRIPT_HASH='__PROPOSAL_SCRIPT_HASH__';
-const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v12.0.0',app:'v12.0.0',output:'v11.1.7',boot:'v11.1.6',settings:'v12.0.0',swCache:'shotflow-v12-0-0-studio12',dbSchema:4,since:'v10.5.0'};
+const MODULE_VERSIONS={shell:'v11.1.6',styles:'v11.1.6',data:'v11.0.0',core:'v12.0.0',app:'v12.0.0',output:'v11.1.7',boot:'v11.1.6',settings:'v12.0.0',swCache:'shotflow-v12-0-0-cover',dbSchema:4,since:'v10.5.0'};
 const DEFAULT_AGENT_PROMPT='__DEFAULT_AGENT_PROMPT__';
 const LS_AGENT_PROMPT='studio_sf_exchange_prompt_v1';
 const FB_KEY_A = 'uJrHd8a=U+X9Uh3EUtyyUhdF';
@@ -86,6 +86,29 @@ const PUBLIC_STYLE = `
 [data-style=index] .cv-theme{top:865px;color:#c8361b;height:108px}
 [data-style=index] .cv-credit{top:1030px;display:block;padding:0;border:0}
 [data-style=index] .cv-credit>div{border-top:3px solid;display:grid;grid-template-columns:275px 1fr;padding-top:26px;height:168px}
+/* Stillmark universal A4 title page: white paper, light linework, editable project data. */
+.cv-fit[data-page=a4]{aspect-ratio:210/297}
+.cv-sheet[data-style=stillmark],.cv-sheet[data-style=stillmark-plain]{height:1527px;background:#fff;color:#292724;font-family:var(--pub-serif)}
+.cv-sheet .cv-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+.cv-universal-brand,.cv-universal-heading,.cv-universal-title,.cv-universal-theme,.cv-universal-fields,.cv-universal-footer{position:absolute;left:90px;right:90px}
+.cv-universal-brand{top:75px;font-size:31px;letter-spacing:2px}
+.cv-universal-brand strong{font:600 33px/1.3 Georgia,serif;letter-spacing:0}
+.cv-universal-en{font:400 15px/1.5 Georgia,serif;letter-spacing:5px;margin-top:9px;color:#5e5a55}
+.cv-universal-heading{top:276px;font-size:35px;letter-spacing:9px}
+.cv-universal-heading:after{content:'';display:block;width:62px;border-top:1.6px solid #625e58;margin-top:42px}
+.cv-universal-title{top:455px;height:189px;font:500 90px/1.2 var(--pub-serif);letter-spacing:2px}
+.cv-universal-theme{top:682px;height:142px}
+.cv-universal-theme .cv-universal-label{margin-bottom:13px}
+.cv-universal-theme .cv-universal-val{height:88px;font-size:39px}
+.cv-universal-label{font:400 21px/1.4 var(--pub-serif);letter-spacing:2px;color:#514d48}
+.cv-universal-fields{top:840px;border-top:1.7px solid #6a655e;padding-top:54px}
+.cv-universal-row{display:grid;grid-template-columns:278px minmax(0,1fr);gap:0;align-items:center;height:58px}
+.cv-universal-row .cv-universal-val{height:52px;font-size:25px;display:flex;align-items:center}
+.cv-universal-row .cv-universal-val[data-cv-fit]{display:block;padding-top:6px}
+.cv-universal-blank{display:inline-block;width:62%;border-bottom:1px solid #8e8983;height:29px}
+.cv-universal-footer{top:1395px;text-align:right;font:400 16px/1.4 Georgia,serif;letter-spacing:5px;color:#625e58}
+.cv-universal-footer:before{content:'';display:block;width:34px;border-top:1px solid #96918a;margin:0 0 17px auto}
+@media print{.cv-fit[data-page=a4]{height:246.02mm!important}.cv-sheet[data-style=stillmark],.cv-sheet[data-style=stillmark-plain]{background:white}}
 #docModal .modal{padding:0;background:var(--paper);overflow:auto}
 #docModal .no-print{margin:14px 18px 0}
 .doc{font-family:var(--pub-sans);color:var(--pub-ink);padding:18px 34px 34px}
@@ -131,7 +154,7 @@ function fitCovers(){
     const avail=fit.clientWidth||(parent?parent.clientWidth:0)||1080;
     const s=Math.min(avail/1080,1);
     sheet.style.transform='scale('+s+')';
-    fit.style.height=Math.round(1620*s)+'px';
+    fit.style.height=Math.round((fit.dataset.page==='a4'?1527:1620)*s)+'px';
     fit.querySelectorAll('[data-cv-fit]').forEach(el=>{
       const base=parseInt(el.getAttribute('data-cv-fit'),10)||24;
       let fs=base; el.style.fontSize=fs+'px';
@@ -139,8 +162,25 @@ function fitCovers(){
     });
   });
 }
-function coverHtml(p){
-  const d=coverData(p),style=['index','cinema'].includes(view.coverStyle)?view.coverStyle:'folio';
+function coverHtml(p,day=''){
+  const d=coverData(p),style=['folio','index','cinema','stillmark-plain'].includes(view.coverStyle)?view.coverStyle:'stillmark';
+  const dates=Array.isArray(p.shootDates)?[...new Set(p.shootDates.filter(Boolean))].sort():[];
+  d.date=day?cvDate(day):dates.length>1?cvDate(dates[0])+' – '+cvDate(dates[dates.length-1])+'（'+dates.length+'天）':cvDate(dates[0]||p.shootDate);
+  if(style==='stillmark'||style==='stillmark-plain'){
+    const lines=style==='stillmark'?'<svg class="cv-lines" viewBox="0 0 1080 1527" fill="none" aria-hidden="true"><g stroke="#aaa49b" stroke-width="1.25" opacity=".55">'
+      +Array.from({length:11},(_,i)=>'<path d="M'+(390+i*24)+' -30 C'+(705+i*9)+' '+(100-i*4)+' '+(680+i*6)+' '+(350-i*10)+' '+(885+i*9)+' '+(270-i*8)+' S1100 '+(250+i*12)+' 1120 '+(380+i*9)+'"/>').join('')
+      +Array.from({length:10},(_,i)=>'<path d="M-25 '+(1182+i*25)+' C'+(110+i*10)+' '+(1475-i*13)+' '+(310+i*18)+' '+(1330+i*10)+' '+(710+i*23)+' 1555"/>').join('')
+      +'</g></svg>':'';
+    const blank='<span class="cv-universal-blank"></span>';
+    const field=(label,value)=>'<div class="cv-universal-row"><div class="cv-universal-label">'+label+'</div><div class="cv-universal-val" data-cv-fit="25">'+(value?esc(value):blank)+'</div></div>';
+    return '<div class="cv-fit" data-page="a4" data-cover-day="'+esc(day)+'"><div class="cv-sheet" data-style="'+style+'">'+lines
+      +'<div class="cv-universal-brand"><strong>Stillmark</strong> │ 摄影工作台<div class="cv-universal-en">PHOTOGRAPHY WORKBENCH</div></div>'
+      +'<div class="cv-universal-heading">摄影策划案<div class="cv-universal-en">PHOTOGRAPHY PLANNING PROPOSAL</div></div>'
+      +'<div class="cv-title cv-universal-title" data-cv-fit="90">'+esc(p.name||'《项目策划名称》')+'</div>'
+      +'<div class="cv-universal-theme"><div class="cv-universal-label">拍摄主题 / THEME</div><div class="cv-universal-val" data-cv-fit="39">'+esc(p.concept?.theme||'《主题或核心概念》')+'</div></div>'
+      +'<div class="cv-universal-fields">'+field('拍摄日期 / DATE',d.date==='待定'?'':d.date)+field('出镜人员 / TALENT',p.concept?.model)+field('委托方 / CLIENT',p.client)+field('执行团队 / TEAM',p.studio||'Stillmark 摄影工作台')+field('项目编号 / NO.',d.no)+'</div>'
+      +'<div class="cv-universal-footer">PHOTOGRAPHY PLAN</div></div></div>';
+  }
   const cinema=style==='cinema';
   const photo=p.mood.find(m=>m.type==='image'&&m.content===view.coverImage);
   const image=photo&&imgCache[photo.content];
@@ -151,7 +191,7 @@ function coverHtml(p){
     <path d="M0 415 Q270 726 552 624 T1000 502 V1000 H0Z" fill="${cinema?'#19333f':'#4e6b68'}"/>
     <path d="M0 704 Q415 550 1000 810 V1000 H0Z" fill="${cinema?'#102735':'#304742'}"/></svg></div>`;
   const field=(label,value)=>`<div><div class="cv-label">${label}</div><div class="cv-value" data-cv-fit="34">${esc(value)}</div></div>`;
-  return `<div class="cv-fit"><div class="cv-sheet" data-style="${style}">${art}
+  return `<div class="cv-fit" data-cover-day="${esc(day)}"><div class="cv-sheet" data-style="${style}">${art}
     <div class="cv-head"><div>PHOTOGRAPHY PROPOSAL</div><div>${esc(d.no)}</div></div>
     <div class="cv-title" data-cv-fit="${style==='index'?155:cinema?123:106}">${esc(d.title)}</div>
     <div class="cv-theme" data-cv-fit="32">${d.theme==='待定'||d.theme===d.title?'':esc(d.theme)}</div>

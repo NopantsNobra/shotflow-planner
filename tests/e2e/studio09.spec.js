@@ -112,7 +112,7 @@ test('封面切换、长标题、导出重开和小屏', async ({ page: p }) => 
     name
   );
   await hit(p, '客户提案');
-  for (const style of ['cinema', 'index', 'folio']) {
+  for (const style of ['stillmark', 'stillmark-plain', 'cinema', 'index', 'folio']) {
     await p.selectOption('#coverStyle', style);
     await expect(p.locator('.cv-sheet')).toHaveAttribute('data-style', style);
     const wait = p.waitForEvent('download');
@@ -144,9 +144,36 @@ test('封面只用手选的情绪板图片，简报保持纯文字', async ({ pa
   });
   await hit(p, '客户提案');
   await expect(p.locator('.cv-art img')).toHaveCount(0);
+  await expect(p.locator('#coverImage')).toBeHidden();
+  await p.selectOption('#coverStyle', 'folio');
   await p.selectOption('#coverImage', { label: '情绪板图片 1' });
   await expect(p.locator('.cv-art img')).toBeVisible();
   await p.selectOption('#coverStyle', 'index');
   await expect(p.locator('.cv-art img')).toHaveCount(0);
   await expect(p.locator('#coverImage')).toBeHidden();
+});
+
+test('统一封面按日与合并日期正确，线稿可关闭', async ({ page: p }) => {
+  await setup(p, ['静默时分']);
+  await p.locator('.pcard').filter({ hasText: '静默时分' }).click();
+  await p.evaluate(() => updateCur((project) => {
+    project.shootDates = ['2026-12-20', '2026-12-22'];
+    project.shootDate = '2026-12-20';
+    project.concept.theme = '光线与距离';
+    project.concept.model = '小林';
+    project.studio = 'Stillmark';
+  }));
+  await hit(p, '客户提案');
+  await expect(p.locator('.cv-sheet')).toHaveCount(2);
+  await expect(p.locator('.cv-sheet').first()).toHaveAttribute('data-style', 'stillmark');
+  await expect(p.locator('.cv-universal-fields').nth(1)).toContainText('2026.12.22');
+  await expect(p.locator('.cv-lines')).toHaveCount(2);
+  await p.selectOption('#coverStyle', 'stillmark-plain');
+  await expect(p.locator('.cv-lines')).toHaveCount(0);
+  await expect(p.locator('.cv-universal-fields').nth(1)).toContainText('2026.12.22');
+  await p.click('#docDayModeBtn');
+  await expect(p.locator('.cv-sheet')).toHaveCount(1);
+  await expect(p.locator('.cv-universal-fields')).toContainText('2026.12.20 – 2026.12.22（2天）');
+  await expect(p.locator('.cv-universal-fields')).toContainText('小林');
+  await expect(p.locator('#docBody').getByText('四、报价', { exact: true })).toHaveCount(1);
 });
