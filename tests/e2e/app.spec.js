@@ -267,14 +267,14 @@ test('设置页「关于与部署」弹窗 + 全局 footer（Esc 先关弹窗再
   const card = page.locator('#deployCard');
   await expect(card).toBeVisible();
   await expect(card).toContainText('关于与部署');
-  await expect(card).toContainText('MIT License © 2026 Stillmark-服雲');
+  await expect(card).toContainText('MITNC-1.0 © 2026 Stillmark-服雲');
   await page.getByRole('button', { name: '为自己部署' }).click();
   const modal = page.locator('#deployModal');
   await expect(modal).toHaveClass(/show/);
   // 五项内容：部署说明 / 开源地址 / 版权 / 用途 / 三句话
   await expect(modal).toContainText('纯静态单文件应用');
   await expect(modal).toContainText('GitHub Pages / Cloudflare Pages / Vercel / 自有服务器');
-  await expect(modal).toContainText('MIT License © 2026 Stillmark-服雲');
+  await expect(modal).toContainText('MITNC-1.0 © 2026 Stillmark-服雲');
   await expect(modal).toContainText('项目数据保存在本地浏览器（IndexedDB）');
   await expect(modal).toContainText('离线用');
   await expect(modal.locator('.deploy-points li')).toHaveCount(3);
@@ -294,7 +294,7 @@ test('设置页「关于与部署」弹窗 + 全局 footer（Esc 先关弹窗再
   await expect(foot).toBeVisible();
   await expect(foot).toContainText('Powered by Stillmark');
   await expect(foot).toContainText('瞬刻摄影工作台');
-  await expect(foot).toContainText('MIT License');
+  await expect(foot).toContainText('MITNC-1.0');
   await expect(foot.locator('a[href="https://github.com/NopantsNobra/shotflow-planner"]')).toHaveCount(1);
   expect(await page.evaluate(() => document.getElementById('app').nextElementSibling?.className || '')).toContain(
     'app-foot'
